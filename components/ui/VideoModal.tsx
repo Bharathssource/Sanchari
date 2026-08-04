@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { X, Play } from "lucide-react";
+import { X } from "lucide-react";
 
 interface VideoModalProps {
   isOpen: boolean;
@@ -15,7 +15,7 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
 
   useEffect(() => {
     if (isOpen) {
-      setPhase("intro");
+      requestAnimationFrame(() => setPhase("intro"));
       const timer = setTimeout(() => {
         setPhase("video");
       }, 1800); // 1.8s cinematic intro

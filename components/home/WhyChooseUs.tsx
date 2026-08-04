@@ -144,12 +144,6 @@ export default function WhyChooseUs() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  animate={{ y: [0, idx % 2 === 0 ? -6 : 6, 0] }}
-                  /* Subtle floating animation */
-                  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-                  {...({
-                    transition: { duration: 4 + idx, repeat: Infinity, ease: "easeInOut" }
-                  } as any)}
                   whileHover={{ scale: 1.08, zIndex: 10, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}
                   className="relative rounded-2xl overflow-hidden h-full shadow-md group cursor-pointer"
                 >

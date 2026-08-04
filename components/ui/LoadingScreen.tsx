@@ -13,7 +13,7 @@ export default function LoadingScreen() {
     // Check if session intro has already played
     const hasPlayed = sessionStorage.getItem("sanchari_intro_played");
     if (hasPlayed) {
-      setIsLoading(false);
+      requestAnimationFrame(() => setIsLoading(false));
       return;
     }
 

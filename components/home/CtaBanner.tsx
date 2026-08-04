@@ -47,7 +47,7 @@ export default function CtaBanner() {
                 Ready to Explore?
               </h2>
               <p className="text-white/80 text-sm sm:text-base font-medium">
-                Let's create memories that last a lifetime.
+                Let&apos;s create memories that last a lifetime.
               </p>
             </div>
           </motion.div>

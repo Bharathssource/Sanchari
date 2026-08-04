@@ -77,7 +77,7 @@ export default function FeaturedDestinations() {
         if (scrollLeft + clientWidth >= scrollWidth - 20) {
           scrollRef.current.scrollTo({ left: 0, behavior: "smooth" });
         } else {
-          scrollRef.current.scrollBy({ left: 320, behavior: "smooth" });
+          scrollRef.current.scrollBy({ left: clientWidth * 0.75, behavior: "smooth" });
         }
       }
     }, 6000);
@@ -91,14 +91,15 @@ export default function FeaturedDestinations() {
       if (scrollLeft + clientWidth >= scrollWidth - 20) {
         scrollRef.current.scrollTo({ left: 0, behavior: "smooth" });
       } else {
-        scrollRef.current.scrollBy({ left: 320, behavior: "smooth" });
+        scrollRef.current.scrollBy({ left: clientWidth * 0.75, behavior: "smooth" });
       }
     }
   };
 
   const scrollPrev = () => {
     if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: -320, behavior: "smooth" });
+      const { clientWidth } = scrollRef.current;
+      scrollRef.current.scrollBy({ left: -clientWidth * 0.75, behavior: "smooth" });
     }
   };
 
@@ -106,50 +107,57 @@ export default function FeaturedDestinations() {
     <section className="py-16 md:py-24 bg-sanchari-bg relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Header */}
-        <div className="flex items-center justify-between mb-10">
+        {/* Header with Navigation Controls (No Button Overlap) */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
+            <span className="text-sanchari-gold font-bold text-xs uppercase tracking-widest block mb-1">
+              Top Trending Escapes
+            </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-[#0F3D2E]">
               Popular Destinations
             </h2>
           </motion.div>
 
-          <motion.a 
-            href="/destinations"
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex items-center gap-1.5 text-sm font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors group"
-          >
-            <span>View All</span>
-            <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform" />
-          </motion.a>
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={scrollPrev}
+              aria-label="Previous slide"
+              className="w-10 h-10 rounded-full bg-white text-[#0F3D2E] shadow-sm border border-gray-100 flex items-center justify-center hover:bg-sanchari-gold hover:text-white transition-all cursor-pointer"
+            >
+              <ChevronLeft size={20} strokeWidth={2.5} />
+            </button>
+            <button 
+              onClick={scrollNext}
+              aria-label="Next slide"
+              className="w-10 h-10 rounded-full bg-white text-[#0F3D2E] shadow-sm border border-gray-100 flex items-center justify-center hover:bg-sanchari-gold hover:text-white transition-all cursor-pointer"
+            >
+              <ChevronRight size={20} strokeWidth={2.5} />
+            </button>
+
+            <motion.a 
+              href="/destinations"
+              className="ml-2 flex items-center gap-1 text-sm font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors group"
+            >
+              <span>View All</span>
+              <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform" />
+            </motion.a>
+          </div>
         </div>
 
-        {/* Carousel Container */}
+        {/* Carousel Container (Production-grade 1 Mobile / 2 Tablet / 4 Desktop) */}
         <div 
           className="relative"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
-          {/* Left Arrow */}
-          <button 
-            onClick={scrollPrev}
-            aria-label="Previous slide"
-            className="hidden md:flex absolute left-[-18px] top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-[#0F3D2E] shadow-lg border border-gray-100 items-center justify-center hover:bg-sanchari-gold hover:text-white transition-all transform hover:scale-105"
-          >
-            <ChevronLeft size={22} strokeWidth={2.5} />
-          </button>
-
           <div 
             ref={scrollRef}
-            className="flex items-stretch gap-6 overflow-x-auto pb-6 hide-scrollbar snap-x snap-mandatory scroll-smooth cursor-grab active:cursor-grabbing"
+            className="flex items-stretch gap-6 overflow-x-auto pb-6 hide-scrollbar snap-x snap-mandatory scroll-smooth"
           >
             {destinations.map((dest) => (
               <motion.div 
@@ -159,7 +167,7 @@ export default function FeaturedDestinations() {
                 viewport={{ once: true }}
                 whileHover={{ y: -8, scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                className="min-w-[270px] sm:min-w-[300px] lg:min-w-[320px] max-w-[320px] snap-start bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between cursor-pointer border border-gray-100 group"
+                className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between cursor-pointer border border-gray-100 group"
               >
                 {/* Image Container */}
                 <div className="relative h-60 w-full overflow-hidden rounded-t-3xl">
@@ -216,15 +224,6 @@ export default function FeaturedDestinations() {
               </motion.div>
             ))}
           </div>
-
-          {/* Right Arrow */}
-          <button 
-            onClick={scrollNext}
-            aria-label="Next slide"
-            className="hidden md:flex absolute right-[-18px] top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white text-[#0F3D2E] shadow-lg border border-gray-100 items-center justify-center hover:bg-sanchari-gold hover:text-white transition-all transform hover:scale-105"
-          >
-            <ChevronRight size={22} strokeWidth={2.5} />
-          </button>
 
         </div>
 

@@ -22,7 +22,7 @@ export default function Counter({ value, className = "" }: CounterProps) {
     const suffix = value.replace(/[0-9.]/g, "");
 
     if (isNaN(numericPart)) {
-      setDisplayValue(value);
+      requestAnimationFrame(() => setDisplayValue(value));
       return;
     }
 
