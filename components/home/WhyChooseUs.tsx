@@ -1,14 +1,43 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
-import { ShieldCheck, Headset, Award, BadgeCheck } from "lucide-react";
+import { Compass, ShieldCheck, Headset, Star } from "lucide-react";
+import Counter from "@/components/ui/Counter";
 
-const reasons = [
-  { id: 1, title: "Experienced Guides", desc: "Expert locals showing you the way", icon: BadgeCheck },
-  { id: 2, title: "Handpicked Destays", desc: "Carefully curated travel experiences", icon: Award },
-  { id: 3, title: "Safe Travel", desc: "Your safety is our utmost priority", icon: ShieldCheck },
-  { id: 4, title: "24x7 Support", desc: "Always here for you, anytime", icon: Headset },
+const features = [
+  {
+    id: 1,
+    title: "Handpicked Destinations",
+    desc: "Carefully curated travel experiences",
+    icon: Compass,
+    bgColor: "bg-[#0F3D2E]",
+    iconColor: "text-[#D4AF37]",
+  },
+  {
+    id: 2,
+    title: "Safe & Reliable Travel",
+    desc: "Your safety is our priority",
+    icon: ShieldCheck,
+    bgColor: "bg-[#D4AF37]",
+    iconColor: "text-[#0F3D2E]",
+  },
+  {
+    id: 3,
+    title: "24/7 Customer Support",
+    desc: "Your safety is for you always",
+    icon: Headset,
+    bgColor: "bg-[#0F3D2E]",
+    iconColor: "text-[#D4AF37]",
+  },
+  {
+    id: 4,
+    title: "Best Price Guarantee",
+    desc: "Quality experiences at best prices",
+    icon: Star,
+    bgColor: "bg-[#D4AF37]",
+    iconColor: "text-[#0F3D2E]",
+  },
 ];
 
 const stats = [
@@ -18,117 +47,127 @@ const stats = [
   { id: 4, value: "4.8★", label: "Average Rating" },
 ];
 
-const staggerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 },
-  },
-};
-
-const fadeUpVariants: Variants = {
-  hidden: { y: 30, opacity: 0 },
-  visible: { 
-    y: 0, 
-    opacity: 1,
-    transition: { type: "spring", stiffness: 100, damping: 20 }
-  },
-};
+const photoGallery = [
+  { id: 1, alt: "Campfire Night", src: "/images/gallery/gallery-campfire.jpg" },
+  { id: 2, alt: "Sunrise Peak", src: "/images/hero/hero-sunrise.jpg" },
+  { id: 3, alt: "Lush Waterfall", src: "/images/gallery/gallery-waterfall.jpg" },
+  { id: 4, alt: "Jeep Safari", src: "/images/gallery/gallery-jeep.jpg" },
+];
 
 export default function WhyChooseUs() {
   return (
-    <section className="py-24 bg-sanchari-bg relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
+    <section className="py-20 md:py-28 bg-sanchari-bg border-t border-gray-100 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div className="flex flex-col lg:flex-row gap-16 lg:gap-8 xl:gap-16">
-          
-          {/* Left Content */}
-          <div className="w-full lg:w-5/12 xl:w-1/2 flex flex-col justify-center">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="text-4xl md:text-5xl font-serif font-black text-sanchari-text mb-6">Why Choose Sanchari?</h2>
-              <p className="text-gray-500 font-medium mb-12 max-w-md leading-relaxed">
-                We believe travel is not just about visiting places, but collecting moments that define your journey. Experience luxury, safety, and handpicked adventures.
-              </p>
-            </motion.div>
+        {/* Title */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="mb-14"
+        >
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-[#0F3D2E]">
+            Why Choose Sanchari?
+          </h2>
+        </motion.div>
 
-            <motion.div 
-              variants={staggerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="grid grid-cols-2 gap-x-6 gap-y-10"
-            >
-              {reasons.map((reason) => (
-                <motion.div key={reason.id} variants={fadeUpVariants} className="flex flex-col gap-3 group cursor-default">
-                  <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-sanchari-green group-hover:bg-sanchari-green group-hover:text-sanchari-gold transition-colors duration-300">
-                    <reason.icon size={22} strokeWidth={2} />
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Left Column: 4 Feature Items */}
+          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+            {features.map((item) => {
+              const IconComp = item.icon;
+              return (
+                <motion.div 
+                  key={item.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  whileHover={{ x: 4 }}
+                  className="flex items-start gap-4 group cursor-default"
+                >
+                  <motion.div 
+                    whileHover={{ scale: 1.15, rotate: 10, boxShadow: "0 0 15px rgba(212,175,55,0.4)" }}
+                    className={`w-12 h-12 rounded-full ${item.bgColor} ${item.iconColor} flex items-center justify-center shrink-0 shadow-sm mt-1 transition-all`}
+                  >
+                    <IconComp size={22} strokeWidth={2} />
+                  </motion.div>
                   <div>
-                    <h4 className="font-bold text-sanchari-text mb-1 text-sm md:text-base">{reason.title}</h4>
-                    <p className="text-xs font-medium text-gray-500">{reason.desc}</p>
+                    <h3 className="font-serif font-bold text-base text-[#0F3D2E] group-hover:text-sanchari-gold transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-gray-500 font-medium leading-relaxed mt-0.5">
+                      {item.desc}
+                    </p>
                   </div>
                 </motion.div>
-              ))}
-            </motion.div>
-
-            {/* Stats */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4, duration: 0.8 }}
-              className="mt-14 pt-10 border-t border-gray-200 grid grid-cols-4 gap-4"
-            >
-              {stats.map((stat) => (
-                <div key={stat.id}>
-                  <div className="text-2xl lg:text-3xl font-black font-serif text-sanchari-green mb-1">{stat.value}</div>
-                  <div className="text-[10px] md:text-xs font-semibold text-gray-400 uppercase tracking-widest">{stat.label}</div>
-                </div>
-              ))}
-            </motion.div>
+              );
+            })}
           </div>
 
-          {/* Right Content - Image Collage */}
-          <div className="w-full lg:w-7/12 xl:w-1/2">
-            <motion.div 
-              variants={staggerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="grid grid-cols-12 grid-rows-12 gap-4 h-[500px] sm:h-[600px] lg:h-[700px] w-full"
-            >
-              {/* Image 1 - Large Left */}
-              <motion.div variants={fadeUpVariants} className="col-span-7 row-span-8 relative rounded-3xl overflow-hidden shadow-2xl shadow-black/10 group">
-                <Image src="/images/gallery/gallery-campfire.jpg" alt="Campfire" fill className="object-cover transition-transform duration-700 group-hover:scale-110" sizes="(max-width: 768px) 50vw, 33vw" />
-                <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
-              </motion.div>
-              
-              {/* Image 2 - Top Right */}
-              <motion.div variants={fadeUpVariants} className="col-span-5 row-span-5 relative rounded-3xl overflow-hidden shadow-xl shadow-black/10 group">
-                <Image src="/images/gallery/gallery-waterfall.jpg" alt="Waterfall" fill className="object-cover transition-transform duration-700 group-hover:scale-110" sizes="(max-width: 768px) 50vw, 33vw" />
-                <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
-              </motion.div>
-              
-              {/* Image 3 - Bottom Left */}
-              <motion.div variants={fadeUpVariants} className="col-span-5 row-span-4 relative rounded-3xl overflow-hidden shadow-xl shadow-black/10 group">
-                <Image src="/images/gallery/gallery-jeep.jpg" alt="Jeep Safari" fill className="object-cover transition-transform duration-700 group-hover:scale-110" sizes="(max-width: 768px) 50vw, 33vw" />
-                <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
-              </motion.div>
-              
-              {/* Image 4 - Bottom Right Large */}
-              <motion.div variants={fadeUpVariants} className="col-span-7 row-span-7 relative rounded-3xl overflow-hidden shadow-2xl shadow-black/10 group -mt-16 sm:-mt-24 lg:-mt-20">
-                <Image src="/images/gallery/gallery-trek.jpg" alt="Trekking" fill className="object-cover transition-transform duration-700 group-hover:scale-110" sizes="(max-width: 768px) 50vw, 33vw" />
-                <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
-              </motion.div>
-            </motion.div>
+          {/* Center Column: 2x2 Stats Grid */}
+          <motion.div 
+            whileHover={{ boxShadow: "0 15px 35px rgba(15,61,46,0.08)" }}
+            className="lg:col-span-3 bg-white/70 backdrop-blur-sm p-6 sm:p-8 rounded-3xl border border-gray-100/80 shadow-sm transition-all"
+          >
+            <div className="grid grid-cols-2 gap-8">
+              {stats.map((stat) => (
+                <motion.div 
+                  key={stat.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="flex flex-col"
+                >
+                  <Counter 
+                    value={stat.value} 
+                    className="text-2xl sm:text-3xl font-serif font-black text-[#0F3D2E]" 
+                  />
+                  <span className="text-[10px] sm:text-xs font-semibold text-gray-500 mt-1">
+                    {stat.label}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right Column: 4 Vertical Rounded Photo Cards with Floating Parallax */}
+          <div className="lg:col-span-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 h-64 sm:h-72 lg:h-80">
+              {photoGallery.map((photo, idx) => (
+                <motion.div 
+                  key={photo.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: idx * 0.1 }}
+                  animate={{ y: [0, idx % 2 === 0 ? -6 : 6, 0] }}
+                  /* Subtle floating animation */
+                  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+                  {...({
+                    transition: { duration: 4 + idx, repeat: Infinity, ease: "easeInOut" }
+                  } as any)}
+                  whileHover={{ scale: 1.08, zIndex: 10, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}
+                  className="relative rounded-2xl overflow-hidden h-full shadow-md group cursor-pointer"
+                >
+                  <Image 
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-115"
+                    sizes="200px"
+                  />
+                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
+                </motion.div>
+              ))}
+            </div>
           </div>
 
         </div>
+
       </div>
     </section>
   );

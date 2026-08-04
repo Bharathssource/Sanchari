@@ -1,82 +1,102 @@
 "use client";
 
-import { MapPin, Compass, CalendarDays, Users, Search } from "lucide-react";
+import { MapPin, Compass, Calendar, Users, Search, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function SearchBar() {
   return (
-    <div className="w-full max-w-5xl mx-auto px-6 mt-[-60px] relative z-40">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 -mt-10 md:-mt-14 relative z-30">
       <motion.div 
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.8, type: "spring", stiffness: 80 }}
-        className="bg-white rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 border border-gray-100"
+        transition={{ duration: 0.8, delay: 0.65, type: "spring", stiffness: 90, damping: 15 }}
+        whileHover={{ boxShadow: "0 20px 50px rgba(15, 61, 46, 0.15)" }}
+        className="bg-white rounded-2xl md:rounded-full shadow-[0_15px_45px_rgba(15,61,46,0.1)] p-3 md:p-3.5 border border-gray-100/90 flex flex-col md:flex-row items-center justify-between gap-2 transition-all duration-300"
       >
         
-        {/* Destination */}
-        <div className="w-full md:w-1/4 flex items-center gap-4 px-4 py-2 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer border-b md:border-b-0 md:border-r border-gray-100 last:border-0 pb-4 md:pb-2">
-          <MapPin className="text-sanchari-gold" size={24} strokeWidth={1.5} />
-          <div className="flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Destination</span>
-            <input 
-              type="text" 
-              placeholder="Where to?" 
-              className="bg-transparent border-none outline-none text-sanchari-text font-serif font-bold text-lg placeholder:text-gray-300 w-full p-0 focus:ring-0"
-            />
-          </div>
-        </div>
-
-        {/* Trip Type */}
-        <div className="w-full md:w-1/4 flex items-center gap-4 px-4 py-2 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer border-b md:border-b-0 md:border-r border-gray-100 last:border-0 pb-4 md:pb-2">
-          <Compass className="text-sanchari-gold" size={24} strokeWidth={1.5} />
-          <div className="flex flex-col w-full">
-            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Trip Type</span>
-            <select className="bg-transparent border-none outline-none text-sanchari-text font-serif font-bold text-lg w-full p-0 focus:ring-0 cursor-pointer appearance-none">
-              <option>All Trips</option>
-              <option>Weekend</option>
-              <option>Trekking</option>
-              <option>Luxury</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Date */}
-        <div className="w-full md:w-1/4 flex items-center gap-4 px-4 py-2 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer border-b md:border-b-0 md:border-r border-gray-100 last:border-0 pb-4 md:pb-2">
-          <CalendarDays className="text-sanchari-gold" size={24} strokeWidth={1.5} />
-          <div className="flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Date</span>
-            <input 
-              type="text" 
-              placeholder="When?" 
-              className="bg-transparent border-none outline-none text-sanchari-text font-serif font-bold text-lg placeholder:text-gray-300 w-full p-0 focus:ring-0"
-              onFocus={(e) => e.target.type = 'date'}
-              onBlur={(e) => { if (!e.target.value) e.target.type = 'text'; }}
-            />
-          </div>
-        </div>
-
-        {/* Travelers */}
-        <div className="w-full md:w-1/4 flex items-center gap-4 px-4 py-2 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer pb-4 md:pb-2">
-          <Users className="text-sanchari-gold" size={24} strokeWidth={1.5} />
-          <div className="flex flex-col w-full">
-            <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Travelers</span>
-            <select className="bg-transparent border-none outline-none text-sanchari-text font-serif font-bold text-lg w-full p-0 focus:ring-0 cursor-pointer appearance-none">
-              <option>2 Guests</option>
-              <option>1 Guest</option>
-              <option>3 Guests</option>
-              <option>4+ Guests</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Search Button */}
-        <div className="w-full md:w-auto mt-2 md:mt-0 px-2">
-          <button 
-            className="w-full md:w-16 h-16 bg-sanchari-green text-white rounded-xl flex items-center justify-center hover:bg-sanchari-gold transition-colors duration-300 shadow-md hover:shadow-lg"
-            aria-label="Search trips"
+        {/* Input Fields Grid */}
+        <div className="w-full flex flex-col md:flex-row items-center divide-y md:divide-y-0 md:divide-x divide-gray-100 flex-1">
+          
+          {/* Destination */}
+          <motion.div 
+            whileHover={{ scale: 1.01 }}
+            className="w-full md:w-1/4 flex items-center justify-between px-4 py-3 md:py-1.5 hover:bg-sanchari-bg/60 rounded-xl transition-colors cursor-pointer group"
           >
-            <Search size={24} strokeWidth={2.5} />
-          </button>
+            <div className="flex items-center gap-3 w-full">
+              <div className="p-2 rounded-full bg-sanchari-bg text-sanchari-green group-hover:bg-sanchari-gold group-hover:text-white transition-colors">
+                <MapPin size={18} strokeWidth={2} />
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Where to?</span>
+                <span className="text-xs md:text-sm font-bold text-sanchari-text truncate">Any Destination</span>
+              </div>
+            </div>
+            <ChevronDown size={14} className="text-gray-400 shrink-0 ml-1 group-hover:translate-y-0.5 transition-transform" />
+          </motion.div>
+
+          {/* Trip Type */}
+          <motion.div 
+            whileHover={{ scale: 1.01 }}
+            className="w-full md:w-1/4 flex items-center justify-between px-4 py-3 md:py-1.5 hover:bg-sanchari-bg/60 rounded-xl transition-colors cursor-pointer group"
+          >
+            <div className="flex items-center gap-3 w-full">
+              <div className="p-2 rounded-full bg-sanchari-bg text-sanchari-green group-hover:bg-sanchari-gold group-hover:text-white transition-colors">
+                <Compass size={18} strokeWidth={2} />
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Trip Type</span>
+                <span className="text-xs md:text-sm font-bold text-sanchari-text truncate">All Types</span>
+              </div>
+            </div>
+            <ChevronDown size={14} className="text-gray-400 shrink-0 ml-1 group-hover:translate-y-0.5 transition-transform" />
+          </motion.div>
+
+          {/* Date */}
+          <motion.div 
+            whileHover={{ scale: 1.01 }}
+            className="w-full md:w-1/4 flex items-center justify-between px-4 py-3 md:py-1.5 hover:bg-sanchari-bg/60 rounded-xl transition-colors cursor-pointer group"
+          >
+            <div className="flex items-center gap-3 w-full">
+              <div className="p-2 rounded-full bg-sanchari-bg text-sanchari-green group-hover:bg-sanchari-gold group-hover:text-white transition-colors">
+                <Calendar size={18} strokeWidth={2} />
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Date</span>
+                <span className="text-xs md:text-sm font-bold text-sanchari-text truncate">Select Date</span>
+              </div>
+            </div>
+            <ChevronDown size={14} className="text-gray-400 shrink-0 ml-1 group-hover:translate-y-0.5 transition-transform" />
+          </motion.div>
+
+          {/* Travelers */}
+          <motion.div 
+            whileHover={{ scale: 1.01 }}
+            className="w-full md:w-1/4 flex items-center justify-between px-4 py-3 md:py-1.5 hover:bg-sanchari-bg/60 rounded-xl transition-colors cursor-pointer group"
+          >
+            <div className="flex items-center gap-3 w-full">
+              <div className="p-2 rounded-full bg-sanchari-bg text-sanchari-green group-hover:bg-sanchari-gold group-hover:text-white transition-colors">
+                <Users size={18} strokeWidth={2} />
+              </div>
+              <div className="flex flex-col text-left">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Travelers</span>
+                <span className="text-xs md:text-sm font-bold text-sanchari-text truncate">2 Travelers</span>
+              </div>
+            </div>
+            <ChevronDown size={14} className="text-gray-400 shrink-0 ml-1 group-hover:translate-y-0.5 transition-transform" />
+          </motion.div>
+
+        </div>
+
+        {/* Search CTA Button */}
+        <div className="w-full md:w-auto shrink-0 pt-2 md:pt-0">
+          <motion.button 
+            whileHover={{ scale: 1.03, boxShadow: "0 0 20px rgba(212,175,55,0.5)" }}
+            whileTap={{ scale: 0.95 }}
+            className="w-full md:w-auto bg-[#D4AF37] hover:bg-[#B89628] text-[#0F3D2E] font-bold px-7 py-3.5 rounded-xl md:rounded-full flex items-center justify-center gap-2 text-sm md:text-base transition-all duration-300 shadow-md"
+          >
+            <Search size={18} strokeWidth={2.5} />
+            <span>Search Trips</span>
+          </motion.button>
         </div>
 
       </motion.div>

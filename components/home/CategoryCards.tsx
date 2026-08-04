@@ -1,81 +1,98 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import Image from "next/image";
+import { motion } from "framer-motion";
+import { Sun, Tent, Mountain, Calendar, ArrowUpRight } from "lucide-react";
 
 const categories = [
-  { id: 1, title: "One Day Trips", image: "/images/gallery/gallery-campfire.jpg", desc: "Quick and refreshing escapes" },
-  { id: 2, title: "Two Day Trips", image: "/images/gallery/gallery-waterfall.jpg", desc: "Immersive weekend retreats" },
-  { id: 3, title: "Sunrise Treks", image: "/images/gallery/gallery-trek.jpg", desc: "Breathtaking dawn adventures" },
-  { id: 4, title: "Upcoming Departures", image: "/images/gallery/gallery-jeep.jpg", desc: "Plan ahead for your next journey" },
+  {
+    id: 1,
+    title: "One Day Trips",
+    subtitle: "Quick Escapes",
+    icon: Sun,
+    bgColor: "bg-[#0F3D2E]",
+    iconColor: "text-[#D4AF37]",
+    href: "/one-day-trips",
+  },
+  {
+    id: 2,
+    title: "Two Day Trips",
+    subtitle: "Short Getaways",
+    icon: Tent,
+    bgColor: "bg-[#D4AF37]",
+    iconColor: "text-[#0F3D2E]",
+    href: "/two-day-trips",
+  },
+  {
+    id: 3,
+    title: "Sunrise Treks",
+    subtitle: "Rise & Explore",
+    icon: Mountain,
+    bgColor: "bg-[#0F3D2E]",
+    iconColor: "text-[#D4AF37]",
+    href: "/sunrise-treks",
+  },
+  {
+    id: 4,
+    title: "Upcoming Departures",
+    subtitle: "Plan Ahead",
+    icon: Calendar,
+    bgColor: "bg-[#D4AF37]",
+    iconColor: "text-[#0F3D2E]",
+    href: "/upcoming",
+  },
 ];
-
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { y: 20, opacity: 0 },
-  visible: { 
-    y: 0, 
-    opacity: 1,
-    transition: { type: "spring", stiffness: 100, damping: 20 }
-  },
-};
 
 export default function CategoryCards() {
   return (
-    <section className="py-24 bg-sanchari-bg relative z-10 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+    <section className="py-12 md:py-16 bg-sanchari-bg">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        
+        {/* White pill container holding categories */}
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="bg-white rounded-3xl md:rounded-full p-4 md:p-5 shadow-sm border border-gray-100/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-100"
         >
-          {categories.map((category) => (
-            <motion.div
-              key={category.id}
-              variants={itemVariants}
-              whileHover="hover"
-              className="group relative bg-white rounded-3xl cursor-pointer shadow-[0_10px_40px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_50px_rgba(212,175,55,0.15)] transition-all duration-300 overflow-hidden flex flex-col"
-            >
-              {/* Image Section */}
-              <div className="relative w-full h-48 overflow-hidden rounded-t-3xl">
-                <Image 
-                  src={category.image} 
-                  alt={category.title} 
-                  fill 
-                  className="object-cover transition-transform duration-700 group-hover:scale-110" 
-                  sizes="(max-width: 768px) 100vw, 25vw"
-                />
-                <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
-              </div>
+          {categories.map((cat) => {
+            const IconComponent = cat.icon;
+            return (
+              <motion.a
+                key={cat.id}
+                href={cat.href}
+                whileHover={{ scale: 1.03, y: -4, boxShadow: "0 10px 30px rgba(15,61,46,0.08)" }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="flex items-center justify-between px-4 py-3 cursor-pointer group rounded-2xl transition-colors hover:bg-sanchari-bg/70"
+              >
+                <div className="flex items-center gap-3.5">
+                  {/* Circular Icon with Rotation Effect on Hover */}
+                  <motion.div 
+                    whileHover={{ rotate: 12, scale: 1.1 }}
+                    className={`w-12 h-12 rounded-full ${cat.bgColor} ${cat.iconColor} flex items-center justify-center shrink-0 shadow-sm transition-transform`}
+                  >
+                    <IconComponent size={22} strokeWidth={2} />
+                  </motion.div>
 
-              {/* Content Section */}
-              <div className="p-8 flex flex-col flex-grow items-start justify-between">
-                <div>
-                  <h3 className="text-xl font-bold font-serif text-sanchari-text mb-2">{category.title}</h3>
-                  <p className="text-sm font-medium text-gray-500 mb-6">{category.desc}</p>
+                  {/* Category Text */}
+                  <div className="flex flex-col">
+                    <h3 className="font-serif font-bold text-base text-sanchari-text leading-snug group-hover:text-sanchari-gold transition-colors">
+                      {cat.title}
+                    </h3>
+                    <span className="text-xs text-gray-500 font-medium">
+                      {cat.subtitle}
+                    </span>
+                  </div>
                 </div>
-                
-                {/* Arrow */}
-                <motion.div 
-                  variants={{ hover: { x: 5 } }}
-                  className="w-10 h-10 rounded-full bg-sanchari-bg flex items-center justify-center text-sanchari-green group-hover:bg-sanchari-green group-hover:text-white transition-colors duration-300 mt-auto"
-                >
-                  <ArrowRight size={18} strokeWidth={2.5} />
-                </motion.div>
-              </div>
-            </motion.div>
-          ))}
+
+                {/* Hover Arrow Icon */}
+                <ArrowUpRight size={16} className="text-gray-300 group-hover:text-sanchari-gold group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all opacity-0 group-hover:opacity-100" />
+              </motion.a>
+            );
+          })}
         </motion.div>
+
       </div>
     </section>
   );

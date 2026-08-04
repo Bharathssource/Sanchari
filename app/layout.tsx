@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import SmoothScroll from "@/components/ui/SmoothScroll";
+import LoadingScreen from "@/components/ui/LoadingScreen";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -15,8 +17,18 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sanchari.com"),
   title: "Sanchari | Count Memories, Not Years",
-  description: "Premium travel experiences. Count memories, not years.",
+  description: "Curated premium travel experiences across Karnataka, Kerala and beyond. Count memories, not years.",
+  icons: {
+    icon: "/logo/logo.svg",
+    apple: "/logo/logo.svg",
+  },
+  openGraph: {
+    title: "Sanchari | Count Memories, Not Years",
+    description: "Curated premium travel experiences across India.",
+    images: [{ url: "/images/hero/hero-sunrise.jpg" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +37,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans selection:bg-sanchari-gold selection:text-[#0F3D2E]">
+        <LoadingScreen />
+        <SmoothScroll>
+          {children}
+        </SmoothScroll>
+      </body>
     </html>
   );
 }
