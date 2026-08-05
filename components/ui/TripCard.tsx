@@ -6,29 +6,55 @@ import Link from "next/link";
 import { Star, MapPin, Clock, Heart, Users, Share2, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Trip } from "@/types/trip";
+import { useWishlist } from "@/lib/wishlist-context";
+
+import BookingModal from "@/components/trips/BookingModal";
 
 interface TripCardProps {
   trip: Trip;
 }
 
 export default function TripCard({ trip }: TripCardProps) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const { toggleWishlist, isWishlisted } = useWishlist();
+  const wishlisted = isWishlisted(trip.id);
   const [copied, setCopied] = useState(false);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
+    toggleWishlist(trip);
   };
 
-  const handleShare = (e: React.MouseEvent) => {
+  const handleShare = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const shareUrl = window.location.origin + (trip.category === "one-day" ? `/one-day-trips/${trip.slug}` : `/two-day-trips/${trip.slug}`);
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: trip.title,
+          text: trip.description,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard if share was cancelled or failed
+      }
+    }
+
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.origin + `/one-day-trips/${trip.slug}`);
+      navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
+  };
+
+  const handleBookNow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsBookingOpen(true);
   };
 
   const detailUrl = trip.category === "one-day" ? `/one-day-trips/${trip.slug}` : `/two-day-trips/${trip.slug}`;
@@ -91,10 +117,10 @@ export default function TripCard({ trip }: TripCardProps) {
                 onClick={handleWishlist}
                 aria-label="Add to Wishlist"
                 className={`p-2 rounded-full bg-black/50 backdrop-blur-md transition-colors ${
-                  isWishlisted ? "text-red-500" : "text-white hover:text-red-500"
+                  wishlisted ? "text-red-500" : "text-white hover:text-red-500"
                 }`}
               >
-                <Heart size={14} strokeWidth={2.5} fill={isWishlisted ? "currentColor" : "none"} />
+                <Heart size={14} strokeWidth={2.5} fill={wishlisted ? "currentColor" : "none"} />
               </motion.button>
             </div>
           </div>
@@ -152,15 +178,29 @@ export default function TripCard({ trip }: TripCardProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <span className="bg-[#0F3D2E] text-white group-hover:bg-sanchari-gold group-hover:text-[#0F3D2E] text-xs font-bold px-4 py-2.5 rounded-full transition-all duration-300 shadow-md flex items-center gap-1 group/btn">
-                <span>View Details</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleBookNow}
+                className="bg-[#0F3D2E] text-sanchari-gold hover:bg-sanchari-gold hover:text-[#0F3D2E] text-xs font-bold px-3.5 py-2.5 rounded-full transition-all duration-300 shadow-md cursor-pointer"
+              >
+                Book Now
+              </button>
+
+              <span className="bg-gray-100 text-[#0F3D2E] group-hover:bg-[#0F3D2E] group-hover:text-sanchari-gold text-xs font-bold px-3.5 py-2.5 rounded-full transition-all duration-300 shadow-sm flex items-center gap-1 group/btn">
+                <span>Details</span>
                 <ArrowRight size={13} className="group-hover/btn:translate-x-1 transition-transform" />
               </span>
             </div>
           </div>
         </div>
       </motion.div>
+
+      <BookingModal
+        trip={trip}
+        isOpen={isBookingOpen}
+        onClose={() => setIsBookingOpen(false)}
+      />
     </Link>
   );
 }

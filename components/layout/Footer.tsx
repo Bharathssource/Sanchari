@@ -81,10 +81,15 @@ export default function Footer() {
           <motion.div variants={fadeUp} className="xl:col-span-1">
             <h4 className="font-serif font-bold text-[#0F3D2E] mb-5 text-base">Quick Links</h4>
             <ul className="space-y-3">
-              {["About Us", "Upcoming Departures", "Travel Blog", "Careers"].map((item) => (
-                <li key={item}>
-                  <Link href="#" className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
-                    {item}
+              {[
+                { label: "About Us", href: "/about" },
+                { label: "Upcoming Departures", href: "/upcoming" },
+                { label: "Travel Blog", href: "/blog" },
+                { label: "Photo Gallery", href: "/gallery" },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
+                    {item.label}
                   </Link>
                 </li>
               ))}
@@ -95,10 +100,15 @@ export default function Footer() {
           <motion.div variants={fadeUp} className="xl:col-span-1">
             <h4 className="font-serif font-bold text-[#0F3D2E] mb-5 text-base">Popular Trips</h4>
             <ul className="space-y-3">
-              {["Gokarna Escapes", "Munnar Retreat", "Hampi Heritage", "Sunrise Treks"].map((item) => (
-                <li key={item}>
-                  <Link href="#" className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
-                    {item}
+              {[
+                { label: "Gokarna Beach", href: "/destinations/gokarna" },
+                { label: "Munnar Retreat", href: "/destinations/munnar" },
+                { label: "Hampi Heritage", href: "/destinations/hampi" },
+                { label: "Sunrise Treks", href: "/sunrise-treks" },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
+                    {item.label}
                   </Link>
                 </li>
               ))}
@@ -109,10 +119,15 @@ export default function Footer() {
           <motion.div variants={fadeUp} className="xl:col-span-1">
             <h4 className="font-serif font-bold text-[#0F3D2E] mb-5 text-base">Support</h4>
             <ul className="space-y-3">
-              {["Help Center", "Cancellation Policy", "Privacy Policy", "Terms of Service"].map((item) => (
-                <li key={item}>
-                  <Link href="#" className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
-                    {item}
+              {[
+                { label: "Help & FAQ", href: "/faq" },
+                { label: "Cancellation Policy", href: "/cancellation-policy" },
+                { label: "Privacy Policy", href: "/privacy" },
+                { label: "Terms of Service", href: "/terms" },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
+                    {item.label}
                   </Link>
                 </li>
               ))}

@@ -15,14 +15,29 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
 
   useEffect(() => {
     if (isOpen) {
+      document.body.style.overflow = "hidden";
       requestAnimationFrame(() => setPhase("intro"));
       const timer = setTimeout(() => {
         setPhase("video");
-      }, 1800); // 1.8s cinematic intro
+      }, 1500);
 
-      return () => clearTimeout(timer);
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          onClose();
+        }
+      };
+
+      window.addEventListener("keydown", handleKeyDown);
+
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener("keydown", handleKeyDown);
+        document.body.style.overflow = "";
+      };
+    } else {
+      document.body.style.overflow = "";
     }
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -35,7 +50,7 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.4 }}
           className="absolute inset-0 bg-black/90 backdrop-blur-md"
           onClick={onClose}
         />
@@ -43,7 +58,7 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-6 right-6 z-10 w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-sanchari-gold hover:text-[#0F3D2E] transition-all shadow-lg"
+          className="absolute top-6 right-6 z-10 w-12 h-12 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-sanchari-gold hover:text-[#0F3D2E] transition-all shadow-lg cursor-pointer"
           aria-label="Close modal"
         >
           <X size={24} />
@@ -55,11 +70,10 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
             key="intro"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.1 }}
-            transition={{ duration: 0.5 }}
+            exit={{ opacity: 0, scale: 1.05 }}
+            transition={{ duration: 0.4 }}
             className="relative z-10 flex flex-col items-center text-center max-w-sm"
           >
-            {/* Glowing Logo Animation */}
             <motion.div
               animate={{ scale: [1, 1.05, 1] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
@@ -82,12 +96,11 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
               Preparing Your Adventure...
             </p>
 
-            {/* Luxury Loading Line */}
             <div className="w-48 h-0.5 bg-white/20 rounded-full overflow-hidden">
               <motion.div
                 initial={{ x: "-100%" }}
                 animate={{ x: "0%" }}
-                transition={{ duration: 1.6, ease: "easeInOut" }}
+                transition={{ duration: 1.4, ease: "easeInOut" }}
                 className="w-full h-full bg-sanchari-gold"
               />
             </div>
@@ -104,8 +117,8 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
           >
             <iframe
               className="w-full h-full"
-              src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=0&controls=1"
-              title="Sanchari Experience Video"
+              src="https://www.youtube-nocookie.com/embed/LXb3EKWsInQ?autoplay=1&mute=0&controls=1&modestbranding=1"
+              title="Sanchari Adventure Experience"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />

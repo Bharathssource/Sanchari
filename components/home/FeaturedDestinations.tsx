@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Star, ChevronRight, ChevronLeft, Calendar } from "lucide-react";
 
@@ -9,6 +10,7 @@ const destinations = [
   {
     id: 1,
     name: "Gokarna",
+    slug: "gokarna",
     location: "Karnataka",
     image: "/images/destinations/dest-gokarna.jpg",
     price: "₹3,499",
@@ -19,9 +21,10 @@ const destinations = [
   },
   {
     id: 2,
-    name: "Chikkamagaluru",
+    name: "Chikmagalur",
+    slug: "chikmagalur",
     location: "Karnataka",
-    image: "/images/destinations/dest-coorg.jpg",
+    image: "/images/destinations/dest-chikmagalur.jpg",
     price: "₹3,999",
     duration: "2 Days | 1 Night",
     rating: "4.9",
@@ -30,9 +33,10 @@ const destinations = [
   },
   {
     id: 3,
-    name: "Madikeri",
+    name: "Coorg",
+    slug: "coorg",
     location: "Karnataka",
-    image: "/images/destinations/dest-munnar.jpg",
+    image: "/images/destinations/dest-coorg.jpg",
     price: "₹4,499",
     duration: "2 Days | 1 Night",
     rating: "4.7",
@@ -42,8 +46,9 @@ const destinations = [
   {
     id: 4,
     name: "Munnar",
+    slug: "munnar",
     location: "Kerala",
-    image: "/images/gallery/gallery-waterfall.jpg",
+    image: "/images/destinations/dest-munnar.jpg",
     price: "₹4,799",
     duration: "2 Days | 1 Night",
     rating: "4.8",
@@ -53,6 +58,7 @@ const destinations = [
   {
     id: 5,
     name: "Hampi",
+    slug: "hampi",
     location: "Karnataka",
     image: "/images/destinations/dest-hampi.jpg",
     price: "₹3,299",
@@ -167,60 +173,61 @@ export default function FeaturedDestinations() {
                 viewport={{ once: true }}
                 whileHover={{ y: -8, scale: 1.01 }}
                 transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between cursor-pointer border border-gray-100 group"
+                className="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 border border-gray-100 group"
               >
-                {/* Image Container */}
-                <div className="relative h-60 w-full overflow-hidden rounded-t-3xl">
-                  <Image 
-                    src={dest.image}
-                    alt={dest.name}
-                    fill
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                    sizes="(max-width: 768px) 100vw, 320px"
-                  />
-                  {/* Dark Bottom Gradient for Text Legibility */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-all duration-300" />
+                <Link href={`/destinations/${dest.slug}`} className="flex flex-col justify-between h-full block">
+                  {/* Image Container */}
+                  <div className="relative h-60 w-full overflow-hidden rounded-t-3xl">
+                    <Image 
+                      src={dest.image}
+                      alt={dest.name}
+                      fill
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                      sizes="(max-width: 768px) 100vw, 320px"
+                    />
+                    {/* Dark Bottom Gradient for Text Legibility */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-all duration-300" />
 
-                  {/* Top Left Tag Badge */}
-                  {dest.tag && (
-                    <div className={`absolute top-3.5 left-3.5 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${dest.tagBg} shadow-sm transform group-hover:scale-105 transition-transform`}>
-                      {dest.tag}
+                    {/* Top Left Tag Badge */}
+                    {dest.tag && (
+                      <div className={`absolute top-3.5 left-3.5 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${dest.tagBg} shadow-sm transform group-hover:scale-105 transition-transform`}>
+                        {dest.tag}
+                      </div>
+                    )}
+
+                    {/* Top Right Rating Badge */}
+                    <motion.div 
+                      whileHover={{ scale: 1.1 }}
+                      className="absolute top-3.5 right-3.5 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm"
+                    >
+                      <Star size={12} fill="#D4AF37" className="text-sanchari-gold animate-pulse" />
+                      <span>{dest.rating}</span>
+                    </motion.div>
+
+                    {/* Overlay Title & Location with Slide-Up Hover Effect */}
+                    <div className="absolute bottom-3.5 left-4 right-4 transform group-hover:-translate-y-1 transition-transform duration-300">
+                      <h3 className="text-xl font-serif font-bold text-white tracking-wide leading-tight">
+                        {dest.name}
+                      </h3>
+                      <p className="text-white/80 text-xs font-medium uppercase tracking-wider">
+                        {dest.location}
+                      </p>
                     </div>
-                  )}
-
-                  {/* Top Right Rating Badge */}
-                  <motion.div 
-                    whileHover={{ scale: 1.1 }}
-                    className="absolute top-3.5 right-3.5 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm"
-                  >
-                    <Star size={12} fill="#D4AF37" className="text-sanchari-gold animate-pulse" />
-                    <span>{dest.rating}</span>
-                  </motion.div>
-
-                  {/* Overlay Title & Location with Slide-Up Hover Effect */}
-                  <div className="absolute bottom-3.5 left-4 right-4 transform group-hover:-translate-y-1 transition-transform duration-300">
-                    <h3 className="text-xl font-serif font-bold text-white tracking-wide leading-tight">
-                      {dest.name}
-                    </h3>
-                    <p className="text-white/80 text-xs font-medium uppercase tracking-wider">
-                      {dest.location}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Card Footer Details */}
-                <div className="p-4 bg-white flex items-center justify-between border-t border-gray-50">
-                  <div className="flex items-center gap-1.5 text-gray-500 text-xs font-medium">
-                    <Calendar size={14} className="text-gray-400" />
-                    <span>{dest.duration}</span>
                   </div>
 
-                  <div className="text-right">
-                    <span className="text-base font-black text-[#0F3D2E] group-hover:text-sanchari-gold transition-colors">{dest.price}</span>
-                    <span className="text-[10px] text-gray-400 font-medium block -mt-1">/person</span>
-                  </div>
-                </div>
+                  {/* Card Footer Details */}
+                  <div className="p-4 bg-white flex items-center justify-between border-t border-gray-50">
+                    <div className="flex items-center gap-1.5 text-gray-500 text-xs font-medium">
+                      <Calendar size={14} className="text-gray-400" />
+                      <span>{dest.duration}</span>
+                    </div>
 
+                    <div className="text-right">
+                      <span className="text-base font-black text-[#0F3D2E] group-hover:text-sanchari-gold transition-colors">{dest.price}</span>
+                      <span className="text-[10px] text-gray-400 font-medium block -mt-1">/person</span>
+                    </div>
+                  </div>
+                </Link>
               </motion.div>
             ))}
           </div>

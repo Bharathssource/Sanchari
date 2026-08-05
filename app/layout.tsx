@@ -3,6 +3,9 @@ import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import LoadingScreen from "@/components/ui/LoadingScreen";
+import { WishlistProvider } from "@/lib/wishlist-context";
+import { AuthProvider } from "@/lib/auth-context";
+import { CartProvider } from "@/lib/cart-context";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,10 +41,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans selection:bg-sanchari-gold selection:text-[#0F3D2E]">
-        <LoadingScreen />
-        <SmoothScroll>
-          {children}
-        </SmoothScroll>
+        <AuthProvider>
+          <WishlistProvider>
+            <CartProvider>
+              <LoadingScreen />
+              <SmoothScroll>
+                {children}
+              </SmoothScroll>
+            </CartProvider>
+          </WishlistProvider>
+        </AuthProvider>
       </body>
     </html>
   );

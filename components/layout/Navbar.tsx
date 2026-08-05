@@ -4,13 +4,20 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Menu, X, Heart, ShoppingBag } from "lucide-react";
+import { Menu, X, Heart, ShoppingBag, LogOut, Ticket, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useWishlist } from "@/lib/wishlist-context";
+import { useAuth } from "@/lib/auth-context";
+import { useCart } from "@/lib/cart-context";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const pathname = usePathname();
+  const { wishlist } = useWishlist();
+  const { user, isLoggedIn, logout } = useAuth();
+  const { cartCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -106,45 +113,118 @@ export default function Navbar() {
           {/* Desktop Actions (Wishlist, Cart, Login/Signup) */}
           <div className="hidden lg:flex items-center gap-4 shrink-0">
             {/* Wishlist Heartbeat Animation */}
-            <motion.button 
-              whileHover={{ scale: 1.2 }}
-              whileTap={{ scale: 0.9 }}
-              aria-label="Wishlist" 
-              className="p-2 text-white/90 hover:text-sanchari-gold transition-colors relative rounded-full hover:bg-white/5"
-            >
-              <Heart size={20} strokeWidth={2} />
-            </motion.button>
-
-            {/* Cart Bounce Animation */}
-            <motion.button 
-              whileHover={{ y: -3, scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              aria-label="Cart" 
-              className="p-2 text-white/90 hover:text-sanchari-gold transition-colors relative rounded-full hover:bg-white/5"
-            >
-              <ShoppingBag size={20} strokeWidth={2} />
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-sanchari-gold animate-pulse" />
-            </motion.button>
-
-            {/* Login Button with Glow Effect */}
-            <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+            <motion.div whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }}>
               <Link 
-                href="/login" 
-                className="ml-2 bg-sanchari-gold text-[#0F3D2E] hover:bg-white text-xs xl:text-sm font-bold px-6 py-3 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.5)] block"
+                href="/wishlist" 
+                aria-label="Wishlist" 
+                className="p-2 text-white/90 hover:text-sanchari-gold transition-colors relative rounded-full hover:bg-white/5 block"
               >
-                Login / Sign Up
+                <Heart size={20} strokeWidth={2} className={wishlist.length > 0 ? "fill-sanchari-gold text-sanchari-gold" : ""} />
+                {wishlist.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-sanchari-gold text-[#0F3D2E] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md">
+                    {wishlist.length}
+                  </span>
+                )}
               </Link>
             </motion.div>
+
+            {/* Cart Button with Numeric Badge Counter */}
+            <motion.div whileHover={{ y: -3, scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+              <Link 
+                href="/cart" 
+                aria-label="Cart" 
+                className="p-2 text-white/90 hover:text-sanchari-gold transition-colors relative rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanchari-gold block"
+              >
+                <ShoppingBag size={20} strokeWidth={2} />
+                <span className="absolute -top-1 -right-1 bg-sanchari-gold text-[#0F3D2E] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md">
+                  {cartCount}
+                </span>
+              </Link>
+            </motion.div>
+
+            {/* Login / User Dropdown */}
+            {isLoggedIn && user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+                  className="flex items-center gap-2 bg-[#F6F5F0]/10 border border-sanchari-gold/40 hover:border-sanchari-gold text-white px-3 py-1.5 rounded-full transition-all cursor-pointer"
+                >
+                  <div className="w-7 h-7 rounded-full bg-sanchari-gold text-[#0F3D2E] font-bold text-xs flex items-center justify-center">
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="text-xs font-bold max-w-[100px] truncate">{user.name}</span>
+                  <ChevronDown size={14} className="text-sanchari-gold" />
+                </button>
+
+                <AnimatePresence>
+                  {isUserDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                      className="absolute right-0 mt-3 w-56 bg-[#0F3D2E] border border-sanchari-gold/30 text-white rounded-2xl shadow-2xl p-2 z-50 overflow-hidden"
+                    >
+                      <div className="p-3 border-b border-white/10 mb-1">
+                        <p className="font-serif font-bold text-sm text-sanchari-gold">{user.name}</p>
+                        <p className="text-[11px] text-gray-300 truncate">{user.email}</p>
+                      </div>
+
+                      <Link
+                        href="/bookings"
+                        onClick={() => setIsUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-white/90 hover:text-sanchari-gold hover:bg-white/5 rounded-xl transition-colors"
+                      >
+                        <Ticket size={16} className="text-sanchari-gold" />
+                        <span>My Bookings</span>
+                      </Link>
+
+                      <Link
+                        href="/wishlist"
+                        onClick={() => setIsUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-white/90 hover:text-sanchari-gold hover:bg-white/5 rounded-xl transition-colors"
+                      >
+                        <Heart size={16} className="text-sanchari-gold" />
+                        <span>Wishlist ({wishlist.length})</span>
+                      </Link>
+
+                      <button
+                        onClick={() => {
+                          setIsUserDropdownOpen(false);
+                          logout();
+                        }}
+                        className="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-rose-300 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors mt-1 border-t border-white/10 pt-2 cursor-pointer"
+                      >
+                        <LogOut size={16} />
+                        <span>Sign Out</span>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+                <Link 
+                  href="/login" 
+                  className="ml-2 bg-sanchari-gold text-[#0F3D2E] hover:bg-white text-xs xl:text-sm font-bold px-6 py-3 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.5)] block"
+                >
+                  Login / Sign Up
+                </Link>
+              </motion.div>
+            )}
           </div>
 
           {/* Mobile Menu Toggle */}
           <div className="flex items-center gap-3 lg:hidden shrink-0">
-            <button 
+            <Link 
+              href="/cart"
               aria-label="Cart" 
-              className="p-1.5 text-white/90 hover:text-sanchari-gold"
+              className="p-1.5 text-white/90 hover:text-sanchari-gold transition-colors relative"
             >
               <ShoppingBag size={22} />
-            </button>
+              <span className="absolute -top-1 -right-1 bg-sanchari-gold text-[#0F3D2E] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md">
+                {cartCount}
+              </span>
+            </Link>
             <button 
               className="p-2 text-white hover:text-sanchari-gold transition-colors"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -210,20 +290,53 @@ export default function Navbar() {
 
               <div className="pt-6 border-t border-white/10 flex flex-col gap-4">
                 <div className="flex items-center gap-4 justify-around py-2">
-                  <button className="flex items-center gap-2 text-sm text-white/90 hover:text-sanchari-gold">
-                    <Heart size={18} /> Wishlist
-                  </button>
-                  <button className="flex items-center gap-2 text-sm text-white/90 hover:text-sanchari-gold">
-                    <ShoppingBag size={18} /> Cart
-                  </button>
+                  <Link 
+                    href="/wishlist" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 text-sm text-white/90 hover:text-sanchari-gold"
+                  >
+                    <Heart size={18} className={wishlist.length > 0 ? "text-sanchari-gold fill-sanchari-gold" : ""} /> Wishlist {wishlist.length > 0 && `(${wishlist.length})`}
+                  </Link>
+                  <Link 
+                    href="/cart" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 text-sm text-white/90 hover:text-sanchari-gold"
+                  >
+                    <ShoppingBag size={18} /> Cart ({cartCount})
+                  </Link>
                 </div>
-                <Link 
-                  href="/login" 
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full text-center bg-sanchari-gold text-[#0F3D2E] text-sm font-bold uppercase tracking-wider py-3 rounded-full hover:bg-white transition-colors shadow-md"
-                >
-                  Login / Sign Up
-                </Link>
+                {isLoggedIn && user ? (
+                  <div className="flex flex-col gap-2">
+                    <div className="p-3 bg-white/5 rounded-2xl border border-white/10 mb-1">
+                      <p className="font-serif font-bold text-sm text-sanchari-gold">{user.name}</p>
+                      <p className="text-xs text-gray-300">{user.email}</p>
+                    </div>
+                    <Link
+                      href="/bookings"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full text-center bg-sanchari-gold text-[#0F3D2E] text-xs font-bold uppercase tracking-wider py-3 rounded-full hover:bg-white transition-colors shadow-md flex items-center justify-center gap-2"
+                    >
+                      <Ticket size={16} /> My Bookings
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        logout();
+                      }}
+                      className="w-full text-center bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider py-2.5 rounded-full hover:bg-rose-500 hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <LogOut size={16} /> Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <Link 
+                    href="/login" 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-full text-center bg-sanchari-gold text-[#0F3D2E] text-sm font-bold uppercase tracking-wider py-3 rounded-full hover:bg-white transition-colors shadow-md block"
+                  >
+                    Login / Sign Up
+                  </Link>
+                )}
               </div>
             </motion.div>
           </motion.div>

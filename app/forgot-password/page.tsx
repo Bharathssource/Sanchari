@@ -1,0 +1,125 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { motion } from "framer-motion";
+import { Mail, ArrowLeft, CheckCircle2, Send, Loader2 } from "lucide-react";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import FloatingWidgets from "@/components/ui/FloatingWidgets";
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+
+    setIsLoading(true);
+    setTimeout(() => {
+      setIsLoading(false);
+      setIsSubmitted(true);
+    }, 1200);
+  };
+
+  return (
+    <main className="min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased overflow-x-hidden flex flex-col justify-between">
+      <Navbar />
+
+      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 bg-[#0F3D2E] text-white flex-grow flex items-center justify-center">
+        <div className="absolute inset-0 z-0">
+          <Image
+            src="/images/hero/hero-sunrise.jpg"
+            alt="Forgot Password Background"
+            fill
+            className="object-cover opacity-20"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0F3D2E]/80 via-[#0F3D2E]/90 to-[#0F3D2E]" />
+        </div>
+
+        <div className="max-w-md w-full mx-auto px-4 relative z-10">
+          <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-black/5">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-sanchari-gold mb-6 transition-colors"
+            >
+              <ArrowLeft size={16} />
+              <span>Back to Login</span>
+            </Link>
+
+            <div className="mb-8">
+              <h2 className="text-3xl font-serif font-black text-[#0F3D2E] mb-2">Reset Password</h2>
+              <p className="text-xs sm:text-sm text-gray-500 font-medium">
+                Enter your registered email address and we&apos;ll send you a password reset link.
+              </p>
+            </div>
+
+            {isSubmitted ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-emerald-800"
+              >
+                <CheckCircle2 size={48} className="mx-auto mb-3 text-emerald-600" />
+                <h3 className="font-serif font-bold text-xl mb-1">Reset Link Sent!</h3>
+                <p className="text-xs text-emerald-700 leading-relaxed mb-6">
+                  We have sent password recovery instructions to <span className="font-bold">{email}</span>.
+                </p>
+                <Link
+                  href="/login"
+                  className="inline-block bg-[#0F3D2E] text-sanchari-gold text-xs font-bold px-6 py-3 rounded-full hover:bg-sanchari-gold hover:text-[#0F3D2E] transition-colors"
+                >
+                  Return to Sign In
+                </Link>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                    Registered Email Address *
+                  </label>
+                  <div className="relative flex items-center">
+                    <Mail className="absolute left-4 text-sanchari-gold" size={18} />
+                    <input
+                      type="email"
+                      required
+                      placeholder="name@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full bg-[#F6F5F0] border border-gray-200 text-[#0F3D2E] text-sm rounded-xl pl-12 pr-4 py-3.5 focus:outline-none focus:border-sanchari-gold"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-[#0F3D2E] text-sanchari-gold hover:bg-sanchari-gold hover:text-[#0F3D2E] font-bold text-sm py-4 rounded-xl transition-all duration-300 shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      <span>Sending reset email...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send size={16} />
+                      <span>Send Recovery Link</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+      <FloatingWidgets />
+    </main>
+  );
+}

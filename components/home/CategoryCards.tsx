@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { Sun, Tent, Mountain, Calendar, ArrowUpRight } from "lucide-react";
 
 const categories = [
@@ -58,37 +59,40 @@ export default function CategoryCards() {
           {categories.map((cat) => {
             const IconComponent = cat.icon;
             return (
-              <motion.a
+              <motion.div
                 key={cat.id}
-                href={cat.href}
                 whileHover={{ scale: 1.03, y: -4, boxShadow: "0 10px 30px rgba(15,61,46,0.08)" }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="flex items-center justify-between px-4 py-3 cursor-pointer group rounded-2xl transition-colors hover:bg-sanchari-bg/70"
               >
-                <div className="flex items-center gap-3.5">
-                  {/* Circular Icon with Rotation Effect on Hover */}
-                  <motion.div 
-                    whileHover={{ rotate: 12, scale: 1.1 }}
-                    className={`w-12 h-12 rounded-full ${cat.bgColor} ${cat.iconColor} flex items-center justify-center shrink-0 shadow-sm transition-transform`}
-                  >
-                    <IconComponent size={22} strokeWidth={2} />
-                  </motion.div>
+                <Link
+                  href={cat.href}
+                  className="flex items-center justify-between px-4 py-3 cursor-pointer group rounded-2xl transition-colors hover:bg-sanchari-bg/70 block"
+                >
+                  <div className="flex items-center gap-3.5">
+                    {/* Circular Icon with Rotation Effect on Hover */}
+                    <motion.div 
+                      whileHover={{ rotate: 12, scale: 1.1 }}
+                      className={`w-12 h-12 rounded-full ${cat.bgColor} ${cat.iconColor} flex items-center justify-center shrink-0 shadow-sm transition-transform`}
+                    >
+                      <IconComponent size={22} strokeWidth={2} />
+                    </motion.div>
 
-                  {/* Category Text */}
-                  <div className="flex flex-col">
-                    <h3 className="font-serif font-bold text-base text-sanchari-text leading-snug group-hover:text-sanchari-gold transition-colors">
-                      {cat.title}
-                    </h3>
-                    <span className="text-xs text-gray-500 font-medium">
-                      {cat.subtitle}
-                    </span>
+                    {/* Category Text */}
+                    <div className="flex flex-col">
+                      <h3 className="font-serif font-bold text-base text-sanchari-text leading-snug group-hover:text-sanchari-gold transition-colors">
+                        {cat.title}
+                      </h3>
+                      <span className="text-xs text-gray-500 font-medium">
+                        {cat.subtitle}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                {/* Hover Arrow Icon */}
-                <ArrowUpRight size={16} className="text-gray-300 group-hover:text-sanchari-gold group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all opacity-0 group-hover:opacity-100" />
-              </motion.a>
+                  {/* Hover Arrow Icon */}
+                  <ArrowUpRight size={16} className="text-gray-300 group-hover:text-sanchari-gold group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all opacity-0 group-hover:opacity-100" />
+                </Link>
+              </motion.div>
             );
           })}
         </motion.div>

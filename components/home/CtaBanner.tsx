@@ -65,7 +65,7 @@ export default function CtaBanner() {
               whileTap={{ scale: 0.96 }}
             >
               <Link 
-                href="/book" 
+                href="/upcoming" 
                 className="inline-flex items-center gap-3 bg-[#D4AF37] hover:bg-white text-[#0F3D2E] font-bold px-8 py-4 rounded-full text-base transition-all duration-300 shadow-xl"
               >
                 <span>Plan Your Trip Now</span>

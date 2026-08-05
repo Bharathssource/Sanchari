@@ -18,7 +18,7 @@ export default function Hero() {
       setMouseOffset({ x, y });
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
@@ -108,14 +108,15 @@ export default function Hero() {
               className="flex flex-wrap items-center gap-5"
             >
               {/* Primary Button with Ripple, Glow & Arrow Slide */}
-              <motion.button 
-                whileHover={{ scale: 1.04, boxShadow: "0 10px 25px rgba(15,61,46,0.25)" }}
-                whileTap={{ scale: 0.96 }}
-                className="bg-[#0F3D2E] text-white hover:bg-sanchari-gold hover:text-[#0F3D2E] px-8 py-4 rounded-full font-bold text-sm md:text-base flex items-center gap-3 transition-all duration-300 shadow-lg shadow-[#0F3D2E]/20 group"
-              >
-                <span>Explore Trips</span>
-                <ArrowRight size={18} strokeWidth={2.5} className="transform group-hover:translate-x-1.5 transition-transform duration-300" />
-              </motion.button>
+              <motion.div whileHover={{ scale: 1.04, boxShadow: "0 10px 25px rgba(15,61,46,0.25)" }} whileTap={{ scale: 0.96 }}>
+                <a 
+                  href="/search"
+                  className="bg-[#0F3D2E] text-white hover:bg-sanchari-gold hover:text-[#0F3D2E] px-8 py-4 rounded-full font-bold text-sm md:text-base flex items-center gap-3 transition-all duration-300 shadow-lg shadow-[#0F3D2E]/20 group inline-flex"
+                >
+                  <span>Explore Trips</span>
+                  <ArrowRight size={18} strokeWidth={2.5} className="transform group-hover:translate-x-1.5 transition-transform duration-300" />
+                </a>
+              </motion.div>
               
               {/* Secondary Video Button with Pulse Ring & Glow */}
               <motion.button 

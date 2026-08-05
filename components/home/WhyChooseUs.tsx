@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Compass, ShieldCheck, Headset, Star } from "lucide-react";
@@ -147,14 +148,16 @@ export default function WhyChooseUs() {
                   whileHover={{ scale: 1.08, zIndex: 10, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}
                   className="relative rounded-2xl overflow-hidden h-full shadow-md group cursor-pointer"
                 >
-                  <Image 
-                    src={photo.src}
-                    alt={photo.alt}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-115"
-                    sizes="200px"
-                  />
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
+                  <Link href="/gallery" className="relative w-full h-full block">
+                    <Image 
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      className="object-cover transition-transform duration-700 group-hover:scale-115"
+                      sizes="200px"
+                    />
+                    <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
+                  </Link>
                 </motion.div>
               ))}
             </div>
