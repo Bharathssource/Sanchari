@@ -79,6 +79,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
           src={destination.heroImage || destination.image}
           alt={destination.title}
           fill
+          sizes="100vw"
           className="object-cover"
           priority
         />
@@ -275,6 +276,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
                   src="/images/destinations/dest-gokarna.jpg"
                   alt="Map Placeholder"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 800px"
                   className="object-cover opacity-30 blur-[2px]"
                 />
                 <div className="relative z-10 bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-xl max-w-sm">
@@ -393,6 +395,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
                   src={img}
                   alt={`Gallery ${idx}`}
                   fill
+                  sizes="(max-width: 768px) 50vw, 25vw"
                   className="object-cover group-hover:scale-110 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
@@ -464,7 +467,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
               <X size={32} />
             </button>
             <div className="relative w-full max-w-4xl h-[80vh]">
-              <Image src={lightboxImage} alt="Enlarged" fill className="object-contain" />
+              <Image src={lightboxImage} alt="Enlarged" fill sizes="(max-width: 1024px) 100vw, 1024px" className="object-contain" />
             </div>
           </motion.div>
         )}

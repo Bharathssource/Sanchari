@@ -4,8 +4,8 @@ import { popularDestinations } from "@/data/destinations";
 
 export async function GET() {
   try {
-    let categories: any[] = [];
-    let destinations: any[] = [];
+    let categories: unknown[] = [];
+    let destinations: unknown[] = [];
 
     try {
       categories = await prisma.category.findMany({

@@ -35,6 +35,7 @@ export default function ForgotPasswordPage() {
             src="/images/hero/hero-sunrise.jpg"
             alt="Forgot Password Background"
             fill
+            sizes="100vw"
             className="object-cover opacity-20"
             priority
           />

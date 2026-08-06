@@ -106,7 +106,7 @@ export default function CartPage() {
                     {/* Image & Title */}
                     <div className="flex items-center gap-4 w-full sm:w-auto">
                       <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0">
-                        <Image src={item.trip.image} alt={item.trip.title} fill className="object-cover" />
+                        <Image src={item.trip.image} alt={item.trip.title} fill sizes="(max-width: 640px) 80px, 96px" className="object-cover" />
                       </div>
                       <div>
                         <span className="text-[10px] font-bold text-sanchari-gold uppercase tracking-wider block">

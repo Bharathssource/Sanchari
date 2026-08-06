@@ -81,7 +81,7 @@ export default function BookingsPage() {
               >
                 {/* Image */}
                 <div className="relative h-48 md:h-auto md:w-64 shrink-0 overflow-hidden">
-                  <Image src={b.tripImage} alt={b.tripTitle} fill className="object-cover" />
+                  <Image src={b.tripImage} alt={b.tripTitle} fill sizes="(max-width: 768px) 100vw, 256px" className="object-cover" />
                   <div className="absolute top-3 left-3 bg-[#0F3D2E]/90 text-sanchari-gold text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                     {b.id}
                   </div>

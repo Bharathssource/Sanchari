@@ -132,6 +132,7 @@ export default function OneDayTripDetailPage({ params }: PageProps) {
                 src={galleryImages[activeImageIndex]}
                 alt={trip.title}
                 fill
+                sizes="(max-width: 1024px) 100vw, 75vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-700"
                 priority
               />
@@ -156,7 +157,7 @@ export default function OneDayTripDetailPage({ params }: PageProps) {
                     activeImageIndex === index ? "border-sanchari-gold scale-98 shadow-md" : "border-transparent opacity-80 hover:opacity-100"
                   }`}
                 >
-                  <Image src={img} alt={`Gallery thumbnail ${index + 1}`} fill className="object-cover" />
+                  <Image src={img} alt={`Gallery thumbnail ${index + 1}`} fill sizes="(max-width: 1024px) 25vw, 200px" className="object-cover" />
                 </div>
               ))}
             </div>
@@ -492,7 +493,7 @@ export default function OneDayTripDetailPage({ params }: PageProps) {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <div className="relative w-9 h-9 rounded-full overflow-hidden bg-gray-200 border border-sanchari-gold/40">
-                              <Image src={rev.avatar} alt={rev.name} fill className="object-cover" />
+                              <Image src={rev.avatar} alt={rev.name} fill sizes="36px" className="object-cover" />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
@@ -695,6 +696,7 @@ export default function OneDayTripDetailPage({ params }: PageProps) {
                 src={galleryImages[activeImageIndex]}
                 alt="Full preview"
                 fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
                 className="object-contain"
               />
             </div>

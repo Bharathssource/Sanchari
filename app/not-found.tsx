@@ -19,6 +19,7 @@ export default function NotFound() {
             src="/images/hero/hero-sunrise.jpg"
             alt="Not Found Background"
             fill
+            sizes="100vw"
             className="object-cover opacity-20"
             priority
           />

@@ -50,12 +50,12 @@ export async function GET(request: Request) {
       {
         user: {
           id: profile.id,
-          email: profile.email,
-          name: profile.name,
+          email: userData.user.email,
+          name: profile.fullName,
           phone: profile.phone,
           avatarUrl: profile.avatarUrl,
           role: profile.role,
-          emergencyContact: profile.emergencyContact,
+          emergencyContact: profile.phone || null,
           stats: {
             bookingCount: profile._count.bookings,
             wishlistCount: profile._count.wishlists,

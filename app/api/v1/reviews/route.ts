@@ -25,7 +25,7 @@ export async function GET(request: Request) {
         orderBy: { createdAt: "desc" },
         include: {
           user: {
-            select: { name: true, avatarUrl: true },
+            select: { fullName: true, avatarUrl: true },
           },
         },
       });
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
           comment,
         },
         include: {
-          user: { select: { name: true, avatarUrl: true } },
+          user: { select: { fullName: true, avatarUrl: true } },
         },
       });
 

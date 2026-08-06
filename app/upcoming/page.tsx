@@ -39,6 +39,7 @@ export default function UpcomingDeparturesPage() {
             src="/images/hero/hero-expedition-8k.jpg"
             alt="Upcoming Departures"
             fill
+            sizes="100vw"
             className="object-cover opacity-25"
             priority
           />

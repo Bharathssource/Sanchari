@@ -46,6 +46,7 @@ export default function Hero() {
               alt="8K Expedition Hikers Wilderness Trek" 
               fill
               priority
+              sizes="100vw"
               className="object-cover object-right md:object-center"
             />
 

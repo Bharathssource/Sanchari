@@ -69,6 +69,7 @@ export default function Navbar() {
                   src="/logo/official-logo.png" 
                   alt="Sanchari Official Logo" 
                   fill 
+                  sizes="(max-width: 640px) 40px, (max-width: 768px) 48px, 58px"
                   className="object-contain"
                   priority 
                 />
@@ -263,6 +264,7 @@ export default function Navbar() {
                       src="/logo/official-logo.png" 
                       alt="Sanchari Logo" 
                       fill 
+                      sizes="40px"
                       className="object-contain" 
                     />
                   </div>

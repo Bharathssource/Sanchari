@@ -84,6 +84,7 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
                   src="/logo/official-logo.png"
                   alt="Sanchari Official Logo"
                   fill
+                  sizes="(max-width: 768px) 64px, 72px"
                   className="object-contain"
                 />
               </div>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createBookingSchema } from "@/lib/validations/booking";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { prisma } from "@/lib/prisma";
+import { Gender } from "@prisma/client";
 import { allTrips } from "@/data/trips";
 
 async function getAuthenticatedUserId(request: Request): Promise<string | null> {
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
         where: { userId },
         orderBy: { createdAt: "desc" },
         include: {
-          trip: { select: { title: true, image: true, duration: true, location: true } },
+          departure: { include: { trip: true } },
           passengers: true,
         },
       });
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { tripId, travelDate, travelersCount, couponCode, pickupLocation, passengers, specialRequests } = validationResult.data;
+    const { tripId, travelDate, travelersCount, couponCode, pickupLocation, passengers } = validationResult.data;
 
     // Resolve trip details & price
     const selectedTrip = allTrips.find((t) => t.id === tripId || t.slug === tripId);
@@ -93,25 +94,20 @@ export async function POST(request: Request) {
       try {
         const booking = await prisma.booking.create({
           data: {
-            bookingCode,
+            bookingRef: bookingCode,
             userId,
-            tripId: selectedTrip?.id || tripId,
-            travelDate: new Date(travelDate),
-            travelersCount,
-            subtotal,
-            discount,
-            totalPrice: finalAmount,
+            departureId: selectedTrip?.id || tripId,
+            totalPassengers: travelersCount,
+            subtotalAmount: subtotal,
+            discountAmount: discount,
+            totalAmount: finalAmount,
             status: "CONFIRMED",
-            paymentStatus: "PAID",
-            pickupLocation,
-            specialRequests,
             passengers: {
               create: passengers.map((p) => ({
                 fullName: p.fullName,
                 age: p.age,
-                gender: p.gender,
-                phone: p.phone,
-                pickupPoint: p.pickupPoint || pickupLocation,
+                gender: p.gender?.toUpperCase() === "FEMALE" ? Gender.FEMALE : p.gender?.toUpperCase() === "OTHER" ? Gender.OTHER : Gender.MALE,
+                phone: p.phone || "",
               })),
             },
           },

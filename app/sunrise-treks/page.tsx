@@ -40,6 +40,7 @@ export default function SunriseTreksPage() {
             src="/images/hero/hero-sunrise.jpg"
             alt="Sunrise Treks"
             fill
+            sizes="100vw"
             className="object-cover opacity-35"
             priority
           />

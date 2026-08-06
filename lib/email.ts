@@ -34,7 +34,7 @@ export async function sendEmail(options: EmailOptions): Promise<{ success: boole
         try {
           await prisma.emailLog.create({
             data: {
-              recipient: options.to,
+              recipientEmail: options.to,
               subject: options.subject,
               templateName: options.templateName || "generic",
               status: "SENT",
@@ -54,7 +54,7 @@ export async function sendEmail(options: EmailOptions): Promise<{ success: boole
     try {
       await prisma.emailLog.create({
         data: {
-          recipient: options.to,
+          recipientEmail: options.to,
           subject: options.subject,
           templateName: options.templateName || "generic",
           status: "SIMULATED",

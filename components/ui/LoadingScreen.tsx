@@ -62,6 +62,7 @@ export default function LoadingScreen() {
                   src="/images/hero/hero-sunrise.jpg"
                   alt="Wilderness Hike"
                   fill
+                  sizes="100vw"
                   className="object-cover object-center grayscale contrast-125"
                 />
               </motion.div>
@@ -83,6 +84,7 @@ export default function LoadingScreen() {
                   src="/logo/official-logo.png"
                   alt="Sanchari Official Logo"
                   fill
+                  sizes="(max-width: 768px) 64px, 80px"
                   className="object-contain"
                   priority
                 />

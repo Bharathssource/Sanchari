@@ -225,7 +225,7 @@ export default function SearchBar() {
                             >
                               <div className="flex items-center gap-3">
                                 <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0">
-                                  <Image src={trip.image} alt={trip.title} fill className="object-cover" />
+                                  <Image src={trip.image} alt={trip.title} fill sizes="48px" className="object-cover" />
                                 </div>
                                 <div>
                                   <h4 className="text-sm font-bold font-serif group-hover:text-sanchari-gold transition-colors line-clamp-1">
@@ -274,7 +274,7 @@ export default function SearchBar() {
                             className="flex items-center gap-3 p-3 rounded-2xl hover:bg-gray-50 text-[#0F3D2E] transition-all border border-gray-100 group"
                           >
                             <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0">
-                              <Image src={dest.image} alt={dest.title} fill className="object-cover" />
+                              <Image src={dest.image} alt={dest.title} fill sizes="40px" className="object-cover" />
                             </div>
                             <div>
                               <h4 className="text-xs font-bold font-serif group-hover:text-sanchari-gold transition-colors">

@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
     // Try database query first
     try {
-      const whereClause: any = { isPublished: true };
+      const whereClause: Record<string, unknown> = { isPublished: true };
 
       if (search) {
         whereClause.OR = [
@@ -46,21 +46,22 @@ export async function GET(request: Request) {
       }
 
       if (minPrice !== undefined || maxPrice !== undefined) {
-        whereClause.price = {};
-        if (minPrice !== undefined) whereClause.price.gte = minPrice;
-        if (maxPrice !== undefined) whereClause.price.lte = maxPrice;
+        const priceFilter: Record<string, number> = {};
+        if (minPrice !== undefined) priceFilter.gte = minPrice;
+        if (maxPrice !== undefined) priceFilter.lte = maxPrice;
+        whereClause.price = priceFilter;
       }
 
-      const orderBy: any = {};
+      const orderBy: Record<string, string> = {};
       if (sortBy === "price_asc") orderBy.price = "asc";
       else if (sortBy === "price_desc") orderBy.price = "desc";
       else if (sortBy === "rating_desc") orderBy.rating = "desc";
       else orderBy.reviewCount = "desc";
 
-      const totalCount = await prisma.trip.count({ where: whereClause });
+      const totalCount = await prisma.trip.count({ where: whereClause as never });
       const trips = await prisma.trip.findMany({
-        where: whereClause,
-        orderBy,
+        where: whereClause as never,
+        orderBy: orderBy as never,
         skip: (page - 1) * limit,
         take: limit,
         include: {

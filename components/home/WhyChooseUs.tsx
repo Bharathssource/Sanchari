@@ -154,7 +154,7 @@ export default function WhyChooseUs() {
                       alt={photo.alt}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-115"
-                      sizes="200px"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 200px"
                     />
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
                   </Link>

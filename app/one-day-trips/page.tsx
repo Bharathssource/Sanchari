@@ -108,6 +108,7 @@ export default function OneDayTripsPage() {
               src="/images/hero/hero-expedition-8k.jpg"
               alt="One Day Trips Wilderness"
               fill
+              sizes="100vw"
               className="object-cover"
               priority
             />

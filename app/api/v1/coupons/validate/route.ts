@@ -17,23 +17,14 @@ export async function POST(request: Request) {
         where: { code: uppercaseCode },
       });
 
-      if (coupon && coupon.isActive) {
-        let discount = 0;
-        if (coupon.discountType === "PERCENTAGE") {
-          discount = Math.round(((amount || 0) * coupon.discountValue) / 100);
-        } else {
-          discount = coupon.discountValue;
-        }
-
-        if (coupon.maxDiscount && discount > coupon.maxDiscount) {
-          discount = coupon.maxDiscount;
-        }
+      if (coupon && coupon.validUntil > new Date() && coupon.usedCount < coupon.maxUses) {
+        const discount = Math.round(((amount || 0) * coupon.discountPercent) / 100);
 
         return NextResponse.json({
           valid: true,
           code: coupon.code,
-          discountType: coupon.discountType,
-          discountValue: coupon.discountValue,
+          discountType: "PERCENTAGE",
+          discountValue: coupon.discountPercent,
           calculatedDiscount: discount,
           message: `Coupon '${coupon.code}' applied successfully!`,
         });

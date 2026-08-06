@@ -108,6 +108,7 @@ export default function TwoDayTripsPage() {
               src="/images/destinations/dest-madikeri.jpg"
               alt="Two Day Trips Wilderness"
               fill
+              sizes="100vw"
               className="object-cover"
               priority
             />

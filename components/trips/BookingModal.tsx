@@ -132,7 +132,7 @@ export default function BookingModal({ trip, isOpen, onClose }: BookingModalProp
               {/* Trip Header */}
               <div className="flex items-center gap-4 mb-6 pb-4 border-b border-gray-100">
                 <div className="relative w-16 h-16 rounded-2xl overflow-hidden shrink-0">
-                  <Image src={trip.image} alt={trip.title} fill className="object-cover" />
+                  <Image src={trip.image} alt={trip.title} fill sizes="64px" className="object-cover" />
                 </div>
                 <div>
                   <span className="text-[10px] font-bold text-sanchari-gold uppercase tracking-wider block">

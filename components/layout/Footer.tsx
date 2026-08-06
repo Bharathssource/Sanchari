@@ -39,6 +39,7 @@ export default function Footer() {
                       src="/logo/official-logo.png" 
                       alt="Sanchari Official Logo" 
                       fill 
+                      sizes="(max-width: 768px) 44px, 52px"
                       className="object-contain" 
                     />
                   </div>

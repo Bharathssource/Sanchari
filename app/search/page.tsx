@@ -121,6 +121,7 @@ function SearchResultsContent() {
               src="/images/hero/hero-expedition-8k.jpg"
               alt="Global Search Sanchari"
               fill
+              sizes="100vw"
               className="object-cover"
               priority
             />

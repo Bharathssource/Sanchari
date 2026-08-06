@@ -156,6 +156,7 @@ export default function GalleryPage() {
                   src={item.url}
                   alt={item.title}
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                 />
 
@@ -200,7 +201,7 @@ export default function GalleryPage() {
 
             <div className="relative w-full max-w-4xl h-[75vh] flex flex-col items-center justify-center">
               <div className="relative w-full h-full rounded-2xl overflow-hidden">
-                <Image src={activeMedia.url} alt={activeMedia.title} fill className="object-contain" />
+                <Image src={activeMedia.url} alt={activeMedia.title} fill sizes="(max-width: 1024px) 100vw, 1024px" className="object-contain" />
               </div>
               <h3 className="text-white font-serif font-bold text-xl mt-4 text-center">
                 {activeMedia.title}

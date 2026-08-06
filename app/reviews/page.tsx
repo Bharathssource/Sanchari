@@ -179,7 +179,7 @@ export default function ReviewsPage() {
               className="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-black/5 flex flex-col sm:flex-row gap-6 items-start"
             >
               <div className="relative w-14 h-14 rounded-full overflow-hidden border-2 border-sanchari-gold shrink-0">
-                <Image src={rev.avatar} alt={rev.name} fill className="object-cover" />
+                <Image src={rev.avatar} alt={rev.name} fill sizes="56px" className="object-cover" />
               </div>
 
               <div className="flex-1">

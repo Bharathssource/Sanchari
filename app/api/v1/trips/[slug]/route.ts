@@ -19,17 +19,17 @@ export async function GET(request: Request, { params }: RouteParams) {
           destination: true,
           images: true,
           departures: {
-            where: { isAvailable: true },
-            orderBy: { departureDate: "asc" },
+            where: { availableSeats: { gt: 0 } },
+            orderBy: { startDate: "asc" },
           },
-          pickups: true,
-          itineraries: {
+          pickupPoints: true,
+          itineraryDays: {
             orderBy: { dayNumber: "asc" },
           },
           reviews: {
             take: 10,
             orderBy: { createdAt: "desc" },
-            include: { user: { select: { name: true, avatarUrl: true } } },
+            include: { user: { select: { fullName: true, avatarUrl: true } } },
           },
         },
       });

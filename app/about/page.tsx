@@ -58,6 +58,7 @@ export default function AboutPage() {
             src="/images/hero/hero-expedition-8k.jpg"
             alt="About Sanchari"
             fill
+            sizes="100vw"
             className="object-cover opacity-25"
             priority
           />
@@ -176,6 +177,7 @@ export default function AboutPage() {
               src="/images/destinations/dest-chikmagalur.jpg"
               alt="Sanchari Travelers"
               fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0F3D2E]/80 via-transparent to-transparent" />
@@ -239,7 +241,7 @@ export default function AboutPage() {
           {team.map((m, idx) => (
             <div key={idx} className="bg-white rounded-3xl p-6 text-center shadow-md border border-gray-100 flex flex-col items-center">
               <div className="relative w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-sanchari-gold shadow-md">
-                <Image src={m.image} alt={m.name} fill className="object-cover" />
+                <Image src={m.image} alt={m.name} fill sizes="96px" className="object-cover" />
               </div>
               <h3 className="font-serif font-bold text-lg text-[#0F3D2E]">{m.name}</h3>
               <span className="text-xs font-bold text-sanchari-gold uppercase tracking-wider mb-2 block">{m.role}</span>

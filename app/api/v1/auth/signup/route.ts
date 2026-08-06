@@ -52,13 +52,12 @@ export async function POST(request: Request) {
     const profile = await prisma.profile.upsert({
       where: { id: userId },
       update: {
-        name,
+        fullName: name,
         phone,
       },
       create: {
         id: userId,
-        email,
-        name,
+        fullName: name,
         phone,
         role: "USER",
       },
@@ -69,8 +68,8 @@ export async function POST(request: Request) {
         message: "Account created successfully.",
         user: {
           id: userId,
-          email: profile.email,
-          name: profile.name,
+          email: authData.user?.email || email,
+          name: profile.fullName,
           role: profile.role,
         },
       },

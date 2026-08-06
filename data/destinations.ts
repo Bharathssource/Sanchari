@@ -602,3 +602,4 @@ export const destinationsData: Destination[] = [
 ];
 
 export const featuredDestinations = destinationsData;
+export const popularDestinations = destinationsData;

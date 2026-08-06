@@ -46,6 +46,7 @@ export default function TripQuickViewModal({ trip, onClose }: TripQuickViewModal
               src={trip.image}
               alt={trip.title}
               fill
+              sizes="(max-width: 768px) 100vw, 384px"
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

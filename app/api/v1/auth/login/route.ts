@@ -48,7 +48,7 @@ export async function POST(request: Request) {
         user: {
           id: authData.user.id,
           email: authData.user.email,
-          name: profile?.name || authData.user.user_metadata?.full_name || "Traveler",
+          name: profile?.fullName || authData.user.user_metadata?.full_name || "Traveler",
           avatarUrl: profile?.avatarUrl || null,
           role: profile?.role || "USER",
         },
