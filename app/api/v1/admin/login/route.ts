@@ -1,0 +1,158 @@
+import { NextResponse } from "next/server";
+import { loginSchema } from "@/lib/validations/auth";
+import { prisma } from "@/lib/prisma";
+import { getSupabaseAdmin, isSupabaseServerConfigured } from "@/lib/supabase-admin";
+import {
+  createAdminToken,
+  setAdminSessionCookie,
+  verifyDevPassword,
+} from "@/lib/admin-auth";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const validationResult = loginSchema.safeParse(body);
+
+    if (!validationResult.success) {
+      return NextResponse.json(
+        {
+          error: "Validation Error",
+          details: validationResult.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      );
+    }
+
+    const { email, password } = validationResult.data;
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // 1. SUPABASE AUTHENTICATION (Production)
+    if (isSupabaseServerConfigured()) {
+      const supabaseAdmin = getSupabaseAdmin();
+
+      const { data: authData, error: authError } = await supabaseAdmin.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+
+      if (authError || !authData.user) {
+        return NextResponse.json(
+          { error: "Invalid email or password." },
+          { status: 401 }
+        );
+      }
+
+      // Authoritative database check: NEVER trust client claims
+      const profile = await prisma.profile.findUnique({
+        where: { id: authData.user.id },
+      });
+
+      if (!profile) {
+        return NextResponse.json(
+          { error: "Account profile not found in database." },
+          { status: 404 }
+        );
+      }
+
+      if (profile.role !== "ADMIN") {
+        return NextResponse.json(
+          { error: "Access denied. Administrator privileges required." },
+          { status: 403 }
+        );
+      }
+
+      const adminToken = createAdminToken(profile.id, normalizedEmail);
+
+      const response = NextResponse.json(
+        {
+          message: "Admin authentication successful.",
+          admin: {
+            id: profile.id,
+            email: normalizedEmail,
+            name: profile.fullName,
+            role: profile.role,
+            avatarUrl: profile.avatarUrl,
+          },
+          token: adminToken,
+        },
+        { status: 200 }
+      );
+
+      setAdminSessionCookie(response, adminToken);
+      return response;
+    }
+
+    // 2. LOCAL DEVELOPMENT FALLBACK (When Supabase is not configured)
+    console.warn(
+      "[ADMIN AUTH NOTICE] Operating in local development fallback mode without Supabase Auth."
+    );
+
+interface AdminPreferences {
+  email?: string;
+  passwordHash?: string;
+  salt?: string;
+  [key: string]: unknown;
+}
+
+    // Find any profile in Prisma where preferences JSON stores this admin email
+    const allProfiles = await prisma.profile.findMany();
+    const matchingProfile = allProfiles.find((p) => {
+      const prefs = (p.preferences as AdminPreferences | null) || {};
+      return prefs.email && prefs.email.toLowerCase() === normalizedEmail;
+    });
+
+    if (!matchingProfile) {
+      return NextResponse.json(
+        { error: "Invalid email or password." },
+        { status: 401 }
+      );
+    }
+
+    if (matchingProfile.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Access denied. Administrator privileges required." },
+        { status: 403 }
+      );
+    }
+
+    const prefs = (matchingProfile.preferences as AdminPreferences | null) || {};
+    if (prefs.passwordHash && prefs.salt) {
+      const isValid = verifyDevPassword(password, prefs.passwordHash, prefs.salt);
+      if (!isValid) {
+        return NextResponse.json(
+          { error: "Invalid email or password." },
+          { status: 401 }
+        );
+      }
+    } else if (password.length < 6) {
+      return NextResponse.json(
+        { error: "Invalid credentials provided." },
+        { status: 401 }
+      );
+    }
+
+    const adminToken = createAdminToken(matchingProfile.id, normalizedEmail);
+
+    const response = NextResponse.json(
+      {
+        message: "Admin authentication successful.",
+        admin: {
+          id: matchingProfile.id,
+          email: normalizedEmail,
+          name: matchingProfile.fullName,
+          role: matchingProfile.role,
+          avatarUrl: matchingProfile.avatarUrl,
+        },
+        token: adminToken,
+      },
+      { status: 200 }
+    );
+
+    setAdminSessionCookie(response, adminToken);
+    return response;
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Internal Server Error";
+    console.error("[ADMIN LOGIN ERROR]:", err);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

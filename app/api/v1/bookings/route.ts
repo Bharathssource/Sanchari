@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createBookingSchema } from "@/lib/validations/booking";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { prisma } from "@/lib/prisma";
 import { Gender } from "@prisma/client";
 import { allTrips } from "@/data/trips";

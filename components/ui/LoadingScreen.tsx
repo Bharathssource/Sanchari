@@ -5,7 +5,7 @@ import Preloader from "@/components/reactbits/Preloader";
 
 export default function LoadingScreen() {
   const pathname = usePathname();
-  // On homepage, the client video provides the direct cinematic opening from 0s
-  if (pathname === "/") return null;
+  // On homepage and admin routes, skip preloader for instant clean loading
+  if (pathname === "/" || pathname.startsWith("/admin")) return null;
   return <Preloader />;
 }

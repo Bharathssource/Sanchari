@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { signUpSchema } from "@/lib/validations/auth";
-import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 import { prisma } from "@/lib/prisma";
 import { sendAdminSignupNotificationEmail } from "@/lib/email";
 

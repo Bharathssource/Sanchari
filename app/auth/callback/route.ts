@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured } from "@/lib/supabase-admin";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -26,12 +28,38 @@ export async function GET(request: Request) {
   if (code) {
     if (isSupabaseConfigured()) {
       try {
-        const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+        const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
         if (exchangeError) {
           console.error("[OAuth Code Exchange Error]:", exchangeError.message);
           return NextResponse.redirect(
             `${origin}/login?error=${encodeURIComponent(exchangeError.message)}`
           );
+        }
+
+        // Guarantee customer role for OAuth users in database: Never automatically grant ADMIN
+        if (data?.user?.id) {
+          try {
+            const existingProfile = await prisma.profile.findUnique({
+              where: { id: data.user.id },
+            });
+            if (!existingProfile) {
+              const fullName =
+                data.user.user_metadata?.full_name ||
+                data.user.user_metadata?.name ||
+                data.user.email?.split("@")[0] ||
+                "Traveler";
+              await prisma.profile.create({
+                data: {
+                  id: data.user.id,
+                  fullName,
+                  avatarUrl: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture || null,
+                  role: "USER",
+                },
+              });
+            }
+          } catch (dbErr) {
+            console.warn("[OAuth Callback Profile Sync Notice]:", dbErr);
+          }
         }
       } catch (err) {
         console.error("[OAuth Code Exchange Exception]:", err);

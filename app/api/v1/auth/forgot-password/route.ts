@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { forgotPasswordSchema } from "@/lib/validations/auth";
-import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 
 export async function POST(request: Request) {
   try {
