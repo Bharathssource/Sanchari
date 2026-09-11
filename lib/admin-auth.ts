@@ -3,17 +3,13 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSupabaseAdmin, isSupabaseServerConfigured } from "@/lib/supabase-admin";
+import { getAdminSessionSecret } from "@/lib/env";
 
 export const ADMIN_COOKIE_NAME = "sanchari_admin_session";
 
 // Secret for signing admin session tokens
 function getSigningSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.DATABASE_URL ||
-    "sanchari-secure-admin-session-salt-2026"
-  );
+  return getAdminSessionSecret();
 }
 
 /**

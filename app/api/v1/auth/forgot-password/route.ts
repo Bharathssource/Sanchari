@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { forgotPasswordSchema } from "@/lib/validations/auth";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
+import { getSiteUrl } from "@/lib/env";
 
 export async function POST(request: Request) {
   try {
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
 
     if (isSupabaseConfigured()) {
       const supabaseAdmin = getSupabaseAdmin();
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sanchari.in";
+      const siteUrl = getSiteUrl();
 
       const { error: resetError } = await supabaseAdmin.auth.resetPasswordForEmail(email, {
         redirectTo: `${siteUrl}/reset-password`,
@@ -34,6 +35,14 @@ export async function POST(request: Request) {
         );
       }
     } else {
+      if (process.env.NODE_ENV === "production") {
+        console.error("[SECURITY ERROR] Password reset requested but Supabase Auth is not configured in production.");
+        return NextResponse.json(
+          { error: "Password recovery service is temporarily unavailable. Please contact support." },
+          { status: 503 }
+        );
+      }
+
       console.warn(
         `[AUTH NOTICE] Supabase not configured. Simulated password reset email dispatched to ${email}`
       );

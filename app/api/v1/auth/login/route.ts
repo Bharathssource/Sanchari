@@ -77,6 +77,14 @@ export async function POST(request: Request) {
       );
     }
 
+    if (process.env.NODE_ENV === "production") {
+      console.error("[SECURITY ERROR] Customer login attempted but Supabase Auth is not configured in production.");
+      return NextResponse.json(
+        { error: "Authentication service is temporarily unavailable. Please contact support." },
+        { status: 503 }
+      );
+    }
+
     // Local / Development Fallback when Supabase credentials are not yet configured in .env
     console.warn(
       "[AUTH NOTICE] Supabase environment variables not configured. Operating in development fallback mode."

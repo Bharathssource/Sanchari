@@ -76,6 +76,14 @@ export async function POST(request: Request) {
         console.warn("[PRISMA NOTICE] Could not sync user profile to database:", prismaErr);
       }
     } else {
+      if (process.env.NODE_ENV === "production") {
+        console.error("[SECURITY ERROR] Customer signup attempted but Supabase Auth is not configured in production.");
+        return NextResponse.json(
+          { error: "Registration service is temporarily unavailable. Please contact support." },
+          { status: 503 }
+        );
+      }
+
       // Local / Development Fallback when NEXT_PUBLIC_SUPABASE_URL is not set
       console.warn(
         "[AUTH NOTICE] Supabase environment variables not configured. Running local fallback registration."
