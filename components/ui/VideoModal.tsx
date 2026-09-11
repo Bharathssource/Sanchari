@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { siteConfig } from "@/data/site-config";
+import { mediaConfig } from "@/data/media-config";
 
 interface VideoModalProps {
   isOpen: boolean;
@@ -81,8 +83,8 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
             >
               <div className="relative w-16 h-16 md:w-18 md:h-18">
                 <Image
-                  src="/logo/official-logo.png"
-                  alt="Sanchari Official Logo"
+                  src={mediaConfig.logos.official}
+                  alt={`${siteConfig.brand.name} Official Logo`}
                   fill
                   sizes="(max-width: 768px) 64px, 72px"
                   className="object-contain"
@@ -91,7 +93,7 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
             </motion.div>
 
             <h3 className="text-2xl font-serif font-bold text-white mb-2 tracking-tight">
-              Sanchari
+              {siteConfig.brand.name}
             </h3>
             <p className="text-sanchari-gold text-xs font-semibold uppercase tracking-widest mb-6">
               Preparing Your Adventure...
@@ -116,13 +118,24 @@ export default function VideoModal({ isOpen, onClose }: VideoModalProps) {
             transition={{ duration: 0.4 }}
             className="relative z-10 w-full max-w-4xl aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl border border-white/10"
           >
-            <iframe
-              className="w-full h-full"
-              src="https://www.youtube-nocookie.com/embed/LXb3EKWsInQ?autoplay=1&mute=0&controls=1&modestbranding=1"
-              title="Sanchari Adventure Experience"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+            {mediaConfig.videos.heroVideo.type === "html5" && mediaConfig.videos.heroVideo.src ? (
+              <video
+                className="w-full h-full object-contain bg-black"
+                src={mediaConfig.videos.heroVideo.src}
+                poster={mediaConfig.videos.heroVideo.poster}
+                controls
+                autoPlay
+                playsInline
+              />
+            ) : (
+              <iframe
+                className="w-full h-full"
+                src={mediaConfig.videos.heroVideo.embedUrl || ""}
+                title={mediaConfig.videos.heroVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            )}
           </motion.div>
         )}
 

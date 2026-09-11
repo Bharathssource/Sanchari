@@ -9,6 +9,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useWishlist } from "@/lib/wishlist-context";
 import { useAuth } from "@/lib/auth-context";
 import { useCart } from "@/lib/cart-context";
+import { siteConfig } from "@/data/site-config";
+import { mediaConfig } from "@/data/media-config";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -20,81 +22,96 @@ export default function Navbar() {
   const { cartCount } = useCart();
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      if (window.scrollY >= 40) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrolled = window.scrollY >= 40;
+          setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
+
   const navLinks = [
-    { name: "Home", href: "/" },
     { name: "One Day Trips", href: "/one-day-trips" },
     { name: "Two Day Trips", href: "/two-day-trips" },
+    { name: "Three Day Trips", href: "/three-day-trips" },
     { name: "Sunrise Treks", href: "/sunrise-treks" },
     { name: "Upcoming Departures", href: "/upcoming" },
-    { name: "About Us", href: "/about" },
-    { name: "Contact", href: "/contact" },
   ];
+
+  const isHomepage = pathname === "/";
 
   return (
     <>
       <motion.header
-        initial={{ y: -50, opacity: 0 }}
+        initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled 
-            ? "bg-[#0F3D2E]/95 backdrop-blur-md shadow-lg py-3 md:py-4 border-b border-white/10" 
-            : "bg-[#0F3D2E] py-4 md:py-5"
+          !isHomepage
+            ? "bg-[#09261D] shadow-xl border-b border-white/10 py-3.5 md:py-4"
+            : isScrolled
+            ? "bg-[#09261D]/95 backdrop-blur-md shadow-2xl py-3 md:py-4 border-b border-white/10"
+            : "bg-gradient-to-b from-[#09261D]/60 via-[#09261D]/20 to-transparent py-4 md:py-5 border-b border-white/5"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+        <div className="max-w-[1536px] mx-auto px-3 sm:px-4 lg:px-3.5 xl:px-8 flex items-center justify-between gap-1.5 lg:gap-2 xl:gap-4">
           
           {/* Prominent Official Brand Logo with Ivory Container Badge */}
-          <Link href="/" className="flex items-center gap-3.5 sm:gap-4 group shrink-0">
+          <Link href="/" className="flex items-center gap-2 lg:gap-2.5 xl:gap-4 group shrink-0 min-w-0">
             {/* Preferred Ivory Badge Container for Perfect Contrast */}
-            <motion.div 
-              whileHover={{ scale: 1.05, boxShadow: "0 8px 25px rgba(212,175,55,0.25)" }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 sm:p-2.5 shadow-[0_4px_20px_rgba(0,0,0,0.2)] flex items-center justify-center shrink-0"
+            <div 
+              className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5 shadow-sm hover:shadow-md transition-all duration-300 flex items-center justify-center shrink-0"
             >
-              <div className="relative h-10 w-10 sm:h-12 sm:w-12 md:h-[58px] md:w-[58px]">
+              <div className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-9 lg:w-9 xl:h-12 xl:w-12 2xl:h-[54px] 2xl:w-[54px]">
                 <Image 
-                  src="/logo/official-logo.png" 
-                  alt="Sanchari Official Logo" 
+                  src={mediaConfig.logos.official} 
+                  alt={`${siteConfig.brand.name} Official Logo`} 
                   fill 
-                  sizes="(max-width: 640px) 40px, (max-width: 768px) 48px, 58px"
-                  className="object-contain"
+                  sizes="(max-width: 640px) 32px, (max-width: 1024px) 36px, (max-width: 1280px) 48px, 54px"
+                  className="object-contain" 
                   priority 
                 />
               </div>
-            </motion.div>
+            </div>
             
-            <div className="flex flex-col">
-              <span className="text-2xl md:text-3xl font-serif font-black tracking-tight text-white leading-none">
-                Sanchari
+            <div className="flex flex-col min-w-0">
+              <span className="text-xl sm:text-2xl lg:text-xl xl:text-2.5xl 2xl:text-3xl font-serif font-black tracking-tight text-white leading-none">
+                {siteConfig.brand.name}
               </span>
-              <span className="text-[10px] md:text-[11px] font-semibold tracking-[0.22em] text-sanchari-gold uppercase mt-1">
-                Count Memories, Not Years
+              <span className="text-[8px] sm:text-[8.5px] lg:text-[8px] xl:text-[10px] 2xl:text-[11px] font-semibold tracking-[0.1em] lg:tracking-[0.12em] xl:tracking-[0.2em] text-sanchari-gold uppercase mt-0.5 sm:mt-1 truncate max-w-[130px] xs:max-w-[180px] lg:max-w-[160px] xl:max-w-none">
+                {siteConfig.brand.tagline}
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links with Generous Breathing Room */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 ml-4">
+          <nav className="hidden lg:flex items-center gap-1 lg:gap-1.5 xl:gap-3 2xl:gap-5 ml-1 lg:ml-1.5 xl:ml-3">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link 
                   key={link.name} 
                   href={link.href}
-                  className={`text-xs xl:text-sm font-medium transition-colors duration-200 relative py-1 ${
+                  className={`text-[11px] xl:text-[13px] 2xl:text-sm font-medium transition-colors duration-200 relative px-1 xl:px-1.5 py-1 whitespace-nowrap ${
                     isActive ? "text-sanchari-gold font-semibold" : "text-white/90 hover:text-sanchari-gold"
                   }`}
                 >
@@ -102,8 +119,8 @@ export default function Navbar() {
                   {isActive && (
                     <motion.div 
                       layoutId="activeNavIndicator"
-                      className="absolute -bottom-1 left-0 right-0 h-[2px] bg-sanchari-gold rounded-full shadow-[0_0_8px_#D4AF37]"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute -bottom-1 left-0 right-0 h-[1.5px] bg-sanchari-gold rounded-full"
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                     />
                   )}
                 </Link>
@@ -112,48 +129,48 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop Actions (Wishlist, Cart, Login/Signup) */}
-          <div className="hidden lg:flex items-center gap-4 shrink-0">
-            {/* Wishlist Heartbeat Animation */}
-            <motion.div whileHover={{ scale: 1.15 }} whileTap={{ scale: 0.9 }}>
+          <div className="hidden lg:flex items-center gap-1.5 lg:gap-2 xl:gap-3 shrink-0">
+            {/* Wishlist Button */}
+            <div>
               <Link 
                 href="/wishlist" 
                 aria-label="Wishlist" 
-                className="p-2 text-white/90 hover:text-sanchari-gold transition-colors relative rounded-full hover:bg-white/5 block"
+                className="p-1.5 xl:p-2 text-white/90 hover:text-sanchari-gold transition-all duration-200 relative rounded-full hover:bg-white/5 hover:scale-105 block"
               >
-                <Heart size={20} strokeWidth={2} className={wishlist.length > 0 ? "fill-sanchari-gold text-sanchari-gold" : ""} />
+                <Heart size={16} strokeWidth={2} className={`xl:w-5 xl:h-5 ${wishlist.length > 0 ? "fill-sanchari-gold text-sanchari-gold" : ""}`} />
                 {wishlist.length > 0 && (
                   <span className="absolute -top-1 -right-1 bg-sanchari-gold text-[#0F3D2E] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md">
                     {wishlist.length}
                   </span>
                 )}
               </Link>
-            </motion.div>
+            </div>
 
             {/* Cart Button with Numeric Badge Counter */}
-            <motion.div whileHover={{ y: -3, scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+            <div>
               <Link 
                 href="/cart" 
                 aria-label="Cart" 
-                className="p-2 text-white/90 hover:text-sanchari-gold transition-colors relative rounded-full hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanchari-gold block"
+                className="p-1.5 xl:p-2 text-white/90 hover:text-sanchari-gold transition-all duration-200 relative rounded-full hover:bg-white/5 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sanchari-gold block"
               >
-                <ShoppingBag size={20} strokeWidth={2} />
+                <ShoppingBag size={16} strokeWidth={2} className="xl:w-5 xl:h-5" />
                 <span className="absolute -top-1 -right-1 bg-sanchari-gold text-[#0F3D2E] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md">
                   {cartCount}
                 </span>
               </Link>
-            </motion.div>
+            </div>
 
             {/* Login / User Dropdown */}
             {isLoggedIn && user ? (
               <div className="relative">
                 <button
                   onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                  className="flex items-center gap-2 bg-[#F6F5F0]/10 border border-sanchari-gold/40 hover:border-sanchari-gold text-white px-3 py-1.5 rounded-full transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 xl:gap-2 bg-[#F6F5F0]/10 border border-sanchari-gold/40 hover:border-sanchari-gold text-white px-2.5 xl:px-3 py-1 xl:py-1.5 rounded-full transition-all cursor-pointer"
                 >
-                  <div className="w-7 h-7 rounded-full bg-sanchari-gold text-[#0F3D2E] font-bold text-xs flex items-center justify-center">
+                  <div className="w-6 h-6 xl:w-7 xl:h-7 rounded-full bg-sanchari-gold text-[#0F3D2E] font-bold text-xs flex items-center justify-center">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
-                  <span className="text-xs font-bold max-w-[100px] truncate">{user.name}</span>
+                  <span className="text-xs font-bold max-w-[80px] xl:max-w-[100px] truncate">{user.name}</span>
                   <ChevronDown size={14} className="text-sanchari-gold" />
                 </button>
 
@@ -193,7 +210,7 @@ export default function Navbar() {
                           setIsUserDropdownOpen(false);
                           logout();
                         }}
-                        className="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-rose-300 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors mt-1 border-t border-white/10 pt-2 cursor-pointer"
+                        className="w-full text-left flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-stone-300 hover:text-sanchari-gold hover:bg-white/5 rounded-xl transition-colors mt-1 border-t border-white/10 pt-2 cursor-pointer"
                       >
                         <LogOut size={16} />
                         <span>Sign Out</span>
@@ -203,35 +220,41 @@ export default function Navbar() {
                 </AnimatePresence>
               </div>
             ) : (
-              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+              <div className="flex items-center gap-1 xl:gap-2 ml-0.5 lg:ml-1">
                 <Link 
                   href="/login" 
-                  className="ml-2 bg-sanchari-gold text-[#0F3D2E] hover:bg-white text-xs xl:text-sm font-bold px-6 py-3 rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:shadow-[0_0_20px_rgba(255,255,255,0.5)] block"
+                  className="text-[11px] xl:text-sm font-semibold text-white/90 hover:text-sanchari-gold transition-colors px-2 xl:px-3 py-1 xl:py-1.5 rounded-full hover:bg-white/5 whitespace-nowrap"
                 >
-                  Login / Sign Up
+                  Log In
                 </Link>
-              </motion.div>
+                <Link 
+                  href="/signup" 
+                  className="bg-sanchari-gold text-[#0F3D2E] hover:bg-[#F6F5F0] text-[11px] xl:text-sm font-bold px-3 xl:px-4.5 py-1 xl:py-2 rounded-full transition-all duration-300 shadow-md whitespace-nowrap"
+                >
+                  Sign Up
+                </Link>
+              </div>
             )}
           </div>
 
           {/* Mobile Menu Toggle */}
-          <div className="flex items-center gap-3 lg:hidden shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 lg:hidden shrink-0">
             <Link 
               href="/cart"
               aria-label="Cart" 
-              className="p-1.5 text-white/90 hover:text-sanchari-gold transition-colors relative"
+              className="p-1 sm:p-1.5 text-white/90 hover:text-sanchari-gold transition-colors relative"
             >
-              <ShoppingBag size={22} />
+              <ShoppingBag size={20} className="sm:w-[22px] sm:h-[22px]" />
               <span className="absolute -top-1 -right-1 bg-sanchari-gold text-[#0F3D2E] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-md">
                 {cartCount}
               </span>
             </Link>
             <button 
-              className="p-2 text-white hover:text-sanchari-gold transition-colors"
+              className="p-1 sm:p-1.5 text-white hover:text-sanchari-gold transition-colors cursor-pointer"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle Menu"
             >
-              {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+              {isMobileMenuOpen ? <X size={24} className="sm:w-7 sm:h-7" /> : <Menu size={24} className="sm:w-7 sm:h-7" />}
             </button>
           </div>
 
@@ -261,8 +284,8 @@ export default function Navbar() {
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-md shrink-0">
                   <div className="relative w-10 h-10">
                     <Image 
-                      src="/logo/official-logo.png" 
-                      alt="Sanchari Logo" 
+                      src={mediaConfig.logos.official} 
+                      alt={`${siteConfig.brand.name} Logo`} 
                       fill 
                       sizes="40px"
                       className="object-contain" 
@@ -270,8 +293,8 @@ export default function Navbar() {
                   </div>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-2xl font-serif font-black text-white">Sanchari</span>
-                  <span className="text-[9px] font-semibold text-sanchari-gold uppercase tracking-widest">Count Memories, Not Years</span>
+                  <span className="text-2xl font-serif font-black text-white">{siteConfig.brand.name}</span>
+                  <span className="text-[9px] font-semibold text-sanchari-gold uppercase tracking-widest">{siteConfig.brand.tagline}</span>
                 </div>
               </div>
 
@@ -331,13 +354,22 @@ export default function Navbar() {
                     </button>
                   </div>
                 ) : (
-                  <Link 
-                    href="/login" 
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="w-full text-center bg-sanchari-gold text-[#0F3D2E] text-sm font-bold uppercase tracking-wider py-3 rounded-full hover:bg-white transition-colors shadow-md block"
-                  >
-                    Login / Sign Up
-                  </Link>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link 
+                      href="/login" 
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full text-center bg-white/10 text-white hover:bg-white/20 text-xs font-bold uppercase tracking-wider py-3 rounded-full border border-white/20 transition-colors block"
+                    >
+                      Log In
+                    </Link>
+                    <Link 
+                      href="/signup" 
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full text-center bg-sanchari-gold text-[#0F3D2E] hover:bg-white text-xs font-bold uppercase tracking-wider py-3 rounded-full transition-colors shadow-md block"
+                    >
+                      Sign Up
+                    </Link>
+                  </div>
                 )}
               </div>
             </motion.div>

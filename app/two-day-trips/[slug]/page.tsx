@@ -2,11 +2,11 @@
 
 import { useState, use } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
-  Star, MapPin, Clock, Heart, Share2, ShieldCheck, 
-  ChevronRight, ChevronLeft, X, Maximize2, AlertCircle, HelpCircle, Backpack, MessageCircle, PhoneCall
+  MapPin, Clock, Heart, Share2, CheckCircle, ExternalLink,
+  ChevronRight, AlertCircle, Backpack, MessageCircle, PhoneCall, X
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -14,7 +14,10 @@ import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import CtaBanner from "@/components/home/CtaBanner";
 import TripCard from "@/components/ui/TripCard";
-import { twoDayTrips } from "@/data/trips";
+import BookingModal from "@/components/trips/BookingModal";
+import EnquiryForm from "@/components/trips/EnquiryForm";
+import { twoDayTrips, getTripBySlug } from "@/data/trips";
+import { siteConfig, getPackageWhatsAppUrl } from "@/data/site-config";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -22,25 +25,76 @@ interface PageProps {
 
 export default function TwoDayTripDetailPage({ params }: PageProps) {
   const resolvedParams = use(params);
-  const trip = twoDayTrips.find((t) => t.slug === resolvedParams.slug);
+  const trip = getTripBySlug(resolvedParams.slug);
 
   if (!trip) {
     notFound();
   }
 
-  // Gallery & Lightbox state
-  const galleryImages = trip.gallery && trip.gallery.length > 0 ? trip.gallery : [trip.image, trip.image, trip.image, trip.image];
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  // Booking Modal state
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   // Booking Card State
   const [travelerCount, setTravelerCount] = useState(1);
   const [selectedDate, setSelectedDate] = useState("2026-08-14"); // Upcoming Friday/Weekend
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [isHighlightsExpanded, setIsHighlightsExpanded] = useState(false);
+  const [incExcTab, setIncExcTab] = useState<"inclusions" | "exclusions">("inclusions");
+  const [openDays, setOpenDays] = useState<Record<number, boolean>>({ 0: true, 1: true, 2: true });
+
+  const toggleDay = (index: number) => {
+    setOpenDays((prev) => ({ ...prev, [index]: !prev[index] }));
+  };
+
+  const itineraryByDay = trip.itinerary ? (() => {
+    const days: { day: string; title: string; steps: typeof trip.itinerary }[] = [];
+    let currentDay = "Day 1";
+    let currentTitle = trip.title;
+    let currentSteps: typeof trip.itinerary = [];
+
+    for (const step of trip.itinerary) {
+      if (step.time.startsWith("Day 0")) {
+        if (currentSteps.length > 0) {
+          days.push({ day: currentDay, title: currentTitle, steps: currentSteps });
+          currentSteps = [];
+        }
+        currentDay = "Day 0";
+        currentTitle = trip.id === "netravati-trek" ? "Departure from Bangalore" : trip.id === "coorg" ? "Departure From Bangalore" : trip.id === "chikmagalur-tour-package" ? "Departure From Bangalore" : trip.id === "gokarna-beach-trek-camping" ? "Departure from Bangalore" : trip.id === "hampi-tour-package" ? "Departure From Bangalore" : trip.id === "dandeli-trip-package" ? "Departure From Bangalore" : trip.id === "dudhsagar-waterfall" ? "Departure from Bangalore" : (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Departure From Bangalore" : step.title;
+        currentSteps.push(step);
+      } else if (step.time.startsWith("Day 1")) {
+        if (currentSteps.length > 0) {
+          days.push({ day: currentDay, title: currentTitle, steps: currentSteps });
+          currentSteps = [];
+        }
+        currentDay = "Day 1";
+        currentTitle = trip.id === "netravati-trek" ? "Trek to Netravati Peak" : trip.id === "coorg" ? "Explore Coorg" : trip.id === "chikmagalur-tour-package" ? "Trek to Mullayanagiri Peak" : trip.id === "gokarna-beach-trek-camping" ? "Explore Gokarna Beaches" : trip.id === "hampi-tour-package" ? "Anjanadri Hill and Coracle Ride" : trip.id === "dandeli-trip-package" ? "Adventure Activities" : trip.id === "dudhsagar-waterfall" ? "Trek to Dudhsagar Falls Peak" : (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Explore Munnar" : step.title;
+        currentSteps.push(step);
+      } else if (step.time.startsWith("Day 2")) {
+        if (currentSteps.length > 0) {
+          days.push({ day: currentDay, title: currentTitle, steps: currentSteps });
+          currentSteps = [];
+        }
+        currentDay = "Day 2";
+        currentTitle = trip.id === "netravati-trek" ? "Visit Beluru Temple & Samse Tea Estate" : trip.id === "coorg" ? "Visit Golden Temple etc & Back to Bangalore" : trip.id === "chikmagalur-tour-package" ? "Belur Temple & Back to Bangalore" : trip.id === "gokarna-beach-trek-camping" ? "Honnavara Boating & Murdeshwara Temple Visit" : trip.id === "hampi-tour-package" ? "Visit Virupaksha Temple, Vittala Temple and More" : trip.id === "dandeli-trip-package" ? "Sightseeing Places" : trip.id === "dudhsagar-waterfall" ? "Water Activities & Back to Bangalore" : (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Kolukkumalai Trek & Departure" : step.title;
+        currentSteps.push(step);
+      } else {
+        currentSteps.push(step);
+      }
+    }
+    if (currentSteps.length > 0) {
+      days.push({ day: currentDay, title: currentTitle, steps: currentSteps });
+    }
+    return days;
+  })() : [];
 
   const totalPrice = trip.price * travelerCount;
   const relatedTrips = twoDayTrips.filter((t) => t.id !== trip.id).slice(0, 3);
+
+  const handleBookNowWhatsApp = () => {
+    const pkgName = (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Munnar & Kolukkumalai Trek" : trip.title;
+    const url = getPackageWhatsAppUrl(pkgName, "booking");
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <div className="min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased flex flex-col justify-between selection:bg-sanchari-gold selection:text-[#0F3D2E]">
@@ -51,7 +105,7 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
       <main className="flex-grow pt-24 md:pt-28">
         
         {/* Breadcrumb & Title Section */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-2">
           <Breadcrumb
             items={[
               { label: "Two Day Trips", href: "/two-day-trips" },
@@ -60,39 +114,103 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
           />
 
           {/* Title Header */}
-          <div className="mt-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="bg-sanchari-gold text-[#0F3D2E] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                  {trip.badge || "2 Days / 1 Night"}
-                </span>
-                <span className="bg-[#0F3D2E] text-white text-xs font-semibold px-3 py-1 rounded-full">
-                  {trip.difficulty} Difficulty
-                </span>
-                <div className="flex items-center gap-1 text-amber-600 font-bold bg-amber-50 px-3 py-0.5 rounded-full text-xs">
-                  <Star size={13} fill="currentColor" />
-                  <span>{trip.rating} ({trip.reviewCount} Reviews)</span>
-                </div>
+          <div className="mt-4 flex flex-col md:flex-row md:flex-wrap md:items-end justify-between gap-y-2.5 gap-x-4">
+            {/* 1. Category / Duration Badge: Order 1 Mobile & Desktop */}
+            <div className="order-1 flex items-center">
+              <span className="inline-flex items-center bg-sanchari-gold text-[#0F3D2E] text-[11px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
+                {trip.badge || "2 Days / 1 Night"}
+              </span>
+            </div>
+
+            {/* 2. Metadata Chips (Age & Tax): Order 6 on Mobile (after Price), Order 1 on Desktop (inline with Category Badge) */}
+            {(trip.minAge || trip.tax) && (
+              <div className="order-6 md:order-1 flex flex-wrap items-center gap-2">
+                {trip.minAge && (
+                  <span className="bg-white text-[#0F3D2E] text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-gray-200 shadow-xs">
+                    Age: {trip.minAge}
+                  </span>
+                )}
+                {trip.tax && (
+                  <span className="bg-emerald-50 text-emerald-800 text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border border-emerald-200 shadow-xs">
+                    Tax: {trip.tax}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* 3. Title (Single H1 on entire page): Order 2 Mobile & Desktop (w-full on desktop to wrap to next line) */}
+            <h1 className="order-2 md:w-full text-2xl xs:text-3xl md:text-4xl lg:text-5xl font-serif font-black text-[#0F3D2E] leading-snug md:leading-tight break-words tracking-tight mt-0.5 md:mt-1 mb-1 md:mb-3">
+              {trip.title}
+            </h1>
+
+            {/* 4. Metadata Info: Location, Duration, Price (Stacked on mobile, Inline on desktop - Zero duplication) */}
+            <div className="order-3 md:order-3 flex flex-col md:flex-row md:flex-wrap md:items-center gap-y-1.5 md:gap-y-2 md:gap-x-3 text-xs sm:text-sm text-gray-600 font-medium">
+              <div className="flex items-center gap-1.5 shrink-0">
+                <MapPin size={14} className="text-sanchari-gold shrink-0 sm:w-[15px] sm:h-[15px]" />
+                <span>{trip.location}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black text-[#0F3D2E] leading-tight">
-                {trip.title}
-              </h1>
+              <span className="text-gray-300 hidden md:inline">•</span>
 
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 mt-2 font-medium">
-                <MapPin size={15} className="text-sanchari-gold" />
-                <span>{trip.location}</span>
-                <span>•</span>
-                <Clock size={15} className="text-sanchari-gold" />
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Clock size={14} className="text-sanchari-gold shrink-0 sm:w-[15px] sm:h-[15px]" />
                 <span>{trip.duration}</span>
+              </div>
+
+              <span className="text-gray-300 hidden md:inline">•</span>
+
+              <div className="flex items-baseline gap-2 shrink-0 pt-0.5 md:pt-0">
+                <span className="text-xl sm:text-2xl font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">
+                  ₹{trip.price.toLocaleString()}
+                </span>
+                {trip.originalPrice && (
+                  <span className="line-through text-xs sm:text-sm font-sans font-medium text-gray-400 tabular-nums">
+                    ₹{trip.originalPrice.toLocaleString()}
+                  </span>
+                )}
+                <span className="text-xs font-sans text-gray-500 font-normal">
+                  /person
+                </span>
               </div>
             </div>
 
-            {/* Quick Actions (Wishlist & Share) */}
-            <div className="flex items-center gap-3">
+            {/* 5. Mobile Quick Actions: Order 7 (Wishlist & Share) */}
+            <div className="order-7 md:hidden flex items-center gap-2 pt-2 border-t border-gray-100">
               <button
                 onClick={() => setIsWishlisted(!isWishlisted)}
-                className={`flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full border transition-all ${
+                className={`flex-1 flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 rounded-full border transition-all cursor-pointer ${
+                  isWishlisted 
+                    ? "bg-red-50 text-red-600 border-red-200" 
+                    : "bg-white text-gray-700 border-gray-200"
+                }`}
+                aria-label={isWishlisted ? "Saved to Wishlist" : "Save to Wishlist"}
+              >
+                <Heart size={15} fill={isWishlisted ? "currentColor" : "none"} />
+                <span>{isWishlisted ? "Saved" : "Wishlist"}</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  if (navigator.share) {
+                    navigator.share({ title: trip.title, url: window.location.href }).catch(() => {});
+                  } else if (navigator.clipboard) {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert("Trip link copied to clipboard!");
+                  }
+                }}
+                className="flex-1 flex items-center justify-center gap-1.5 text-xs font-bold py-2 px-3 bg-white text-gray-700 rounded-full border border-gray-200 transition-all cursor-pointer"
+                aria-label="Share trip"
+              >
+                <Share2 size={15} />
+                <span>Share</span>
+              </button>
+            </div>
+
+            {/* 9. Desktop Quick Actions: Order 3 on Desktop (Wishlist & Share on right) */}
+            <div className="hidden md:flex md:order-3 md:ml-auto items-center gap-2.5 shrink-0">
+              <button
+                onClick={() => setIsWishlisted(!isWishlisted)}
+                className={`flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full border transition-all cursor-pointer ${
                   isWishlisted 
                     ? "bg-red-50 text-red-600 border-red-200" 
                     : "bg-white text-gray-700 border-gray-200 hover:border-[#0F3D2E]"
@@ -109,7 +227,7 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
                     alert("Trip link copied to clipboard!");
                   }
                 }}
-                className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 bg-white text-gray-700 rounded-full border border-gray-200 hover:border-[#0F3D2E] transition-all"
+                className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 bg-white text-gray-700 rounded-full border border-gray-200 hover:border-[#0F3D2E] transition-all cursor-pointer"
               >
                 <Share2 size={15} />
                 <span>Share</span>
@@ -118,353 +236,362 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* 1. Hero Image Gallery */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 rounded-3xl overflow-hidden shadow-md">
-            
-            {/* Main Featured Image */}
-            <div 
-              className="lg:col-span-3 relative h-72 sm:h-96 md:h-[480px] cursor-pointer group overflow-hidden"
-              onClick={() => setIsLightboxOpen(true)}
-            >
-              <Image
-                src={galleryImages[activeImageIndex]}
-                alt={trip.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 75vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-                priority
-              />
-              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
-              
-              <button 
-                className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-md text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-2 shadow-lg"
-                onClick={() => setIsLightboxOpen(true)}
-              >
-                <Maximize2 size={14} />
-                <span>View Full Gallery ({galleryImages.length} photos)</span>
-              </button>
-            </div>
-
-            {/* Thumbnails Column */}
-            <div className="hidden lg:grid grid-cols-1 gap-3 h-[480px]">
-              {galleryImages.slice(0, 4).map((img, index) => (
-                <div
-                  key={index}
-                  onClick={() => setActiveImageIndex(index)}
-                  className={`relative h-full rounded-2xl overflow-hidden cursor-pointer border-2 transition-all ${
-                    activeImageIndex === index ? "border-sanchari-gold scale-98 shadow-md" : "border-transparent opacity-80 hover:opacity-100"
-                  }`}
-                >
-                  <Image src={img} alt={`Gallery thumbnail ${index + 1}`} fill sizes="(max-width: 1024px) 25vw, 200px" className="object-cover" />
-                </div>
-              ))}
-            </div>
-
+        {/* Primary Featured Package Image (Single Image per Package) */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+          <div className="relative w-full h-64 sm:h-80 md:h-[440px] lg:h-[500px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-md">
+            <Image
+              src={trip.image}
+              alt={trip.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 90vw, 1200px"
+              className="object-cover"
+              priority
+            />
           </div>
         </section>
 
         {/* 2. Main Content Grid (Details & Sticky Booking Sidebar) */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 xl:gap-10 items-start">
             
             {/* Left Column: Trip Details Content */}
-            <div className="lg:col-span-2 space-y-10">
+            <div className="lg:col-span-2 min-w-0 space-y-10">
               
               {/* Activity Feature Icons Bar */}
-              <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 grid grid-cols-4 sm:grid-cols-8 gap-3 text-center">
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-amber-50/50 hover:bg-amber-100/50 transition-colors">
-                  <span className="text-xl">🏔️</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Summit</span>
-                </div>
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-emerald-50/50 hover:bg-emerald-100/50 transition-colors">
-                  <span className="text-xl">🥾</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Trekking</span>
-                </div>
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-blue-50/50 hover:bg-blue-100/50 transition-colors">
-                  <span className="text-xl">🚩</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Guide</span>
-                </div>
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-purple-50/50 hover:bg-purple-100/50 transition-colors">
-                  <span className="text-xl">💦</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Waterfall</span>
-                </div>
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 transition-colors">
-                  <span className="text-xl">🌅</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Sunset</span>
-                </div>
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-[#0F3D2E]/10 hover:bg-[#0F3D2E]/20 transition-colors">
-                  <span className="text-xl">🏕️</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Homestay</span>
-                </div>
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-emerald-50/50 hover:bg-emerald-100/50 transition-colors">
-                  <span className="text-xl">🍽️</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Meal</span>
-                </div>
-                <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-blue-50/50 hover:bg-blue-100/50 transition-colors">
-                  <span className="text-xl">🚌</span>
-                  <span className="text-[10px] font-bold text-[#0F3D2E]">Transport</span>
-                </div>
-              </div>
-
-              {/* Adventure Statistics & Key Facts Card */}
-              <div className="bg-gradient-to-br from-[#0F3D2E] to-[#164E3D] text-white rounded-3xl p-6 md:p-8 shadow-xl border border-sanchari-gold/20 relative overflow-hidden">
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">📊</span>
-                    <h3 className="text-base sm:text-lg font-serif font-bold text-white">Adventure Statistics & Key Metrics</h3>
-                  </div>
-                  <span className="bg-sanchari-gold text-[#0F3D2E] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    Score: 9.6 / 10
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 text-center">
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Peak Elevation</span>
-                    <span className="text-lg font-serif font-bold text-sanchari-gold">1,930m</span>
-                  </div>
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Total Distance</span>
-                    <span className="text-lg font-serif font-bold text-sanchari-gold">16.0 km</span>
-                  </div>
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Calories Burned</span>
-                    <span className="text-lg font-serif font-bold text-sanchari-gold">~2,400 kcal</span>
-                  </div>
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Photo Spots</span>
-                    <span className="text-lg font-serif font-bold text-sanchari-gold">8 Prime</span>
-                  </div>
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Best Season</span>
-                    <span className="text-lg font-serif font-bold text-sanchari-gold">Sep - Mar</span>
-                  </div>
-                  <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                    <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Temperature</span>
-                    <span className="text-lg font-serif font-bold text-sanchari-gold">14°C - 22°C</span>
-                  </div>
+              <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4">
+                  Package Features
+                </h3>
+                <div className="grid grid-cols-2 xs:grid-cols-4 sm:grid-cols-4 md:grid-cols-8 gap-2.5 text-center">
+                  {(trip.featuresList && trip.featuresList.length > 0 ? trip.featuresList : [
+                    "Summit", "Trekking", "Guide", "Waterfall", "Sunset", "Homestay", "Meal", "Transport"
+                  ]).map((feat, idx) => {
+                    const f = feat.toLowerCase();
+                    let icon = "✨";
+                    let bg = "bg-amber-50/50 hover:bg-amber-100/50";
+                    if (f.includes("summit")) { icon = "🏔️"; bg = "bg-amber-50/50 hover:bg-amber-100/50"; }
+                    else if (f.includes("zipline")) { icon = "🧗"; bg = "bg-amber-50/50 hover:bg-amber-100/50"; }
+                    else if (f.includes("jeep")) { icon = "🚙"; bg = "bg-emerald-50/50 hover:bg-emerald-100/50"; }
+                    else if (f.includes("trek")) { icon = "🥾"; bg = "bg-emerald-50/50 hover:bg-emerald-100/50"; }
+                    else if (f.includes("guide") || f.includes("captain")) { icon = "🚩"; bg = "bg-blue-50/50 hover:bg-blue-100/50"; }
+                    else if (f.includes("temple")) { icon = "🛕"; bg = "bg-purple-50/50 hover:bg-purple-100/50"; }
+                    else if (f.includes("swim")) { icon = "🏊"; bg = "bg-cyan-50/50 hover:bg-cyan-100/50"; }
+                    else if (f.includes("kayak") || f.includes("boat")) { icon = "🚣"; bg = "bg-cyan-50/50 hover:bg-cyan-100/50"; }
+                    else if (f.includes("jacket") || f.includes("safety") || f.includes("life")) { icon = "🦺"; bg = "bg-orange-50/50 hover:bg-orange-100/50"; }
+                    else if (f.includes("tent")) { icon = "🏕️"; bg = "bg-amber-50/50 hover:bg-amber-100/50"; }
+                    else if (f.includes("room") || f.includes("homestay") || f.includes("dormitory") || f.includes("stay")) { icon = "🏕️"; bg = "bg-[#0F3D2E]/10 hover:bg-[#0F3D2E]/20"; }
+                    else if (f.includes("meal") || f.includes("breakfast") || f.includes("dinner") || f.includes("food")) { icon = "🍽️"; bg = "bg-emerald-50/50 hover:bg-emerald-100/50"; }
+                    else if (f.includes("transport") || f.includes("transit") || f.includes("bus")) { icon = "🚌"; bg = "bg-blue-50/50 hover:bg-blue-100/50"; }
+                    else if (f.includes("permit")) { icon = "🎫"; bg = "bg-rose-50/50 hover:bg-rose-100/50"; }
+                    else if (f.includes("campfire")) { icon = "🔥"; bg = "bg-orange-50/50 hover:bg-orange-100/50"; }
+                    else if (f.includes("tea") || f.includes("snack")) { icon = "☕"; bg = "bg-amber-50/50 hover:bg-amber-100/50"; }
+                    else if (f.includes("waterfall") || f.includes("falls")) { icon = "💦"; bg = "bg-cyan-50/50 hover:bg-cyan-100/50"; }
+                    else if (f.includes("sunset") || f.includes("sunrise")) { icon = "🌅"; bg = "bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25"; }
+                    return (
+                      <div key={idx} className={`flex flex-col items-center gap-1.5 p-2 rounded-2xl ${bg} transition-colors`}>
+                        <span className="text-xl">{icon}</span>
+                        <span className="text-[10px] font-bold text-[#0F3D2E] truncate max-w-full">{feat}</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Difficulty & Fitness Level Meter */}
-              <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-serif font-bold text-[#0F3D2E]">Trek Difficulty & Fitness Rating</h3>
-                  <span className="bg-sanchari-gold/20 text-[#0F3D2E] text-xs font-bold px-3 py-1 rounded-full border border-sanchari-gold/30">
-                    {trip.difficulty} Level
-                  </span>
+              {/* Trip Information & Route Details (Legacy Packages Only) */}
+              {(trip.id !== "netravati-trek" && trip.id !== "coorg" && trip.id !== "chikmagalur-tour-package" && trip.id !== "gokarna-beach-trek-camping" && trip.id !== "hampi-tour-package" && trip.id !== "dandeli-trip-package" && trip.id !== "dudhsagar-waterfall" && trip.id !== "munnar-kolukkumalai-treak" && trip.id !== "munnar-kolukkumalai-trek") && (
+                <div className="bg-[#0F3D2E] text-white rounded-3xl p-6 md:p-8 shadow-xl border border-sanchari-gold/20 relative overflow-hidden">
+                  <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+                    <div className="flex items-center gap-2">
+                      <MapPin size={20} className="text-sanchari-gold" />
+                      <h3 className="text-base sm:text-lg font-serif font-bold text-white">Trip Information & Route Details</h3>
+                    </div>
+                    <span className="bg-sanchari-gold text-[#0F3D2E] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                      {trip.duration}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
+                      <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Destination</span>
+                      <span className="text-sm sm:text-base font-serif font-bold text-sanchari-gold">{trip.activityLocation || trip.location}</span>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
+                      <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Distance from BLR</span>
+                      <span className="text-sm sm:text-base font-serif font-bold text-sanchari-gold">{trip.distanceFromBangalore || "As per itinerary"}</span>
+                    </div>
+                    <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
+                      <span className="text-[10px] text-gray-300 font-bold uppercase block mb-1">Transportation</span>
+                      <span className="text-sm sm:text-base font-serif font-bold text-sanchari-gold">Non-AC Transit</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="w-full bg-gray-100 h-3 rounded-full overflow-hidden flex">
-                  <div className={`h-full transition-all duration-1000 ${trip.difficulty === "Easy" ? "w-1/3 bg-emerald-500" : trip.difficulty === "Moderate" ? "w-2/3 bg-amber-500" : "w-full bg-red-500"}`} />
-                </div>
-                <div className="grid grid-cols-3 text-[11px] text-gray-500 font-semibold">
-                  <span>Beginner Friendly</span>
-                  <span className="text-center">Moderate Stamina</span>
-                  <span className="text-right">High Endurance</span>
-                </div>
-              </div>
+              )}
 
               {/* Highlights */}
               <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
-                <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] mb-6 flex items-center gap-2">
-                  <span>Trip Highlights</span>
-                </h2>
+                <div className="flex items-center gap-2.5 mb-6">
+                  <div className="w-1.5 h-6 bg-amber-500 rounded-full shrink-0" />
+                  <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E]">
+                    {trip.id === "chikmagalur-tour-package" ? "Chikmagalur Tour Package: Highlights" : trip.id === "netravati-trek" ? "Netravati Trek: Highlights" : trip.id === "coorg" ? "Coorg Tour Package: Highlights" : trip.id === "gokarna-beach-trek-camping" ? "Gokarna Beach Trek: Highlights" : trip.id === "hampi-tour-package" ? "Hampi Tour Package: Highlights" : trip.id === "dandeli-trip-package" ? "Dandeli Trip: Highlights" : trip.id === "dudhsagar-waterfall" ? "Dudhsagar Waterfall: Highlights" : (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Munnar & Kolukkumalai Trek: Highlights" : "Trip Highlights"}
+                  </h2>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {trip.highlights.map((highlight, index) => (
+                  {(isHighlightsExpanded ? trip.highlights : trip.highlights.slice(0, 4)).map((highlight, index) => (
                     <div key={index} className="flex items-start gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
-                      <ShieldCheck size={18} className="text-sanchari-gold shrink-0 mt-0.5" />
+                      <CheckCircle size={18} className="text-sanchari-gold shrink-0 mt-0.5" />
                       <span className="text-xs md:text-sm font-medium text-gray-700 leading-snug">{highlight}</span>
                     </div>
                   ))}
                 </div>
-              </div>
-
-              {/* Overview & Description */}
-              <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
-                <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] mb-4">Overview</h2>
-                <p className="text-sm md:text-base text-gray-600 leading-relaxed font-normal">
-                  {trip.longDescription || trip.description}
-                </p>
-              </div>
-
-              {/* Vertical Itinerary Timeline */}
-              {trip.itinerary && trip.itinerary.length > 0 && (
-                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
-                  <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] mb-6">
-                    Full 2-Day Itinerary Timeline
-                  </h2>
-
-                  <div className="relative pl-6 sm:pl-8 border-l-2 border-sanchari-gold/40 space-y-8">
-                    {trip.itinerary.map((step, index) => (
-                      <motion.div
-                        key={index}
-                        initial={{ opacity: 0, x: -15 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.5, delay: index * 0.08 }}
-                        className="relative group"
-                      >
-                        {/* Timeline Node Dot */}
-                        <div className="absolute -left-[31px] sm:-left-[39px] top-0 w-4 h-4 rounded-full bg-[#0F3D2E] border-2 border-sanchari-gold shadow-md" />
-
-                        <div className="bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-100">
-                          <span className="inline-block bg-[#0F3D2E] text-sanchari-gold text-xs font-bold px-3 py-1 rounded-full mb-2">
-                            {step.time}
-                          </span>
-                          <h3 className="text-base font-serif font-bold text-[#0F3D2E] mb-1">{step.title}</h3>
-                          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{step.description}</p>
-                        </div>
-                      </motion.div>
-                    ))}
+                {trip.highlights.length > 4 && (
+                  <div className="pt-4 border-t border-gray-100 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setIsHighlightsExpanded(!isHighlightsExpanded)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors cursor-pointer"
+                    >
+                      <span>{isHighlightsExpanded ? "Read Less" : "Read More"}</span>
+                      <ChevronRight size={14} className={`transform transition-transform ${isHighlightsExpanded ? "-rotate-90 text-sanchari-gold" : "rotate-90 text-gray-400"}`} />
+                    </button>
                   </div>
-                </div>
-              )}
-
-              {/* Inclusions & Exclusions Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                {/* Inclusions */}
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-emerald-100">
-                  <h3 className="text-lg font-serif font-bold text-emerald-900 mb-4 flex items-center gap-2">
-                    <ShieldCheck size={20} className="text-emerald-600" />
-                    <span>What&apos;s Included</span>
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {trip.inclusions?.map((inc, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs md:text-sm text-gray-700">
-                        <span className="text-emerald-600 font-bold">•</span>
-                        <span>{inc}</span>
-                      </li>
-                    )) || <li>All standard inclusions</li>}
-                  </ul>
-                </div>
-
-                {/* Exclusions */}
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-red-100">
-                  <h3 className="text-lg font-serif font-bold text-red-900 mb-4 flex items-center gap-2">
-                    <X size={20} className="text-red-600" />
-                    <span>What&apos;s Not Included</span>
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {trip.exclusions?.map((exc, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs md:text-sm text-gray-700">
-                        <span className="text-red-600 font-bold">•</span>
-                        <span>{exc}</span>
-                      </li>
-                    )) || <li>Personal expenses</li>}
-                  </ul>
-                </div>
-
+                )}
               </div>
 
-              {/* Things To Carry */}
-              {trip.thingsToCarry && trip.thingsToCarry.length > 0 && (
-                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
-                  <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] mb-6 flex items-center gap-2">
-                    <Backpack size={22} className="text-sanchari-gold" />
-                    <span>Things To Carry</span>
+              {/* Overview */}
+              <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 space-y-6">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-1.5 h-6 bg-amber-500 rounded-full shrink-0" />
+                  <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E]">
+                    {trip.id === "chikmagalur-tour-package" ? "Chikmagalur Tour Package: Overview" : trip.id === "netravati-trek" ? "Netravati Trek: Overview" : trip.id === "coorg" ? "Coorg Tour Package: Overview" : trip.id === "gokarna-beach-trek-camping" ? "Gokarna Beach Trek: Overview" : trip.id === "hampi-tour-package" ? "Hampi Tour Package: Overview" : trip.id === "dandeli-trip-package" ? "Dandeli Trip: Overview" : trip.id === "dudhsagar-waterfall" ? "Dudhsagar Waterfall: Overview" : (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Munnar & Kolukkumalai Trek: Overview" : "Overview"}
                   </h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {trip.thingsToCarry.map((item, index) => {
-                      const lower = item.toLowerCase();
-                      let icon = "🎒";
-                      if (lower.includes("shoe") || lower.includes("footwear")) icon = "🥾";
-                      else if (lower.includes("water") || lower.includes("bottle")) icon = "💧";
-                      else if (lower.includes("torch") || lower.includes("headlamp") || lower.includes("light")) icon = "🔦";
-                      else if (lower.includes("jacket") || lower.includes("sweater") || lower.includes("clothes")) icon = "🧥";
-                      else if (lower.includes("id") || lower.includes("proof")) icon = "🪪";
-                      else if (lower.includes("flip") || lower.includes("towel") || lower.includes("swim")) icon = "🩴";
-                      else if (lower.includes("sun") || lower.includes("cap")) icon = "🧢";
-                      else if (lower.includes("power") || lower.includes("bank")) icon = "🔋";
-
-                      return (
-                        <div key={index} className="flex items-center gap-3 bg-amber-50/60 p-3 rounded-2xl border border-amber-100/80 hover:bg-amber-100/60 transition-colors">
-                          <span className="text-xl">{icon}</span>
-                          <span className="text-xs md:text-sm font-medium text-gray-800">{item}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
-              )}
 
-              {/* Pickup Locations Table */}
-              {trip.pickupLocationsList && trip.pickupLocationsList.length > 0 && (
-                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
-                  <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] mb-4">
-                    Bengaluru Pickup Locations & Timings
-                  </h2>
-                  <div className="space-y-3">
-                    {trip.pickupLocationsList.map((loc, i) => (
-                      <div key={i} className="flex items-center justify-between p-3.5 bg-gray-50 rounded-2xl border border-gray-100">
-                        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0F3D2E]">
-                          <MapPin size={16} className="text-sanchari-gold" />
-                          <span>{loc.location}</span>
-                        </div>
-                        <span className="bg-[#0F3D2E] text-sanchari-gold text-xs font-bold px-3 py-1 rounded-full">
-                          {loc.time}
-                        </span>
+                {/* Activity Details Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                    <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">Activity Location</span>
+                    <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">{trip.activityLocation || trip.location}</span>
+                  </div>
+                  {trip.startingDay && (
+                    <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                      <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">Starting Day</span>
+                      <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">{trip.startingDay}</span>
+                    </div>
+                  )}
+                  {trip.endDay && (
+                    <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                      <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">End Day</span>
+                      <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">{trip.endDay}</span>
+                    </div>
+                  )}
+                  {trip.activityDuration && (
+                    <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                      <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">Activity Duration</span>
+                      <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">{trip.activityDuration}</span>
+                    </div>
+                  )}
+                  <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                    <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">Distance from Bangalore</span>
+                    <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">{trip.distanceFromBangalore || "Scenic Drive"}</span>
+                  </div>
+                  {trip.id === "chikmagalur-tour-package" ? (
+                    <>
+                      <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                        <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">Mullayanagiri Height</span>
+                        <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">6,330 ft.</span>
                       </div>
-                    ))}
-                  </div>
+                      <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                        <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">Baba Buddangiri Height</span>
+                        <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">6,217 ft.</span>
+                      </div>
+                    </>
+                  ) : trip.height && (
+                    <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                      <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">
+                        {trip.id === "netravati-trek" ? "Netravati Peak Height" : trip.id === "dudhsagar-waterfall" ? "Dudhsagar Falls Height" : (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Kolukkumalai Height" : "Height"}
+                      </span>
+                      <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">{trip.height}</span>
+                    </div>
+                  )}
+                  {trip.trekDistance && (
+                    <div className="bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                      <span className="text-[10px] text-gray-500 font-bold uppercase block mb-1">
+                        {trip.id === "netravati-trek" ? "Netravati Peak Distance" : trip.id === "gokarna-beach-trek-camping" ? "Gokarna Beach Trek Distance" : trip.id === "hampi-tour-package" ? "Explore Hampi" : trip.id === "dudhsagar-waterfall" ? "Dudhsagar Falls Trek Distance" : "Trek Distance"}
+                      </span>
+                      <span className="text-xs sm:text-sm font-serif font-bold text-[#0F3D2E] block">{trip.trekDistance}</span>
+                    </div>
+                  )}
                 </div>
-              )}
 
-              {/* Why Book With Sanchari Trust Section */}
-              <div className="bg-[#0F3D2E] text-white rounded-3xl p-6 md:p-8 shadow-lg relative overflow-hidden">
-                <div className="relative z-10">
-                  <span className="text-[#D4AF37] text-xs font-bold uppercase tracking-widest block mb-1">
-                    The Sanchari Advantage
-                  </span>
-                  <h2 className="text-xl md:text-2xl font-serif font-bold text-white mb-6">
-                    Why Book Your Trip With Sanchari?
-                  </h2>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-                    <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10">
-                      <span className="text-2xl sm:text-3xl font-serif font-black text-[#D4AF37] block">10,000+</span>
-                      <span className="text-[11px] text-gray-200 font-semibold block mt-1">Happy Travelers</span>
-                    </div>
-                    <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10">
-                      <span className="text-2xl sm:text-3xl font-serif font-black text-[#D4AF37] block">100%</span>
-                      <span className="text-[11px] text-gray-200 font-semibold block mt-1">Verified Guides</span>
-                    </div>
-                    <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10">
-                      <span className="text-2xl sm:text-3xl font-serif font-black text-[#D4AF37] block">24x7</span>
-                      <span className="text-[11px] text-gray-200 font-semibold block mt-1">On-Trek Support</span>
-                    </div>
-                    <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10">
-                      <span className="text-2xl sm:text-3xl font-serif font-black text-[#D4AF37] block">0 Hidden</span>
-                      <span className="text-[11px] text-gray-200 font-semibold block mt-1">Cost Guarantee</span>
-                    </div>
-                  </div>
+                {/* About Subhead & Description */}
+                <div className="text-sm md:text-base text-gray-600 leading-relaxed font-normal space-y-4 pt-2 border-t border-gray-100">
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#0F3D2E] mb-2">
+                    {trip.id === "chikmagalur-tour-package" ? "About Chikmagalur Tour Package:" : trip.id === "netravati-trek" ? "About Netravati Trek, Chikmagalur:" : trip.id === "coorg" ? "About Coorg Tour Package:" : trip.id === "gokarna-beach-trek-camping" ? "About Gokarna Beach Trek:" : trip.id === "hampi-tour-package" ? "About Hampi Tour Package:" : trip.id === "dandeli-trip-package" ? "About Dandeli Trip Package:" : trip.id === "dudhsagar-waterfall" ? "About Dudhsagar Waterfall Trek, Goa:" : (trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "About Munnar & Kolukkumalai Trek:" : "About the Trip:"}
+                  </h3>
+                  {(trip.longDescription || trip.description).split("\n\n").map((para, i) => {
+                    if (para.includes("[Two Day Trips From Bangalore](/two-day-trips)")) {
+                      const parts = para.split("[Two Day Trips From Bangalore](/two-day-trips)");
+                      return (
+                        <p key={i}>
+                          {parts[0]}
+                          <Link href="/two-day-trips" className="text-emerald-800 hover:text-sanchari-gold font-bold underline decoration-sanchari-gold/50">
+                            Two Day Trips From Bangalore
+                          </Link>
+                          {parts[1]}
+                        </p>
+                      );
+                    }
+                    return <p key={i}>{para}</p>;
+                  })}
                 </div>
               </div>
 
-              {/* FAQs Collapsible Accordion */}
-              {trip.faqs && trip.faqs.length > 0 && (
-                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
-                  <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] mb-6 flex items-center gap-2">
-                    <HelpCircle size={22} className="text-sanchari-gold" />
-                    <span>Frequently Asked Questions</span>
-                  </h2>
+              {/* Inclusions & Exclusions with Interactive Tabs */}
+              <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-1.5 h-6 bg-amber-500 rounded-full shrink-0" />
+                    <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E]">
+                      Inclusions & Exclusions
+                    </h2>
+                  </div>
+                  <div className="inline-flex p-1 bg-gray-100 rounded-full text-xs font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setIncExcTab("inclusions")}
+                      className={`px-4 py-2 rounded-full transition-all cursor-pointer ${
+                        incExcTab === "inclusions"
+                          ? "bg-amber-600 text-white shadow-xs font-bold"
+                          : "text-gray-600 hover:text-[#0F3D2E]"
+                      }`}
+                    >
+                      Inclusion ({trip.inclusions?.length || 0})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIncExcTab("exclusions")}
+                      className={`px-4 py-2 rounded-full transition-all cursor-pointer ${
+                        incExcTab === "exclusions"
+                          ? "bg-amber-600 text-white shadow-xs font-bold"
+                          : "text-gray-600 hover:text-[#0F3D2E]"
+                      }`}
+                    >
+                      Exclusion ({trip.exclusions?.length || 0})
+                    </button>
+                  </div>
+                </div>
 
-                  <div className="space-y-3">
-                    {trip.faqs.map((faq, index) => {
-                      const isOpen = openFaqIndex === index;
+                {incExcTab === "inclusions" && (
+                  <div className="bg-emerald-50/40 rounded-2xl p-5 sm:p-6 border border-emerald-100">
+                    <h3 className="text-base sm:text-lg font-serif font-bold text-emerald-900 mb-4 flex items-center gap-2">
+                      <CheckCircle size={20} className="text-emerald-600 shrink-0" />
+                      <span>What&apos;s Included</span>
+                    </h3>
+                    <ul className="space-y-2.5">
+                      {trip.inclusions && trip.inclusions.length > 0 ? (
+                        trip.inclusions.map((inc, i) => (
+                          <li key={i} className="flex items-start gap-2.5 text-xs md:text-sm text-gray-700">
+                            <CheckCircle size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                            <span>{inc}</span>
+                          </li>
+                        ))
+                      ) : (
+                        <li className="flex items-start gap-2 text-xs md:text-sm text-gray-700">
+                          <span className="text-emerald-600 font-bold">•</span>
+                          <span>All standard inclusions</span>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                )}
+
+                {incExcTab === "exclusions" && (
+                  <div className="bg-red-50/40 rounded-2xl p-5 sm:p-6 border border-red-100">
+                    <h3 className="text-base sm:text-lg font-serif font-bold text-red-900 mb-4 flex items-center gap-2">
+                      <X size={20} className="text-red-600 shrink-0" />
+                      <span>What&apos;s Not Included</span>
+                    </h3>
+                    <ul className="space-y-2.5">
+                      {trip.exclusions && trip.exclusions.length > 0 ? (
+                        trip.exclusions.map((exc, i) => (
+                          <li key={i} className="flex items-start gap-2.5 text-xs md:text-sm text-gray-700">
+                            <X size={15} className="text-red-600 shrink-0 mt-0.5" />
+                            <span>{exc}</span>
+                          </li>
+                        ))
+                      ) : (
+                        <li className="flex items-start gap-2 text-xs md:text-sm text-gray-700">
+                          <span className="text-red-600 font-bold">•</span>
+                          <span>Personal expenses</span>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Tour Plan */}
+              {trip.itinerary && trip.itinerary.length > 0 && (
+                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-1.5 h-6 bg-amber-500 rounded-full shrink-0" />
+                      <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E]">
+                        Tour Plan
+                      </h2>
+                    </div>
+                    <span className="text-xs font-bold text-[#0F3D2E] bg-sanchari-gold/20 px-3 py-1 rounded-full uppercase tracking-wider">
+                      {trip.duration}
+                    </span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {itineraryByDay.map((dayGroup, dIdx) => {
+                      const isOpen = openDays[dIdx] ?? true;
                       return (
-                        <div key={index} className="border border-gray-100 rounded-2xl overflow-hidden">
+                        <div key={dIdx} className="border border-gray-200 rounded-2xl overflow-hidden shadow-2xs">
                           <button
-                            onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                            className="w-full flex items-center justify-between p-4 text-left font-bold text-sm text-[#0F3D2E] hover:bg-gray-50 transition-colors"
+                            type="button"
+                            onClick={() => toggleDay(dIdx)}
+                            className="w-full flex items-center justify-between p-4 sm:p-5 bg-gray-50 hover:bg-gray-100 transition-colors text-left cursor-pointer"
                           >
-                            <span>{faq.question}</span>
-                            <ChevronRight size={18} className={`transform transition-transform ${isOpen ? "rotate-90 text-sanchari-gold" : "text-gray-400"}`} />
+                            <div className="flex items-center gap-3">
+                              <span className="bg-[#0F3D2E] text-sanchari-gold text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                                {dayGroup.day}
+                              </span>
+                              <span className="text-sm sm:text-base font-serif font-bold text-[#0F3D2E]">
+                                {dayGroup.title}
+                              </span>
+                            </div>
+                            <ChevronRight
+                              size={20}
+                              className={`text-[#0F3D2E] transform transition-transform duration-200 ${
+                                isOpen ? "rotate-90 text-sanchari-gold" : "text-gray-400"
+                              }`}
+                            />
                           </button>
+
                           {isOpen && (
-                            <div className="p-4 pt-0 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-50 bg-gray-50/50">
-                              {faq.answer}
+                            <div className="p-4 sm:p-6 bg-white border-t border-gray-100">
+                              <div className="relative pl-6 sm:pl-8 border-l-2 border-sanchari-gold/40 space-y-8">
+                                {dayGroup.steps.map((step, sIdx) => (
+                                  <div
+                                    key={sIdx}
+                                    className="relative group transition-transform duration-300 hover:translate-x-1"
+                                  >
+                                    {/* Timeline Node Dot */}
+                                    <div className="absolute -left-[31px] sm:-left-[39px] top-0 w-4 h-4 rounded-full bg-[#0F3D2E] border-2 border-sanchari-gold shadow-md group-hover:scale-125 transition-transform" />
+
+                                    <div className="bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-100 group-hover:border-sanchari-gold/30 group-hover:shadow-md transition-all">
+                                      <span className="inline-block bg-[#0F3D2E] text-sanchari-gold text-xs font-bold px-3 py-1 rounded-full mb-2">
+                                        {step.time}
+                                      </span>
+                                      <h3 className="text-base font-serif font-bold text-[#0F3D2E] mb-1">{step.title}</h3>
+                                      <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">{step.description}</p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -474,53 +601,135 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
                 </div>
               )}
 
-              {/* User Reviews */}
-              {trip.reviews && trip.reviews.length > 0 && (
+              {/* Pickup Locations */}
+              {trip.pickupLocationsList && trip.pickupLocationsList.length > 0 && (
                 <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E]">Traveler Reviews</h2>
-                    <div className="flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-bold">
-                      <Star size={14} fill="currentColor" />
-                      <span>{trip.rating} out of 5.0</span>
-                    </div>
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <div className="w-1.5 h-6 bg-amber-500 rounded-full shrink-0" />
+                    <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E]">
+                      Pickup Points
+                    </h2>
                   </div>
-
-                  <div className="space-y-4">
-                    {trip.reviews.map((rev) => (
-                      <div key={rev.id} className="p-4 bg-gray-50 rounded-2xl border border-gray-100 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="relative w-9 h-9 rounded-full overflow-hidden bg-gray-200 border border-sanchari-gold/40">
-                              <Image src={rev.avatar} alt={rev.name} fill sizes="36px" className="object-cover" />
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <h4 className="text-xs font-bold text-[#0F3D2E]">{rev.name}</h4>
-                                <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5">
-                                  <ShieldCheck size={10} />
-                                  <span>Verified Traveler</span>
-                                </span>
-                              </div>
-                              <span className="text-[10px] text-gray-400">{rev.date}</span>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-0.5 text-amber-500">
-                            {Array.from({ length: rev.rating }).map((_, i) => (
-                              <Star key={i} size={12} fill="currentColor" />
-                            ))}
-                          </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {trip.pickupLocationsList.map((loc, i) => (
+                      <div key={i} className="flex items-center justify-between p-3.5 bg-gray-50 rounded-2xl border border-gray-100">
+                        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#0F3D2E]">
+                          <MapPin size={16} className="text-sanchari-gold shrink-0" />
+                          {loc.mapUrl ? (
+                            <a
+                              href={loc.mapUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:underline hover:text-sanchari-gold transition-colors inline-flex items-center gap-1.5"
+                            >
+                              <span>{loc.location}</span>
+                              <ExternalLink size={12} className="text-gray-400" />
+                            </a>
+                          ) : (
+                            <span>{loc.location}</span>
+                          )}
                         </div>
-                        <p className="text-xs text-gray-600 leading-relaxed">{rev.comment}</p>
+                        <span className="bg-[#0F3D2E] text-sanchari-gold text-xs font-bold px-3 py-1 rounded-full shrink-0">
+                          {loc.time}
+                        </span>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
+              {/* Dropping Points */}
+              {trip.droppingPoints && trip.droppingPoints.length > 0 && (
+                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <div className="w-1.5 h-6 bg-amber-500 rounded-full shrink-0" />
+                    <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] flex items-center gap-2">
+                      <MapPin size={20} className="text-sanchari-gold" />
+                      <span>Dropping Points</span>
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {trip.droppingPoints.map((point, i) => (
+                      <div key={i} className="flex items-center justify-between p-3.5 bg-gray-50 rounded-2xl border border-gray-100">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-2 h-2 rounded-full bg-sanchari-gold shrink-0" />
+                          <span className="text-xs sm:text-sm font-semibold text-[#0F3D2E]">{point}</span>
+                        </div>
+                        {trip.droppingPointMapUrl && (
+                          <a
+                            href={trip.droppingPointMapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-bold text-emerald-800 hover:text-sanchari-gold inline-flex items-center gap-1"
+                          >
+                            <span>Map</span>
+                            <ExternalLink size={12} />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Things To Carry */}
+              {trip.thingsToCarry && trip.thingsToCarry.length > 0 && (
+                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
+                  <div className="flex items-center gap-2.5 mb-6">
+                    <div className="w-1.5 h-6 bg-amber-500 rounded-full shrink-0" />
+                    <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] flex items-center gap-2">
+                      <Backpack size={22} className="text-sanchari-gold" />
+                      <span>Things to Carry</span>
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {trip.thingsToCarry.map((item, index) => {
+                      const lower = item.toLowerCase();
+                      let icon = "🎒";
+                      if (lower.includes("shoe") || lower.includes("footwear")) icon = "🥾";
+                      else if (lower.includes("water") || lower.includes("bottle")) icon = "💧";
+                      else if (lower.includes("torch") || lower.includes("headlamp") || lower.includes("light")) icon = "🔦";
+                      else if (lower.includes("clothes") || lower.includes("jacket") || lower.includes("t-shirt") || lower.includes("pants")) icon = "👕";
+                      else if (lower.includes("medication") || lower.includes("medical")) icon = "💊";
+                      else if (lower.includes("energy") || lower.includes("snack") || lower.includes("chocolate") || lower.includes("food")) icon = "🍫";
+                      else if (lower.includes("sun") || lower.includes("cap")) icon = "🧢";
+                      else if (lower.includes("toilet") || lower.includes("wipe") || lower.includes("repellent")) icon = "🧴";
+                      else if (lower.includes("camera")) icon = "📷";
+
+                      return (
+                        <div key={index} className="flex items-center gap-3 bg-amber-50/60 p-3 rounded-2xl border border-amber-100/80 hover:bg-amber-100/60 transition-colors">
+                          <span className="text-xl shrink-0">{icon}</span>
+                          <span className="text-xs md:text-sm font-medium text-gray-800 leading-snug">{item}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Trip Important Notes & Guidelines */}
+              {trip.notes && trip.notes.length > 0 && (
+                <div className="bg-amber-50/70 border border-amber-200/80 rounded-3xl p-6 md:p-8">
+                  <h2 className="text-xl md:text-2xl font-serif font-bold text-[#0F3D2E] mb-4 flex items-center gap-2">
+                    <AlertCircle size={22} className="text-amber-600" />
+                    <span>Important Trip Notes & Guidelines</span>
+                  </h2>
+                  <ul className="space-y-2.5">
+                    {trip.notes.map((note, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0" />
+                        <span>{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* End of Left Column Content */}
             </div>
 
             {/* Right Column: Sticky Booking Card (Desktop) */}
-            <div className="lg:col-span-1 sticky top-28 space-y-6">
+            <div className="lg:col-span-1 min-w-0 sticky top-28 space-y-6">
               
               <div className="bg-white rounded-3xl p-6 shadow-xl border border-sanchari-gold/20 space-y-6 relative overflow-hidden">
                 <div className="absolute top-0 right-0 bg-sanchari-gold text-[#0F3D2E] text-[10px] font-bold uppercase px-3 py-1 rounded-bl-xl tracking-wider">
@@ -529,18 +738,25 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
 
                 {/* Price & Offer */}
                 <div>
-                  <span className="text-xs text-gray-400 font-semibold uppercase block">Price per traveler</span>
+                  <span className="text-xs text-gray-400 font-semibold uppercase block">
+                    {(trip.id === "netravati-trek" || trip.id === "coorg" || trip.id === "chikmagalur-tour-package" || trip.id === "gokarna-beach-trek-camping" || trip.id === "hampi-tour-package" || trip.id === "dandeli-trip-package" || trip.id === "dudhsagar-waterfall" || trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Starting from" : "Price per traveler"}
+                  </span>
                   <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-3xl font-serif font-black text-[#0F3D2E]">₹{trip.price.toLocaleString()}</span>
+                    <span className="text-3xl font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">₹{trip.price.toLocaleString()}</span>
                     {trip.originalPrice && (
-                      <span className="text-sm text-gray-400 line-through font-medium">₹{trip.originalPrice.toLocaleString()}</span>
+                      <span className="text-sm font-sans font-medium text-gray-400 line-through tabular-nums">₹{trip.originalPrice.toLocaleString()}</span>
                     )}
                     {trip.discountPercentage && (
-                      <span className="bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                         {trip.discountPercentage}% OFF
                       </span>
                     )}
                   </div>
+                  {(trip.id === "netravati-trek" || trip.id === "coorg" || trip.id === "chikmagalur-tour-package" || trip.id === "gokarna-beach-trek-camping" || trip.id === "hampi-tour-package" || trip.id === "dandeli-trip-package" || trip.id === "dudhsagar-waterfall" || trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") && (
+                    <div className="text-[11px] text-gray-500 font-medium mt-1">
+                      <span>Per Person</span> <span className="text-gray-300">•</span> <span>(Inclusive of all taxes)</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Seats Left Alert */}
@@ -589,39 +805,42 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
                 {/* Total Summary */}
                 <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-sm font-bold text-[#0F3D2E]">
                   <span>Total Amount</span>
-                  <span className="text-xl text-[#0F3D2E]">₹{totalPrice.toLocaleString()}</span>
+                  <span className="text-xl font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">₹{totalPrice.toLocaleString()}</span>
                 </div>
 
                 {/* Primary Book Now CTA */}
                 <button
-                  onClick={() => alert(`Proceeding to checkout for ${trip.title} (${travelerCount} travelers) on ${selectedDate}`)}
-                  className="w-full bg-[#0F3D2E] text-white hover:bg-sanchari-gold hover:text-[#0F3D2E] font-bold text-sm py-4 rounded-full transition-all duration-300 shadow-lg shadow-[#0F3D2E]/20 text-center block"
+                  type="button"
+                  onClick={handleBookNowWhatsApp}
+                  className="w-full bg-[#0F3D2E] text-sanchari-gold hover:bg-sanchari-gold hover:text-[#0F3D2E] font-bold text-sm py-4 rounded-full transition-all duration-300 shadow-lg shadow-[#0F3D2E]/20 text-center block cursor-pointer"
                 >
-                  Book Now (Instant Confirmation)
+                  Book Now via WhatsApp
                 </button>
 
                 {/* Direct Contact Buttons */}
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <a
-                    href="https://wa.me/919876543210"
+                    href={getPackageWhatsAppUrl((trip.id === "munnar-kolukkumalai-treak" || trip.id === "munnar-kolukkumalai-trek") ? "Munnar & Kolukkumalai Trek" : trip.title, "enquiry")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1.5 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-white py-2.5 rounded-full text-xs font-bold transition-all"
+                    className="flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200/80 py-2.5 rounded-full text-xs font-bold transition-all shadow-2xs"
                   >
                     <MessageCircle size={15} />
                     <span>WhatsApp</span>
                   </a>
 
                   <a
-                    href="tel:919876543210"
+                    href={siteConfig.contact.phone.tel}
                     className="flex items-center justify-center gap-1.5 bg-gray-100 text-[#0F3D2E] hover:bg-[#0F3D2E] hover:text-white py-2.5 rounded-full text-xs font-bold transition-all"
                   >
                     <PhoneCall size={15} />
                     <span>Call Us</span>
                   </a>
                 </div>
-
               </div>
+
+              {/* Dedicated Sanchari Enquiry Form */}
+              <EnquiryForm tripTitle={trip.title} tripId={trip.id} tripPrice={trip.price} />
 
             </div>
 
@@ -629,11 +848,24 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
         </section>
 
         {/* 3. Related Trips Recommendation Grid */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-100">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-100 overflow-hidden">
           <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#0F3D2E] mb-8">
             You Might Also Like
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Mobile: 2 Full Cards + Partial 3rd Card Horizontal Swipe Carousel */}
+          <div className="flex items-stretch gap-3 overflow-x-auto pb-4 hide-scrollbar snap-x snap-mandatory scroll-smooth sm:hidden -mx-4 px-4 scroll-pl-4">
+            {relatedTrips.map((relatedTrip) => (
+              <div
+                key={relatedTrip.id}
+                className="w-[85vw] max-w-[360px] xs:w-[82vw] shrink-0 snap-start flex flex-col"
+              >
+                <TripCard trip={relatedTrip} />
+              </div>
+            ))}
+            <div className="w-1 shrink-0" aria-hidden="true" />
+          </div>
+          {/* Tablet & Desktop: Grid */}
+          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {relatedTrips.map((relatedTrip) => (
               <TripCard key={relatedTrip.id} trip={relatedTrip} />
             ))}
@@ -655,60 +887,25 @@ export default function TwoDayTripDetailPage({ params }: PageProps) {
       <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 p-4 lg:hidden shadow-2xl flex items-center justify-between">
         <div>
           <span className="text-[10px] text-gray-400 font-bold uppercase block">Total Price</span>
-          <span className="text-xl font-serif font-black text-[#0F3D2E]">₹{totalPrice.toLocaleString()}</span>
+          <span className="text-xl font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">₹{totalPrice.toLocaleString()}</span>
         </div>
 
         <button
-          onClick={() => alert(`Proceeding to checkout for ${trip.title} (${travelerCount} travelers) on ${selectedDate}`)}
-          className="bg-[#0F3D2E] text-white hover:bg-sanchari-gold hover:text-[#0F3D2E] text-xs font-bold px-6 py-3 rounded-full shadow-md transition-colors"
+          type="button"
+          onClick={handleBookNowWhatsApp}
+          className="bg-[#0F3D2E] text-sanchari-gold hover:bg-sanchari-gold hover:text-[#0F3D2E] text-xs font-bold px-6 py-3 rounded-full shadow-md transition-colors cursor-pointer"
         >
-          Book Now
+          Book Now via WhatsApp
         </button>
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
-      <AnimatePresence>
-        {isLightboxOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <button
-              onClick={() => setIsLightboxOpen(false)}
-              className="absolute top-6 right-6 text-white hover:text-sanchari-gold"
-            >
-              <X size={28} />
-            </button>
-
-            <button
-              onClick={() => setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : galleryImages.length - 1))}
-              className="absolute left-6 text-white hover:text-sanchari-gold p-2"
-            >
-              <ChevronLeft size={36} />
-            </button>
-
-            <div className="relative w-full max-w-4xl h-[70vh]">
-              <Image
-                src={galleryImages[activeImageIndex]}
-                alt="Full preview"
-                fill
-                sizes="(max-width: 1024px) 100vw, 1024px"
-                className="object-contain"
-              />
-            </div>
-
-            <button
-              onClick={() => setActiveImageIndex((prev) => (prev < galleryImages.length - 1 ? prev + 1 : 0))}
-              className="absolute right-6 text-white hover:text-sanchari-gold p-2"
-            >
-              <ChevronRight size={36} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
+      {isBookingOpen && (
+        <BookingModal
+          trip={trip}
+          isOpen={isBookingOpen}
+          onClose={() => setIsBookingOpen(false)}
+        />
+      )}
     </div>
   );
 }

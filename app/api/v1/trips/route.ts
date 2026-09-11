@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { tripFilterSchema } from "@/lib/validations/trip";
 import { prisma } from "@/lib/prisma";
 import { allTrips } from "@/data/trips";
+import { searchTrips } from "@/lib/search";
 
 export async function GET(request: Request) {
   try {
@@ -91,17 +92,11 @@ export async function GET(request: Request) {
     let filteredTrips = [...allTrips];
 
     if (search) {
-      const q = search.toLowerCase();
-      filteredTrips = filteredTrips.filter(
-        (t) =>
-          t.title.toLowerCase().includes(q) ||
-          t.location.toLowerCase().includes(q) ||
-          t.description.toLowerCase().includes(q)
-      );
+      filteredTrips = searchTrips(search);
     }
 
     if (category) {
-      filteredTrips = filteredTrips.filter((t) => t.category === category);
+      filteredTrips = filteredTrips.filter((t) => t.category === category || (category === "spiritual" && t.isSpiritual));
     }
 
     if (difficulty) {

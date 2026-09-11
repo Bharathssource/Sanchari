@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { X, MapPin, Star, CheckCircle, Bus, Utensils } from "lucide-react";
+import { X, MapPin, CheckCircle, Bus, Utensils } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trip } from "@/types/trip";
 
@@ -66,10 +66,6 @@ export default function TripQuickViewModal({ trip, onClose }: TripQuickViewModal
                   <MapPin size={14} className="text-sanchari-gold" />
                   {trip.location}
                 </span>
-                <span className="flex items-center gap-1 text-amber-600 font-bold bg-amber-50 px-2 py-0.5 rounded-full">
-                  <Star size={13} fill="currentColor" />
-                  {trip.rating} ({trip.reviewCount})
-                </span>
               </div>
 
               <p className="text-xs text-gray-600 leading-relaxed mb-4">{trip.description}</p>
@@ -104,11 +100,27 @@ export default function TripQuickViewModal({ trip, onClose }: TripQuickViewModal
             <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase text-gray-400 font-bold block">Special Price</span>
-                <span className="text-2xl font-black text-[#0F3D2E]">₹{trip.price.toLocaleString()}</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">₹{trip.price.toLocaleString()}</span>
+                  <span className="text-sm font-sans font-medium text-gray-400 line-through tabular-nums">₹{(trip.originalPrice ?? (trip.price + 500)).toLocaleString()}</span>
+                </div>
+                {trip.additionalChargeNotice && (
+                  <span className="text-[10px] font-bold text-amber-800 block mt-0.5">
+                    {trip.additionalChargeNotice}
+                  </span>
+                )}
               </div>
 
               <Link
-                href={trip.category === "one-day" ? `/one-day-trips/${trip.slug}` : `/two-day-trips/${trip.slug}`}
+                href={
+                  trip.category === "three-day"
+                    ? `/three-day-trips/${trip.slug}`
+                    : trip.category === "two-day"
+                    ? `/two-day-trips/${trip.slug}`
+                    : trip.category === "sunrise"
+                    ? `/sunrise-treks/${trip.slug}`
+                    : `/one-day-trips/${trip.slug}`
+                }
                 onClick={onClose}
                 className="bg-[#0F3D2E] text-white hover:bg-sanchari-gold hover:text-[#0F3D2E] text-xs font-bold px-6 py-3 rounded-full transition-all shadow-md"
               >

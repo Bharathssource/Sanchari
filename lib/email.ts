@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { siteConfig } from "@/data/site-config";
 
 export interface EmailOptions {
   to: string;
@@ -20,7 +21,7 @@ export async function sendEmail(options: EmailOptions): Promise<{ success: boole
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "SANCHARI <expeditions@sanchari.in>",
+          from: siteConfig.contact.email.from,
           to: options.to,
           subject: options.subject,
           html: options.html,
@@ -110,3 +111,86 @@ export async function sendBookingConfirmationEmail(
     templateName: "booking_confirmation",
   });
 }
+
+/**
+ * Sends a server-side notification email to the SANCHARI administrator
+ * whenever a new traveler creates an account.
+ * NEVER transmits or logs passwords or client tokens.
+ */
+export async function sendAdminSignupNotificationEmail(
+  userName: string,
+  userEmail: string,
+  phone?: string,
+  registrationDate?: Date
+) {
+  const adminEmail = "sancharitrips2.0@gmail.com";
+  const dateFormatted = (registrationDate || new Date()).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "full",
+    timeStyle: "medium",
+  });
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; background-color: #F6F5F0; padding: 30px; color: #0F3D2E;">
+      <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; padding: 32px; border: 1px solid #D4AF37; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+        <div style="border-bottom: 2px solid #D4AF37; padding-bottom: 16px; margin-bottom: 20px;">
+          <h1 style="color: #0F3D2E; font-size: 22px; margin: 0; font-weight: 800; letter-spacing: -0.5px;">
+            SANCHARI Admin Alert
+          </h1>
+          <p style="color: #D4AF37; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; margin: 4px 0 0 0;">
+            New User Registration
+          </p>
+        </div>
+
+        <p style="font-size: 14px; line-height: 1.6; color: #333; margin-bottom: 20px;">
+          A new traveler has just registered an account on the <strong>SANCHARI</strong> platform.
+        </p>
+        
+        <div style="background-color: #0F3D2E; color: #ffffff; padding: 22px; border-radius: 14px; margin: 20px 0;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #ffffff;">
+            <tr>
+              <td style="padding: 6px 0; color: #D4AF37; font-weight: bold; width: 140px;">Full Name:</td>
+              <td style="padding: 6px 0; font-weight: 600;">${userName}</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #D4AF37; font-weight: bold;">Email Address:</td>
+              <td style="padding: 6px 0; font-weight: 600;">${userEmail}</td>
+            </tr>
+            ${phone ? `
+            <tr>
+              <td style="padding: 6px 0; color: #D4AF37; font-weight: bold;">Phone Number:</td>
+              <td style="padding: 6px 0; font-weight: 600;">${phone}</td>
+            </tr>
+            ` : ""}
+            <tr>
+              <td style="padding: 6px 0; color: #D4AF37; font-weight: bold;">Registration Time:</td>
+              <td style="padding: 6px 0;">${dateFormatted} (IST)</td>
+            </tr>
+            <tr>
+              <td style="padding: 6px 0; color: #D4AF37; font-weight: bold;">Platform:</td>
+              <td style="padding: 6px 0;">SANCHARI Web Experience</td>
+            </tr>
+          </table>
+        </div>
+
+        <p style="font-size: 12px; color: #666; line-height: 1.5; margin-top: 24px;">
+          <strong>Security Note:</strong> User passwords and confidential credentials are encrypted and never transmitted via notifications.
+        </p>
+
+        <p style="margin-top: 28px; font-size: 11px; color: #999; border-top: 1px solid #eee; padding-top: 16px;">
+          Automated notification dispatched to <strong>${adminEmail}</strong>.<br />
+          &copy; ${new Date().getFullYear()} SANCHARI Expeditions. All rights reserved.
+        </p>
+      </div>
+    </div>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    subject: `New User Registration Alert: ${userName} (${userEmail})`,
+    html,
+    text: `New User Registration Alert\n\nFull Name: ${userName}\nEmail: ${userEmail}\nPhone: ${phone || "Not provided"}\nRegistration Time: ${dateFormatted} (IST)`,
+    templateName: "admin_new_user_registration",
+  });
+}
+

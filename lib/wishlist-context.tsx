@@ -14,23 +14,30 @@ interface WishlistContextType {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
-  const [wishlist, setWishlist] = useState<Trip[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const saved = localStorage.getItem("sanchari_wishlist");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [wishlist, setWishlist] = useState<Trip[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("sanchari_wishlist");
+      if (saved) {
+        setWishlist(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.error("Failed to load wishlist from localStorage", e);
+    } finally {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
     try {
       localStorage.setItem("sanchari_wishlist", JSON.stringify(wishlist));
     } catch (e) {
       console.error("Failed to save wishlist to localStorage", e);
     }
-  }, [wishlist]);
+  }, [wishlist, isLoaded]);
 
   const addToWishlist = (trip: Trip) => {
     setWishlist((prev) => {

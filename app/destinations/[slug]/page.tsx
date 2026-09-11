@@ -5,10 +5,8 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
-  Star,
   CloudSun,
   CheckCircle2,
-  ChevronDown,
   ArrowRight,
   Sparkles,
   Camera,
@@ -22,6 +20,7 @@ import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import { destinationsData } from "@/data/destinations";
 import { allTrips } from "@/data/trips";
+import { siteConfig } from "@/data/site-config";
 import TripCard from "@/components/ui/TripCard";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import EmptyState from "@/components/ui/EmptyState";
@@ -37,7 +36,6 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
   );
 
   const [activeTab, setActiveTab] = useState<"things" | "attractions" | "gallery">("things");
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   if (!destination) {
@@ -102,10 +100,6 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
                 <span className="bg-sanchari-gold text-[#0F3D2E] text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md">
                   {destination.state}
                 </span>
-                <div className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-amber-400">
-                  <Star size={13} fill="currentColor" />
-                  <span>{destination.rating} ({destination.reviewCount} reviews)</span>
-                </div>
               </div>
 
               <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif font-black tracking-tight text-white mb-2">
@@ -160,7 +154,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
             <span className="text-[10px] sm:text-xs text-sanchari-gold uppercase font-bold tracking-widest block mb-1">
               Packages From
             </span>
-            <span className="text-xs sm:text-sm font-bold text-sanchari-gold">₹{destination.price.toLocaleString()}</span>
+            <span className="text-xs sm:text-sm font-sans font-black text-sanchari-gold tracking-tight tabular-nums">₹{destination.price.toLocaleString()}</span>
           </div>
         </div>
       </section>
@@ -330,17 +324,17 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
 
               <div className="space-y-3">
                 <a
-                  href="https://wa.me/919876543210"
+                  href={siteConfig.contact.whatsapp.url}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full bg-emerald-600 text-white font-bold text-xs py-3 rounded-full flex items-center justify-center gap-2 hover:bg-emerald-700 transition-colors shadow-md"
                 >
                   <MessageCircle size={16} />
-                  <span>Chat on WhatsApp</span>
+                  <span>{siteConfig.contact.whatsapp.label}</span>
                 </a>
 
                 <a
-                  href="tel:+919876543210"
+                  href={siteConfig.contact.phone.tel}
                   className="w-full bg-[#0F3D2E] text-sanchari-gold font-bold text-xs py-3 rounded-full flex items-center justify-center gap-2 hover:bg-sanchari-gold hover:text-[#0F3D2E] transition-colors shadow-md"
                 >
                   <Phone size={16} />
@@ -364,7 +358,7 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6 lg:gap-8">
             {displayPackages.map((trip) => (
               <TripCard key={trip.id} trip={trip} />
             ))}
@@ -403,49 +397,6 @@ export default function DestinationDetailPage({ params }: DestinationPageProps) 
                 </div>
               </div>
             ))}
-          </div>
-        </section>
-      )}
-
-      {/* FAQ Section */}
-      {destination.faqs && destination.faqs.length > 0 && (
-        <section className="py-16 bg-[#F6F5F0] border-t border-gray-200">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-serif font-bold text-[#0F3D2E] text-center mb-8">
-              Frequently Asked Questions
-            </h2>
-
-            <div className="space-y-4">
-              {destination.faqs.map((faq, idx) => (
-                <div key={idx} className="bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
-                  <button
-                    onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                    className="w-full text-left p-5 flex items-center justify-between font-serif font-bold text-[#0F3D2E] text-base"
-                  >
-                    <span>{faq.question}</span>
-                    <ChevronDown
-                      size={18}
-                      className={`transition-transform duration-300 text-sanchari-gold ${
-                        openFaq === idx ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {openFaq === idx && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="px-5 pb-5 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3"
-                      >
-                        {faq.answer}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
       )}

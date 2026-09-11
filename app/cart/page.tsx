@@ -156,10 +156,10 @@ export default function CartPage() {
 
                       {/* Subtotal */}
                       <div className="text-right">
-                        <span className="text-lg font-black text-[#0F3D2E]">
+                        <span className="text-lg font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">
                           ₹{(item.trip.price * item.travelers).toLocaleString()}
                         </span>
-                        <span className="text-[10px] text-gray-400 font-medium block">
+                        <span className="text-[10px] text-gray-400 font-medium block tabular-nums">
                           ₹{item.trip.price.toLocaleString()} x {item.travelers}
                         </span>
                       </div>
@@ -220,12 +220,12 @@ export default function CartPage() {
               <div className="space-y-3 text-xs text-gray-600 font-medium mb-6">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-bold text-[#0F3D2E]">₹{totalAmount.toLocaleString()}</span>
+                  <span className="font-bold text-[#0F3D2E] tabular-nums">₹{totalAmount.toLocaleString()}</span>
                 </div>
                 {discountApplied && (
                   <div className="flex justify-between text-emerald-700">
                     <span>Special Promo Discount (10%)</span>
-                    <span className="font-bold">-₹{discountAmount.toLocaleString()}</span>
+                    <span className="font-bold tabular-nums">-₹{discountAmount.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
@@ -234,7 +234,7 @@ export default function CartPage() {
                 </div>
                 <div className="pt-3 border-t border-gray-100 flex justify-between text-base font-black text-[#0F3D2E]">
                   <span>Total Amount</span>
-                  <span className="text-sanchari-gold">₹{finalTotal.toLocaleString()}</span>
+                  <span className="text-sanchari-gold font-sans font-black text-lg tracking-tight tabular-nums">₹{finalTotal.toLocaleString()}</span>
                 </div>
               </div>
 

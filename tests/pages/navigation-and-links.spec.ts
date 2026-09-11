@@ -7,10 +7,13 @@ const ALL_PAGES = [
   { name: "Destinations", path: "/destinations" },
   { name: "Destination Slug", path: "/destinations/gokarna" },
   { name: "One Day Trips", path: "/one-day-trips" },
-  { name: "One Day Trip Slug", path: "/one-day-trips/skandagiri-sunrise-trek" },
+  { name: "One Day Trip Slug", path: "/one-day-trips/adiyogi-nandhi-hills-one-day-trip" },
   { name: "Two Day Trips", path: "/two-day-trips" },
-  { name: "Two Day Trip Slug", path: "/two-day-trips/coorg-coffee-waterfalls-escape" },
+  { name: "Two Day Trip Slug", path: "/two-day-trips/coorg" },
+  { name: "Three Day Trips", path: "/three-day-trips" },
+  { name: "Three Day Trip Slug", path: "/three-day-trips/gokarna-and-dandeli" },
   { name: "Sunrise Treks", path: "/sunrise-treks" },
+  { name: "Sunrise Trek Slug", path: "/sunrise-treks/skandagiri-sunrise-trek" },
   { name: "Upcoming Departures", path: "/upcoming" },
   { name: "Cart", path: "/cart" },
   { name: "Wishlist", path: "/wishlist" },
@@ -18,15 +21,11 @@ const ALL_PAGES = [
   { name: "Login", path: "/login" },
   { name: "Signup", path: "/signup" },
   { name: "Forgot Password", path: "/forgot-password" },
-  { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
-  { name: "Gallery", path: "/gallery" },
   { name: "Reviews", path: "/reviews" },
-  { name: "Blog", path: "/blog" },
-  { name: "FAQ", path: "/faq" },
-  { name: "Cancellation Policy", path: "/cancellation-policy" },
-  { name: "Privacy Policy", path: "/privacy" },
-  { name: "Terms", path: "/terms" },
+  { name: "Cancellation & Refund", path: "/cancellation-refund" },
+  { name: "Privacy Policy", path: "/privacy-policy" },
+  { name: "Terms & Conditions", path: "/terms-and-conditions" },
 ];
 
 test.describe("SANCHARI Major Pages & Navigation Audit", () => {
@@ -89,11 +88,10 @@ test.describe("SANCHARI Major Pages & Navigation Audit", () => {
     const footer = page.locator("footer");
     await expect(footer).toBeVisible();
 
-    const aboutFooterLink = footer.getByRole("link", { name: "About Us" }).first();
-    if (await aboutFooterLink.isVisible()) {
-      await aboutFooterLink.click();
-      await page.waitForURL("**/about");
-      expect(page.url()).toContain("/about");
-    }
+    const upcomingFooterLink = footer.getByRole("link", { name: "Upcoming Departures" }).first();
+    await expect(upcomingFooterLink).toBeVisible();
+    await upcomingFooterLink.click();
+    await page.waitForURL("**/upcoming");
+    expect(page.url()).toContain("/upcoming");
   });
 });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Mail, ArrowLeft, CheckCircle2, Send, Loader2 } from "lucide-react";
+import { Mail, ArrowLeft, CheckCircle2, Send, Loader2, AlertCircle } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
@@ -12,17 +12,49 @@ import FloatingWidgets from "@/components/ui/FloatingWidgets";
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    setError("");
+
+    if (!email.trim()) {
+      setError("Please enter your registered email address.");
+      return;
+    }
+
+    if (!email.includes("@") || !email.includes(".")) {
+      setError("Please enter a valid email address format.");
+      return;
+    }
 
     setIsLoading(true);
-    setTimeout(() => {
+
+    try {
+      const response = await fetch("/api/v1/auth/forgot-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Unable to send password recovery link. Please try again.");
+        setIsLoading(false);
+        return;
+      }
+
       setIsLoading(false);
       setIsSubmitted(true);
-    }, 1200);
+    } catch (err) {
+      console.error("Forgot password request failed:", err);
+      setError("Network connection issue. Please verify your connection and try again.");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -58,6 +90,17 @@ export default function ForgotPasswordPage() {
                 Enter your registered email address and we&apos;ll send you a password reset link.
               </p>
             </div>
+
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-700 text-xs font-semibold"
+              >
+                <AlertCircle size={18} className="shrink-0 text-rose-600" />
+                <span>{error}</span>
+              </motion.div>
+            )}
 
             {isSubmitted ? (
               <motion.div

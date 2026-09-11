@@ -3,6 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { siteConfig } from "@/data/site-config";
+import { mediaConfig } from "@/data/media-config";
 
 const staggerContainer = {
   hidden: { opacity: 0 },
@@ -36,8 +38,8 @@ export default function Footer() {
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-sm shrink-0">
                   <div className="relative w-11 h-11 md:w-13 md:h-13">
                     <Image 
-                      src="/logo/official-logo.png" 
-                      alt="Sanchari Official Logo" 
+                      src={mediaConfig.logos.official} 
+                      alt={`${siteConfig.brand.name} Official Logo`} 
                       fill 
                       sizes="(max-width: 768px) 44px, 52px"
                       className="object-contain" 
@@ -45,16 +47,16 @@ export default function Footer() {
                   </div>
                 </div>
                 <span className="text-2xl md:text-3xl font-serif font-black tracking-tight text-[#0F3D2E]">
-                  Sanchari
+                  {siteConfig.brand.name}
                 </span>
               </div>
               <span className="text-[10px] md:text-[11px] tracking-[0.2em] font-semibold uppercase mt-1 text-sanchari-gold">
-                Count Memories, Not Years
+                {siteConfig.brand.tagline}
               </span>
             </Link>
             
             <p className="text-xs md:text-sm text-gray-500 leading-relaxed max-w-sm mb-6 font-medium">
-              Curated premium travel experiences designed for those who seek to explore, discover, and create unforgettable memories across India.
+              {siteConfig.brand.footerDescription}
             </p>
 
             {/* Newsletter */}
@@ -83,10 +85,7 @@ export default function Footer() {
             <h4 className="font-serif font-bold text-[#0F3D2E] mb-5 text-base">Quick Links</h4>
             <ul className="space-y-3">
               {[
-                { label: "About Us", href: "/about" },
                 { label: "Upcoming Departures", href: "/upcoming" },
-                { label: "Travel Blog", href: "/blog" },
-                { label: "Photo Gallery", href: "/gallery" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
@@ -121,10 +120,9 @@ export default function Footer() {
             <h4 className="font-serif font-bold text-[#0F3D2E] mb-5 text-base">Support</h4>
             <ul className="space-y-3">
               {[
-                { label: "Help & FAQ", href: "/faq" },
-                { label: "Cancellation Policy", href: "/cancellation-policy" },
-                { label: "Privacy Policy", href: "/privacy" },
-                { label: "Terms of Service", href: "/terms" },
+                { label: "Cancellation & Refund", href: "/cancellation-refund" },
+                { label: "Privacy Policy", href: "/privacy-policy" },
+                { label: "Terms & Conditions", href: "/terms-and-conditions" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">
@@ -139,15 +137,21 @@ export default function Footer() {
           <motion.div variants={fadeUp} className="xl:col-span-1">
             <h4 className="font-serif font-bold text-[#0F3D2E] mb-5 text-base">Contact Us</h4>
             <ul className="space-y-2 mb-6">
-              <li className="text-xs md:text-sm font-medium text-gray-500">hello@sanchari.com</li>
-              <li className="text-xs md:text-sm font-medium text-gray-500">+91 98765 43210</li>
+              <li className="text-xs md:text-sm font-medium text-gray-500">{siteConfig.contact.email.general}</li>
+              <li className="text-xs md:text-sm font-medium text-gray-500">{siteConfig.contact.phone.display}</li>
             </ul>
-            <div className="flex items-center gap-2.5">
-              {["FB", "X", "IG", "YT"].map((soc) => (
-                <motion.div key={soc} whileHover={{ y: -3, scale: 1.1 }}>
-                  <Link href="#" className="w-9 h-9 rounded-full bg-[#F6F5F0] flex items-center justify-center text-[#0F3D2E] hover:bg-[#0F3D2E] hover:text-sanchari-gold transition-all duration-300 font-bold text-xs shadow-sm block">
-                    {soc}
-                  </Link>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {siteConfig.socialLinks.map((soc) => (
+                <motion.div key={soc.name} whileHover={{ y: -2, scale: 1.05 }}>
+                  <a 
+                    href={soc.url} 
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={soc.ariaLabel}
+                    className="px-3.5 py-1.5 rounded-full bg-[#F6F5F0] flex items-center justify-center text-[#0F3D2E] hover:bg-[#0F3D2E] hover:text-sanchari-gold transition-all duration-300 font-bold text-xs shadow-sm block whitespace-nowrap"
+                  >
+                    {soc.name}
+                  </a>
                 </motion.div>
               ))}
             </div>

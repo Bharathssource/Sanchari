@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,13 +19,19 @@ export default function BookingModal({ trip, isOpen, onClose }: BookingModalProp
   const router = useRouter();
   const pathname = usePathname();
   const { isLoggedIn, addBooking } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const weekendDates = [
+    "Fri, 08 Aug 2026",
     "Sat, 09 Aug 2026",
     "Sun, 10 Aug 2026",
+    "Fri, 15 Aug 2026",
     "Sat, 16 Aug 2026",
     "Sun, 17 Aug 2026",
-    "Sat, 23 Aug 2026",
   ];
 
   const [selectedDate, setSelectedDate] = useState(weekendDates[0]);
@@ -35,7 +42,7 @@ export default function BookingModal({ trip, isOpen, onClose }: BookingModalProp
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedBookingId, setConfirmedBookingId] = useState<string | null>(null);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const handleBookingConfirm = () => {
     if (!isLoggedIn) {
@@ -63,14 +70,14 @@ export default function BookingModal({ trip, isOpen, onClose }: BookingModalProp
     }, 1200);
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative overflow-hidden text-[#0F3D2E]"
+          className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative text-[#0F3D2E] max-h-[92vh] overflow-y-auto"
         >
           <button
             onClick={onClose}
@@ -141,7 +148,7 @@ export default function BookingModal({ trip, isOpen, onClose }: BookingModalProp
                   <h3 className="font-serif font-bold text-lg text-[#0F3D2E] line-clamp-1">
                     {trip.title}
                   </h3>
-                  <span className="text-xs font-bold text-gray-500">₹{trip.price} / person</span>
+                  <span className="text-xs font-sans font-bold text-[#0F3D2E] tabular-nums">₹{trip.price.toLocaleString()} / person</span>
                 </div>
               </div>
 
@@ -236,9 +243,19 @@ export default function BookingModal({ trip, isOpen, onClose }: BookingModalProp
                 <div className="pt-4 border-t border-gray-100 flex items-center justify-between my-4">
                   <div>
                     <span className="text-[10px] text-gray-400 uppercase font-bold">Total Price</span>
-                    <div className="text-2xl font-black text-[#0F3D2E]">
-                      ₹{(trip.price * travelers).toLocaleString()}
+                    <div className="flex items-baseline gap-2">
+                      <div className="text-2xl font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">
+                        ₹{(trip.price * travelers).toLocaleString()}
+                      </div>
+                      <span className="text-xs sm:text-sm font-sans font-medium text-gray-400 line-through tabular-nums">
+                        ₹{((trip.originalPrice ?? (trip.price + 500)) * travelers).toLocaleString()}
+                      </span>
                     </div>
+                    {trip.additionalChargeNotice && (
+                      <div className="mt-1 text-[11px] font-semibold text-amber-800">
+                        {trip.additionalChargeNotice}
+                      </div>
+                    )}
                   </div>
 
                   <button
@@ -264,6 +281,7 @@ export default function BookingModal({ trip, isOpen, onClose }: BookingModalProp
           )}
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

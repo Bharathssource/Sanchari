@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 
 export interface FilterState {
   regions: string[];
-  difficulties: string[];
   adventureTypes: string[];
   maxPrice: number;
   selectedDays: string;
@@ -19,18 +18,60 @@ interface TripFilterSidebarProps {
   onFilterChange: (newFilters: FilterState) => void;
   onReset: () => void;
   activeFilterCount: number;
+  availableRegions?: string[];
+  availableAdventureTypes?: string[];
+  minPrice?: number;
+  maxPriceLimit?: number;
+  showDaysFilter?: boolean;
 }
+
+const defaultRegionsList = [
+  "Anantapur & Chikkaballapur",
+  "Chikkaballapur",
+  "Chikkamagaluru",
+  "Chikmagalur",
+  "Dharmapuri",
+  "Doddaballapur",
+  "Goa Border",
+  "Idukki",
+  "Kodagu",
+  "Kolar",
+  "Magadi",
+  "Mandya",
+  "Mysore",
+  "Ramanagara",
+  "Uttara Kannada",
+  "Uttara Kannada & Goa Border",
+  "Vijayanagara",
+];
+
+const defaultAdventureTypesList = [
+  "Beach Trek & Camping",
+  "Mountain Summit Trek",
+  "Plantation & Mountain Trek",
+  "River Rafting & Jungle Camp",
+  "Rivers & Gorges",
+  "Sightseeing & Heritage",
+  "Spiritual & Temple Tour",
+  "Sunrise Trek",
+  "Waterfalls & Coracle",
+  "Waterfalls & Nature",
+];
 
 export default function TripFilterSidebar({
   filters,
   onFilterChange,
   onReset,
   activeFilterCount,
+  availableRegions,
+  availableAdventureTypes,
+  minPrice = 1000,
+  maxPriceLimit = 6000,
+  showDaysFilter = true,
 }: TripFilterSidebarProps) {
   const [openSections, setOpenSections] = useState({
     days: true,
     region: true,
-    difficulty: true,
     adventure: true,
     budget: true,
     amenities: true,
@@ -40,26 +81,21 @@ export default function TripFilterSidebar({
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  const daysOptions = ["1D", "2D", "3D", "4D", "5D", "6D+"];
-  const regionsList = ["Chikkaballapur", "Mandya", "Kolar", "Ramanagara", "Mysore", "Tamil Nadu Border"];
-  const difficultiesList = ["Easy", "Moderate", "Challenging"];
-  const adventureTypesList = [
-    "Adventure Sports", "Night Camping", "Corporate Outing", "Cycling", 
-    "Sunrise Trek", "Waterfalls", "Temple Visits", "Photoshoot"
+  const daysOptions = [
+    { label: "All", value: "ALL" },
+    { label: "One Day", value: "one-day" },
+    { label: "Two Days", value: "two-day" },
+    { label: "Three Days", value: "three-day" },
   ];
+
+  const regionsList = availableRegions && availableRegions.length > 0 ? availableRegions : defaultRegionsList;
+  const adventureTypesList = availableAdventureTypes && availableAdventureTypes.length > 0 ? availableAdventureTypes : defaultAdventureTypesList;
 
   const handleRegionToggle = (region: string) => {
     const updated = filters.regions.includes(region)
       ? filters.regions.filter((r) => r !== region)
       : [...filters.regions, region];
     onFilterChange({ ...filters, regions: updated });
-  };
-
-  const handleDifficultyToggle = (diff: string) => {
-    const updated = filters.difficulties.includes(diff)
-      ? filters.difficulties.filter((d) => d !== diff)
-      : [...filters.difficulties, diff];
-    onFilterChange({ ...filters, difficulties: updated });
   };
 
   const handleAdventureToggle = (adv: string) => {
@@ -91,50 +127,52 @@ export default function TripFilterSidebar({
         </button>
       </div>
 
-      {/* 1. NO OF DAYS Pill Selector (Reference Mockup) */}
-      <div className="border-b border-gray-100 pb-4">
-        <button
-          onClick={() => toggleSection("days")}
-          className="w-full flex items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[#0F3D2E] hover:text-sanchari-gold transition-colors mb-3"
-        >
-          <span>NO OF DAYS</span>
-          {openSections.days ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
+      {/* 1. DURATION Pill Selector (Words Only: All, One Day, Two Days, Three Days) */}
+      {showDaysFilter && (
+        <div className="border-b border-gray-100 pb-4">
+          <button
+            onClick={() => toggleSection("days")}
+            className="w-full flex items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[#0F3D2E] hover:text-sanchari-gold transition-colors mb-3 cursor-pointer"
+          >
+            <span>TRIP DURATION</span>
+            {openSections.days ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
 
-        <AnimatePresence>
-          {openSections.days && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="flex flex-wrap gap-2 overflow-hidden"
-            >
-              {daysOptions.map((day) => {
-                const isSelected = filters.selectedDays === day;
-                return (
-                  <button
-                    key={day}
-                    onClick={() => onFilterChange({ ...filters, selectedDays: day })}
-                    className={`w-9 h-9 rounded-full text-xs font-bold flex items-center justify-center transition-all ${
-                      isSelected
-                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-md"
-                        : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
-                    }`}
-                  >
-                    {day}
-                  </button>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+          <AnimatePresence>
+            {openSections.days && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="flex flex-wrap gap-2 overflow-hidden"
+              >
+                {daysOptions.map((opt) => {
+                  const isSelected = filters.selectedDays === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      onClick={() => onFilterChange({ ...filters, selectedDays: opt.value })}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-[#0F3D2E] text-sanchari-gold shadow-md"
+                          : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
 
       {/* 2. Region / Destination */}
       <div className="border-b border-gray-100 pb-4">
         <button
           onClick={() => toggleSection("region")}
-          className="w-full flex items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[#0F3D2E] hover:text-sanchari-gold transition-colors"
+          className="w-full flex items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[#0F3D2E] hover:text-sanchari-gold transition-colors cursor-pointer"
         >
           <span>Region / Location</span>
           {openSections.region ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -146,7 +184,7 @@ export default function TripFilterSidebar({
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="mt-3 space-y-2 overflow-hidden"
+              className="mt-3 space-y-2 overflow-hidden max-h-56 overflow-y-auto pr-1"
             >
               {regionsList.map((region) => {
                 const isSelected = filters.regions.includes(region);
@@ -164,7 +202,7 @@ export default function TripFilterSidebar({
                       >
                         {isSelected && <Check size={12} strokeWidth={3} />}
                       </div>
-                      <span>{region}</span>
+                      <span className="line-clamp-1">{region}</span>
                     </div>
                   </label>
                 );
@@ -178,7 +216,7 @@ export default function TripFilterSidebar({
       <div className="border-b border-gray-100 pb-4">
         <button
           onClick={() => toggleSection("budget")}
-          className="w-full flex items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[#0F3D2E] hover:text-sanchari-gold transition-colors"
+          className="w-full flex items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[#0F3D2E] hover:text-sanchari-gold transition-colors cursor-pointer"
         >
           <span>MAX PRICE</span>
           {openSections.budget ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -192,17 +230,17 @@ export default function TripFilterSidebar({
               exit={{ height: 0, opacity: 0 }}
               className="mt-3 space-y-3 overflow-hidden"
             >
-              <div className="flex items-center justify-between text-xs font-semibold text-[#0F3D2E]">
-                <span>Rs. 500</span>
-                <span className="text-sanchari-gold font-bold text-sm">Up to Rs. {filters.maxPrice}</span>
-                <span>Rs. 3,000</span>
+              <div className="flex items-center justify-between text-xs font-semibold text-[#0F3D2E] tabular-nums">
+                <span>₹{minPrice.toLocaleString()}</span>
+                <span className="text-sanchari-gold font-bold text-sm tabular-nums">Up to ₹{filters.maxPrice.toLocaleString()}</span>
+                <span>₹{maxPriceLimit.toLocaleString()}</span>
               </div>
               <input
                 type="range"
-                min="500"
-                max="3000"
+                min={minPrice}
+                max={maxPriceLimit}
                 step="100"
-                value={filters.maxPrice}
+                value={Math.min(maxPriceLimit, Math.max(minPrice, filters.maxPrice))}
                 onChange={(e) => onFilterChange({ ...filters, maxPrice: Number(e.target.value) })}
                 className="w-full accent-[#0F3D2E] cursor-pointer"
               />
@@ -211,49 +249,6 @@ export default function TripFilterSidebar({
         </AnimatePresence>
       </div>
 
-      {/* 4. Trek Difficulty */}
-      <div className="border-b border-gray-100 pb-4">
-        <button
-          onClick={() => toggleSection("difficulty")}
-          className="w-full flex items-center justify-between py-1 text-xs font-bold uppercase tracking-wider text-[#0F3D2E] hover:text-sanchari-gold transition-colors"
-        >
-          <span>DIFFICULTY</span>
-          {openSections.difficulty ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
-
-        <AnimatePresence>
-          {openSections.difficulty && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="mt-3 space-y-2 overflow-hidden"
-            >
-              {difficultiesList.map((diff) => {
-                const isSelected = filters.difficulties.includes(diff);
-                return (
-                  <label
-                    key={diff}
-                    onClick={() => handleDifficultyToggle(diff)}
-                    className="flex items-center justify-between text-xs text-gray-600 hover:text-[#0F3D2E] cursor-pointer py-1"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                          isSelected ? "bg-[#0F3D2E] border-[#0F3D2E] text-white" : "border-gray-300"
-                        }`}
-                      >
-                        {isSelected && <Check size={12} strokeWidth={3} />}
-                      </div>
-                      <span>{diff}</span>
-                    </div>
-                  </label>
-                );
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
 
       {/* 5. Adventure Activities */}
       <div>

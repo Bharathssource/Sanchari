@@ -1,24 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp, MessageCircle } from "lucide-react";
+import { siteConfig } from "@/data/site-config";
 
 export default function FloatingWidgets() {
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const progressCircleRef = useRef<SVGPathElement>(null);
+  const pathname = usePathname();
+
+  const isDetailPage = /^\/(one-day-trips|two-day-trips|three-day-trips|sunrise-treks)\/[^/]+$/.test(pathname);
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const currentProgress = (window.scrollY / totalHeight) * 100;
-        setScrollProgress(currentProgress);
-        setShowBackToTop(window.scrollY > 300);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+          if (totalHeight > 0 && progressCircleRef.current) {
+            const currentProgress = Math.min(100, Math.max(0, (window.scrollY / totalHeight) * 100));
+            progressCircleRef.current.style.strokeDashoffset = `${100 - currentProgress}`;
+          }
+          const shouldShow = window.scrollY > 300;
+          setShowBackToTop((prev) => (prev !== shouldShow ? shouldShow : prev));
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -26,22 +39,22 @@ export default function FloatingWidgets() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Circular progress math
-  const strokeDashoffset = 100 - scrollProgress;
+  const bottomPosition = isDetailPage ? "bottom-20 lg:bottom-6" : "bottom-4 sm:bottom-6";
 
   return (
-    <div className="fixed bottom-6 z-40 inset-x-6 flex items-center justify-between pointer-events-none">
+    <div className={`fixed ${bottomPosition} z-40 inset-x-4 sm:inset-x-6 flex items-center justify-between pointer-events-none transition-all duration-300`}>
       
       {/* Bottom Left: Floating WhatsApp Button */}
       <motion.a
-        href="https://wa.me/919876543210"
+        href={siteConfig.contact.whatsapp.url}
         target="_blank"
         rel="noopener noreferrer"
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        className="pointer-events-auto flex items-center gap-2.5 bg-[#25D366] text-white font-bold text-xs md:text-sm px-4 py-3 rounded-full shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 group"
+        aria-label="Chat on WhatsApp"
+        className="pointer-events-auto flex items-center gap-2.5 bg-[#25D366] text-white font-bold text-xs md:text-sm p-3 sm:px-4 sm:py-3 rounded-full shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 group"
       >
         <div className="relative">
           <MessageCircle size={20} fill="currentColor" />
@@ -73,9 +86,10 @@ export default function FloatingWidgets() {
                 d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
               />
               <path
+                ref={progressCircleRef}
                 className="text-sanchari-gold"
                 strokeDasharray="100, 100"
-                strokeDashoffset={strokeDashoffset}
+                strokeDashoffset="100"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 stroke="currentColor"

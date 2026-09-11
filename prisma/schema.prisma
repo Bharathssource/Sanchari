@@ -47,6 +47,20 @@ enum ReviewStatus {
   REJECTED
 }
 
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  BOOKED
+  CLOSED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
 model Profile {
   id                String             @id @db.Uuid
   fullName          String             @map("full_name") @db.VarChar(150)
@@ -97,31 +111,71 @@ model Category {
 }
 
 model Trip {
-  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug              String          @unique @db.VarChar(150)
-  title             String          @db.VarChar(255)
-  destinationId     String?         @map("destination_id") @db.Uuid
-  categoryId        String          @map("category_id") @db.VarChar(50)
-  duration          String          @db.VarChar(50)
-  basePrice         Int             @map("base_price")
-  rating            Decimal         @default(5.00) @db.Decimal(3, 2)
-  reviewCount       Int             @default(0) @map("review_count")
-  description       String          @db.Text
-  adventureType     String          @map("adventure_type") @db.VarChar(100)
-  difficulty        Difficulty      @default(EASY)
-  mealsIncluded     Boolean         @default(true) @map("meals_included")
-  transportIncluded Boolean         @default(true) @map("transport_included")
-  isFeatured        Boolean         @default(false) @map("is_featured")
-  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  destination       Destination?    @relation(fields: [destinationId], references: [id], onDelete: SetNull)
-  category          Category        @relation(fields: [categoryId], references: [id])
-  images            TripImage[]
-  departures        TripDeparture[]
-  pickupPoints      PickupPoint[]
-  itineraryDays     ItineraryDay[]
-  wishlists         Wishlist[]
-  reviews           Review[]
+  id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                  String              @unique @db.VarChar(150)
+  title                 String              @db.VarChar(255)
+  destinationId         String?             @map("destination_id") @db.Uuid
+  categoryId            String              @map("category_id") @db.VarChar(50)
+  duration              String              @db.VarChar(50)
+  basePrice             Int                 @map("base_price")
+  price                 Int?                @map("price")
+  originalPrice         Int?                @map("original_price")
+  discountPercentage    Int?                @map("discount_percentage")
+  rating                Decimal             @default(5.00) @db.Decimal(3, 2)
+  reviewCount           Int                 @default(0) @map("review_count")
+  description           String              @db.Text
+  shortDescription      String?             @map("short_description") @db.Text
+  longDescription       String?             @map("long_description") @db.Text
+  badge                 String?             @db.VarChar(100)
+  activityLocation      String?             @map("activity_location") @db.VarChar(255)
+  distanceFromBangalore String?             @map("distance_from_bangalore") @db.VarChar(100)
+  activityDuration      String?             @map("activity_duration") @db.VarChar(100)
+  reportingTime         String?             @map("reporting_time") @db.VarChar(50)
+  departureTime         String?             @map("departure_time") @db.VarChar(50)
+  returnTime            String?             @map("return_time") @db.VarChar(50)
+  minAge                String?             @default("5+") @map("min_age") @db.VarChar(20)
+  tax                   String?             @default("No Hidden Charges") @db.VarChar(100)
+  location              String?             @db.VarChar(150)
+  region                String?             @db.VarChar(150)
+  trekDistance          String?             @map("trek_distance") @db.VarChar(100)
+  height                String?             @db.VarChar(100)
+  weekdayRequirement    String?             @map("weekday_requirement") @db.VarChar(255)
+  adventureType         String              @default("Trek & Adventure") @map("adventure_type") @db.VarChar(100)
+  difficulty            Difficulty          @default(EASY)
+  mealsIncluded         Boolean             @default(true) @map("meals_included")
+  transportIncluded     Boolean             @default(true) @map("transport_included")
+  guideIncluded         Boolean             @default(true) @map("guide_included")
+  isSpiritual           Boolean             @default(false) @map("is_spiritual")
+  isSunrise             Boolean             @default(false) @map("is_sunrise")
+  isFeatured            Boolean             @default(false) @map("is_featured")
+  isActive              Boolean             @default(true) @map("is_active")
+  isPublished           Boolean             @default(true) @map("is_published")
+  sortOrder             Int                 @default(0) @map("sort_order")
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  destination           Destination?        @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  category              Category            @relation(fields: [categoryId], references: [id])
+  images                TripImage[]
+  departures            TripDeparture[]
+  pickupPoints          PickupPoint[]
+  droppingPoints        TripDroppingPoint[]
+  itineraryDays         ItineraryDay[]
+  highlights            TripHighlight[]
+  inclusions            TripInclusion[]
+  exclusions            TripExclusion[]
+  thingsToCarry         TripCarryItem[]
+  features              TripFeature[]
+  notes                 TripNote[]
+  enquiries             Enquiry[]
+  wishlists             Wishlist[]
+  reviews               Review[]
 
+  @@index([categoryId])
+  @@index([destinationId])
+  @@index([isActive])
+  @@index([isPublished])
+  @@index([isFeatured])
+  @@index([sortOrder])
   @@map("trips")
 }
 
@@ -135,6 +189,7 @@ model TripImage {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
+  @@index([tripId, sortOrder])
   @@map("trip_images")
 }
 
@@ -143,14 +198,15 @@ model TripDeparture {
   tripId         String          @map("trip_id") @db.Uuid
   startDate      DateTime        @map("start_date") @db.Date
   endDate        DateTime        @map("end_date") @db.Date
-  totalSeats     Int             @map("total_seats")
-  availableSeats Int             @map("available_seats")
+  totalSeats     Int             @default(20) @map("total_seats")
+  availableSeats Int             @default(20) @map("available_seats")
   priceOverride  Int?            @map("price_override")
   status         DepartureStatus @default(SCHEDULED)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
   trip           Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
   bookings       Booking[]
 
+  @@index([tripId, startDate])
   @@map("trip_departures")
 }
 
@@ -165,21 +221,137 @@ model PickupPoint {
   landmark      String?   @db.VarChar(255)
   instructions  String?   @db.Text
   contactPerson String?   @map("contact_person") @db.VarChar(100)
+  sortOrder     Int       @default(0) @map("sort_order")
   trip          Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
   bookings      Booking[]
 
+  @@index([tripId, sortOrder])
   @@map("pickup_points")
 }
 
+model TripDroppingPoint {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId       String @map("trip_id") @db.Uuid
+  locationName String @map("location_name") @db.VarChar(150)
+  sortOrder    Int    @default(0) @map("sort_order")
+  trip         Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, sortOrder])
+  @@map("trip_dropping_points")
+}
+
 model ItineraryDay {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId      String  @map("trip_id") @db.Uuid
+  dayNumber   Int     @map("day_number")
+  time        String? @db.VarChar(50)
+  title       String  @db.VarChar(255)
+  description String  @db.Text
+  trip        Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, dayNumber])
+  @@map("itinerary_days")
+}
+
+model TripHighlight {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String @map("trip_id") @db.Uuid
+  text      String @db.Text
+  sortOrder Int    @default(0) @map("sort_order")
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, sortOrder])
+  @@map("trip_highlights")
+}
+
+model TripInclusion {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String @map("trip_id") @db.Uuid
+  text      String @db.Text
+  sortOrder Int    @default(0) @map("sort_order")
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, sortOrder])
+  @@map("trip_inclusions")
+}
+
+model TripExclusion {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String @map("trip_id") @db.Uuid
+  text      String @db.Text
+  sortOrder Int    @default(0) @map("sort_order")
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, sortOrder])
+  @@map("trip_exclusions")
+}
+
+model TripCarryItem {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String @map("trip_id") @db.Uuid
+  text      String @db.Text
+  sortOrder Int    @default(0) @map("sort_order")
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, sortOrder])
+  @@map("trip_carry_items")
+}
+
+model TripFeature {
   id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tripId      String @map("trip_id") @db.Uuid
-  dayNumber   Int    @map("day_number")
-  title       String @db.VarChar(255)
-  description String @db.Text
+  featureText String @map("feature_text") @db.VarChar(255)
+  sortOrder   Int    @default(0) @map("sort_order")
   trip        Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-  @@map("itinerary_days")
+  @@index([tripId, sortOrder])
+  @@map("trip_features")
+}
+
+model TripNote {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String @map("trip_id") @db.Uuid
+  noteText  String @map("note_text") @db.Text
+  sortOrder Int    @default(0) @map("sort_order")
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, sortOrder])
+  @@map("trip_notes")
+}
+
+model Enquiry {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId           String?       @map("trip_id") @db.Uuid
+  tripTitle        String?       @map("trip_title") @db.VarChar(255)
+  name             String        @db.VarChar(150)
+  email            String        @db.VarChar(255)
+  phone            String        @db.VarChar(20)
+  travelDate       String?       @map("travel_date") @db.VarChar(100)
+  travelers        Int           @default(1)
+  preferredWeekend String?       @map("preferred_weekend") @db.VarChar(100)
+  notes            String?       @db.Text
+  status           EnquiryStatus @default(NEW)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  trip             Trip?         @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([tripId])
+  @@map("enquiries")
+}
+
+model SiteSetting {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String   @unique @db.VarChar(100)
+  value       String   @db.Text
+  description String?  @db.VarChar(255)
+  category    String?  @default("general") @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([category])
+  @@map("site_settings")
 }
 
 model Booking {
@@ -193,26 +365,35 @@ model Booking {
   discountAmount   Int                @default(0) @map("discount_amount")
   totalAmount      Int                @map("total_amount")
   status           BookingStatus      @default(CONFIRMED)
+  paymentStatus    PaymentStatus      @default(PENDING) @map("payment_status")
+  paymentMethod    String?            @map("payment_method") @db.VarChar(50)
+  paymentId        String?            @map("payment_id") @db.VarChar(255)
+  paymentOrderRef  String?            @map("payment_order_ref") @db.VarChar(255)
   createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   user             Profile            @relation(fields: [userId], references: [id])
   departure        TripDeparture      @relation(fields: [departureId], references: [id])
   pickupPoint      PickupPoint?       @relation(fields: [pickupPointId], references: [id])
   passengers       BookingPassenger[]
   couponRedemption CouponRedemption?
 
+  @@index([userId])
+  @@index([departureId])
+  @@index([status])
+  @@index([paymentStatus])
   @@map("bookings")
 }
 
 model BookingPassenger {
-  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  bookingId        String   @map("booking_id") @db.Uuid
-  fullName         String   @map("full_name") @db.VarChar(150)
+  id               String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId        String  @map("booking_id") @db.Uuid
+  fullName         String  @map("full_name") @db.VarChar(150)
   age              Int
-  gender           Gender   @default(MALE)
-  phone            String   @db.VarChar(20)
-  email            String?  @db.VarChar(255)
-  emergencyContact String?  @map("emergency_contact") @db.VarChar(20)
-  booking          Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  gender           Gender  @default(MALE)
+  phone            String  @db.VarChar(20)
+  email            String? @db.VarChar(255)
+  emergencyContact String? @map("emergency_contact") @db.VarChar(20)
+  booking          Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 
   @@map("booking_passengers")
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, Suspense } from "react";
+import { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -20,9 +20,8 @@ import { Trip } from "@/types/trip";
 
 const initialFilters: FilterState = {
   regions: [],
-  difficulties: [],
   adventureTypes: [],
-  maxPrice: 6000,
+  maxPrice: 6500,
   selectedDays: "ALL",
   mealsOnly: false,
   transportOnly: false,
@@ -31,12 +30,26 @@ const initialFilters: FilterState = {
 function SearchResultsContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
+  const dateParam = searchParams.get("date") || "";
+  const travelersParam = searchParams.get("travelers") || "";
+  const travelersCount = travelersParam ? parseInt(travelersParam, 10) : 0;
 
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [selectedQuickViewTrip, setSelectedQuickViewTrip] = useState<Trip | null>(null);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6;
+
+  useEffect(() => {
+    if (isMobileFilterOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileFilterOpen]);
 
   // Search Results
   const baseSearchResults = useMemo(() => {
@@ -47,13 +60,13 @@ function SearchResultsContent() {
   // Filter Logic
   const filteredTrips = useMemo(() => {
     return baseSearchResults.filter((trip) => {
-      // Region filter
-      if (filters.regions.length > 0 && !filters.regions.includes(trip.region)) {
+      // Travelers capacity filter
+      if (travelersCount > 0 && trip.seatsLeft !== undefined && trip.seatsLeft < travelersCount) {
         return false;
       }
 
-      // Difficulty filter
-      if (filters.difficulties.length > 0 && !filters.difficulties.includes(trip.difficulty)) {
+      // Region filter
+      if (filters.regions.length > 0 && !filters.regions.includes(trip.region)) {
         return false;
       }
 
@@ -68,8 +81,11 @@ function SearchResultsContent() {
       }
 
       // Duration filter
-      if (filters.selectedDays === "1D" && trip.category !== "one-day") return false;
-      if (filters.selectedDays === "2D" && trip.category !== "two-day") return false;
+      if (filters.selectedDays !== "ALL") {
+        if (filters.selectedDays === "one-day" && trip.category !== "one-day" && trip.category !== "sunrise") return false;
+        if (filters.selectedDays === "two-day" && trip.category !== "two-day") return false;
+        if (filters.selectedDays === "three-day" && trip.category !== "three-day") return false;
+      }
 
       // Meals filter
       if (filters.mealsOnly && !trip.mealsIncluded) {
@@ -83,14 +99,13 @@ function SearchResultsContent() {
 
       return true;
     });
-  }, [baseSearchResults, filters]);
+  }, [baseSearchResults, filters, travelersCount]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (filters.regions.length > 0) count += filters.regions.length;
-    if (filters.difficulties.length > 0) count += filters.difficulties.length;
     if (filters.adventureTypes.length > 0) count += filters.adventureTypes.length;
-    if (filters.maxPrice < 6000) count += 1;
+    if (filters.maxPrice < 6500) count += 1;
     if (filters.selectedDays !== "ALL") count += 1;
     return count;
   }, [filters]);
@@ -145,6 +160,25 @@ function SearchResultsContent() {
               <p className="text-sm md:text-base text-gray-200 font-medium leading-relaxed">
                 Found {filteredTrips.length} packages matching your search preferences.
               </p>
+              {(query || dateParam || travelersParam) && (
+                <div className="flex flex-wrap items-center gap-2 mt-4">
+                  {query && (
+                    <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs px-3 py-1 rounded-full font-medium">
+                      Query: &ldquo;{query}&rdquo;
+                    </span>
+                  )}
+                  {dateParam && (
+                    <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs px-3 py-1 rounded-full font-medium">
+                      Date: {dateParam}
+                    </span>
+                  )}
+                  {travelersParam && (
+                    <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs px-3 py-1 rounded-full font-medium">
+                      {travelersParam} {parseInt(travelersParam, 10) === 1 ? "Traveler" : "Travelers"}
+                    </span>
+                  )}
+                </div>
+              )}
             </motion.div>
           </div>
         </section>
@@ -180,6 +214,8 @@ function SearchResultsContent() {
                 onFilterChange={setFilters}
                 onReset={handleResetFilters}
                 activeFilterCount={activeFilterCount}
+                minPrice={1000}
+                maxPriceLimit={6500}
               />
             </div>
 
@@ -209,18 +245,18 @@ function SearchResultsContent() {
 
               {/* Trip Grid */}
               {paginatedTrips.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
                   {paginatedTrips.map((trip) => (
                     <div key={trip.id} className="relative group flex flex-col h-full">
                       <TripCard trip={trip} />
                       
-                      {/* Quick View Hover Button */}
+                      {/* Quick View Button (Desktop & Tablet) */}
                       <button
                         onClick={() => setSelectedQuickViewTrip(trip)}
-                        className="mt-2 w-full py-2 bg-gray-100 hover:bg-[#0F3D2E] text-[#0F3D2E] hover:text-white text-xs font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                        className="hidden sm:flex mt-2 w-full py-2 bg-gray-100 hover:bg-[#0F3D2E] text-[#0F3D2E] hover:text-white text-xs font-bold rounded-xl transition-all duration-300 items-center justify-center gap-1 shadow-sm cursor-pointer"
                       >
-                        <Eye size={14} />
-                        <span>Quick View Details</span>
+                        <Eye size={13} className="sm:w-3.5 sm:h-3.5" />
+                        <span>Quick View</span>
                       </button>
                     </div>
                   ))}
@@ -340,6 +376,8 @@ function SearchResultsContent() {
                 onFilterChange={setFilters}
                 onReset={handleResetFilters}
                 activeFilterCount={activeFilterCount}
+                minPrice={1000}
+                maxPriceLimit={6500}
               />
             </motion.div>
           </motion.div>

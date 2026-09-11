@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Compass, Eye, X, ChevronLeft, ChevronRight, AlertCircle, RefreshCw } from "lucide-react";
+import { Compass, Eye, X, ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Filter } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
@@ -13,33 +13,48 @@ import TripCard from "@/components/ui/TripCard";
 import TripFilterSidebar, { FilterState } from "@/components/trips/TripFilterSidebar";
 import TripQuickViewModal from "@/components/trips/TripQuickViewModal";
 import BackgroundWatermark from "@/components/ui/BackgroundWatermark";
-import { oneDayTrips } from "@/data/trips";
+import { oneDayTrips, spiritualTrips, allOneDayTrips } from "@/data/trips";
 import { Trip } from "@/types/trip";
 
 const initialFilters: FilterState = {
   regions: [],
-  difficulties: [],
   adventureTypes: [],
-  maxPrice: 3000,
-  selectedDays: "1D",
+  maxPrice: 2000,
+  selectedDays: "ALL",
   mealsOnly: false,
   transportOnly: false,
 };
 
 export default function OneDayTripsPage() {
+  const [activeCategory, setActiveCategory] = useState<"all" | "standard" | "spiritual">("all");
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [selectedQuickViewTrip, setSelectedQuickViewTrip] = useState<Trip | null>(null);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 6;
+  const [sortBy, setSortBy] = useState<"popular" | "price-asc" | "price-desc" | "rating">("popular");
+  const pageSize = 12;
+
+  useEffect(() => {
+    if (isMobileFilterOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileFilterOpen]);
+
+  const availableRegions = useMemo(() => Array.from(new Set(allOneDayTrips.map((t) => t.region))).sort(), []);
+  const availableAdventureTypes = useMemo(() => Array.from(new Set(allOneDayTrips.map((t) => t.adventureType))).sort(), []);
 
   // Active Filter Count calculation
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (filters.regions.length > 0) count += filters.regions.length;
-    if (filters.difficulties.length > 0) count += filters.difficulties.length;
     if (filters.adventureTypes.length > 0) count += filters.adventureTypes.length;
-    if (filters.maxPrice < 3000) count += 1;
+    if (filters.maxPrice < 2000) count += 1;
+    if (filters.selectedDays !== "ALL") count += 1;
     if (filters.mealsOnly) count += 1;
     if (filters.transportOnly) count += 1;
     return count;
@@ -49,16 +64,17 @@ export default function OneDayTripsPage() {
     setFilters(initialFilters);
   };
 
+  const sourceTrips = useMemo(() => {
+    if (activeCategory === "standard") return oneDayTrips;
+    if (activeCategory === "spiritual") return spiritualTrips;
+    return allOneDayTrips;
+  }, [activeCategory]);
+
   // Filter Logic
   const filteredTrips = useMemo(() => {
-    return oneDayTrips.filter((trip) => {
+    return sourceTrips.filter((trip) => {
       // Region filter
       if (filters.regions.length > 0 && !filters.regions.includes(trip.region)) {
-        return false;
-      }
-
-      // Difficulty filter
-      if (filters.difficulties.length > 0 && !filters.difficulties.includes(trip.difficulty)) {
         return false;
       }
 
@@ -70,6 +86,13 @@ export default function OneDayTripsPage() {
       // Price filter
       if (trip.price > filters.maxPrice) {
         return false;
+      }
+
+      // Duration filter
+      if (filters.selectedDays !== "ALL") {
+        if (filters.selectedDays === "one-day" && trip.category !== "one-day") return false;
+        if (filters.selectedDays === "two-day" && trip.category !== "two-day") return false;
+        if (filters.selectedDays === "three-day" && trip.category !== "three-day") return false;
       }
 
       // Meals filter
@@ -84,14 +107,23 @@ export default function OneDayTripsPage() {
 
       return true;
     });
-  }, [filters]);
+  }, [sourceTrips, filters]);
+
+  // Sort Logic (preserving all filters)
+  const sortedTrips = useMemo(() => {
+    const list = [...filteredTrips];
+    if (sortBy === "price-asc") return list.sort((a, b) => a.price - b.price);
+    if (sortBy === "price-desc") return list.sort((a, b) => b.price - a.price);
+    if (sortBy === "rating") return list.sort((a, b) => b.rating - a.rating);
+    return list;
+  }, [filteredTrips, sortBy]);
 
   // Pagination logic
-  const totalPages = Math.ceil(filteredTrips.length / pageSize) || 1;
+  const totalPages = Math.ceil(sortedTrips.length / pageSize) || 1;
   const paginatedTrips = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
-    return filteredTrips.slice(start, start + pageSize);
-  }, [filteredTrips, currentPage]);
+    return sortedTrips.slice(start, start + pageSize);
+  }, [sortedTrips, currentPage]);
 
   return (
     <div className="min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased flex flex-col justify-between selection:bg-sanchari-gold selection:text-[#0F3D2E]">
@@ -99,13 +131,13 @@ export default function OneDayTripsPage() {
       {/* Sticky Top Navbar */}
       <Navbar />
 
-      <main className="flex-grow pt-24 md:pt-28">
+      <main className="flex-grow pt-16 md:pt-28">
         
-        {/* 1. Page Hero Banner */}
-        <section className="relative py-14 md:py-20 bg-[#0F3D2E] text-white overflow-hidden">
+        {/* 1. Page Hero Banner (Responsive for both Mobile & Desktop, preserving 100% of Desktop treatment) */}
+        <section className="relative pt-6 pb-6 sm:py-12 md:py-20 bg-[#0F3D2E] text-white overflow-hidden">
           <div className="absolute inset-0 z-0 opacity-25">
             <Image
-              src="/images/hero/hero-expedition-8k.jpg"
+              src="/images/trips/one-day-hogenakkal-falls.jpeg"
               alt="One Day Trips Wilderness"
               fill
               sizes="100vw"
@@ -113,7 +145,7 @@ export default function OneDayTripsPage() {
               priority
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0F3D2E] via-[#0F3D2E]/90 to-transparent z-10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0F3D2E] via-[#0F3D2E]/90 to-[#0F3D2E]/70 md:to-transparent z-10" />
 
           <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <motion.div
@@ -122,32 +154,114 @@ export default function OneDayTripsPage() {
               transition={{ duration: 0.6 }}
               className="max-w-2xl"
             >
-              <div className="inline-flex items-center gap-2 bg-[#D4AF37]/20 text-sanchari-gold text-xs md:text-sm font-semibold px-4 py-1.5 rounded-full mb-4 border border-[#D4AF37]/30">
+              <div className="inline-flex items-center gap-2 bg-[#D4AF37]/20 text-sanchari-gold text-[11px] sm:text-xs md:text-sm font-semibold px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full mb-3 sm:mb-4 border border-[#D4AF37]/30">
                 <Compass size={14} />
                 <span>Escapes in 24 Hours</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-black tracking-tight mb-3">
+              <h1 className="text-2xl sm:text-4xl md:text-6xl font-serif font-black tracking-tight mb-2 sm:mb-3">
                 One Day Trips Packages
               </h1>
-              <p className="text-sm md:text-base text-gray-200 font-medium leading-relaxed">
+              <p className="text-xs sm:text-sm md:text-base text-gray-200 font-medium leading-relaxed">
                 Discover handpicked sunrise treks, waterfall expeditions, and heritage getaways starting from Bengaluru.
               </p>
             </motion.div>
+
+            {/* Mobile Controls Strip (Integrated over Sanchari branded banner on mobile) */}
+            <div className="md:hidden mt-4 pt-3 border-t border-white/15">
+              <div className="flex items-center justify-between gap-2.5">
+                {/* Mobile Category Toggle Pills */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+                  <button
+                    type="button"
+                    onClick={() => { setActiveCategory("all"); setCurrentPage(1); }}
+                    className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap transition-all ${
+                      activeCategory === "all"
+                        ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
+                        : "bg-white/15 text-white border border-white/20"
+                    }`}
+                  >
+                    All ({allOneDayTrips.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setActiveCategory("standard"); setCurrentPage(1); }}
+                    className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap transition-all ${
+                      activeCategory === "standard"
+                        ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
+                        : "bg-white/15 text-white border border-white/20"
+                    }`}
+                  >
+                    One Day ({oneDayTrips.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setActiveCategory("spiritual"); setCurrentPage(1); }}
+                    className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap transition-all ${
+                      activeCategory === "spiritual"
+                        ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
+                        : "bg-white/15 text-white border border-white/20"
+                    }`}
+                  >
+                    Spiritual ({spiritualTrips.length})
+                  </button>
+                </div>
+
+                {/* Filter Button */}
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterOpen(true)}
+                  className="inline-flex items-center gap-1.5 bg-sanchari-gold text-[#0F3D2E] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-xs active:scale-95 transition-transform cursor-pointer shrink-0"
+                  aria-label="Open filters"
+                >
+                  <Filter size={12} />
+                  <span>FILTER</span>
+                  {activeFilterCount > 0 && (
+                    <span className="bg-[#0F3D2E] text-sanchari-gold text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Mobile Sort & Results Row */}
+              <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-white/10 text-xs">
+                <span className="text-gray-300 font-medium text-[11px]">
+                  {sortedTrips.length} {sortedTrips.length === 1 ? "Trip" : "Trips"} Available
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-gray-300 text-[10.5px] font-medium">Sort:</span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => {
+                      setSortBy(e.target.value as "popular" | "price-asc" | "price-desc" | "rating");
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Sort One Day Trips"
+                    className="bg-[#0A261D] text-sanchari-gold text-[11px] font-semibold px-2 py-1 rounded-lg border border-sanchari-gold/30 focus:outline-none focus:ring-1 focus:ring-sanchari-gold shadow-2xs"
+                  >
+                    <option value="popular">Popular</option>
+                    <option value="price-asc">Price: Low → High</option>
+                    <option value="price-desc">Price: High → Low</option>
+                    <option value="rating">Top Rated</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* 2. Main Content Container (Reference Layout) */}
-        <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-          {/* Faded Heritage Landscape Watermark (Reference UX) */}
+        {/* 2. Main Content Container */}
+        <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-12">
+          {/* Faded Heritage Landscape Watermark */}
           <BackgroundWatermark />
 
-          {/* Breadcrumb Navigation */}
-          <div className="mb-6 relative z-10">
+          {/* Breadcrumb Navigation (Desktop Only) */}
+          <div className="hidden md:block mb-6 relative z-10">
             <Breadcrumb items={[{ label: "One Day Trips Packages" }]} />
           </div>
 
-          {/* Section Heading matching Reference Image */}
-          <div className="flex items-center justify-between mb-8 relative z-10">
+          {/* Section Heading (Desktop Only) */}
+          <div className="hidden md:flex items-center justify-between mb-8 relative z-10">
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#0F3D2E]">
               One Day Trips Packages
             </h2>
@@ -169,12 +283,87 @@ export default function OneDayTripsPage() {
                 onFilterChange={setFilters}
                 onReset={handleResetFilters}
                 activeFilterCount={activeFilterCount}
+                availableRegions={availableRegions}
+                availableAdventureTypes={availableAdventureTypes}
+                minPrice={1000}
+                maxPriceLimit={2000}
+                showDaysFilter={false}
               />
             </div>
 
             {/* Right Trip Grid & Pagination (EXACTLY TWO CARDS PER ROW MATCHING REFERENCE) */}
             <div className="lg:col-span-3">
               
+              {/* Category Segment Tabs (Desktop Only) */}
+              <div className="hidden md:flex flex-wrap items-center gap-2.5 mb-6">
+                <button
+                  onClick={() => { setActiveCategory("all"); setCurrentPage(1); }}
+                  className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
+                    activeCategory === "all"
+                      ? "bg-[#0F3D2E] text-white shadow-sm"
+                      : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
+                  }`}
+                >
+                  <span>All Day Escapes</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                    activeCategory === "all" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
+                  }`}>
+                    {allOneDayTrips.length}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => { setActiveCategory("standard"); setCurrentPage(1); }}
+                  className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
+                    activeCategory === "standard"
+                      ? "bg-[#0F3D2E] text-white shadow-sm"
+                      : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
+                  }`}
+                >
+                  <span>One Day Trips</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                    activeCategory === "standard" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
+                  }`}>
+                    {oneDayTrips.length}
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => { setActiveCategory("spiritual"); setCurrentPage(1); }}
+                  className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
+                    activeCategory === "spiritual"
+                      ? "bg-[#0F3D2E] text-white shadow-sm"
+                      : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
+                  }`}
+                >
+                  <span>Spiritual One Day Trips</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                    activeCategory === "spiritual" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
+                  }`}>
+                    {spiritualTrips.length}
+                  </span>
+                </button>
+
+                {/* Sort Selector Dropdown */}
+                <div className="ml-auto flex items-center gap-2">
+                  <span className="text-xs text-gray-400 font-medium hidden sm:inline">Sort:</span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => {
+                      setSortBy(e.target.value as "popular" | "price-asc" | "price-desc" | "rating");
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Sort One Day Trips"
+                    className="bg-white text-[#0F3D2E] text-xs font-semibold px-3 py-1.5 rounded-full border border-gray-200 focus:outline-none focus:ring-2 focus:ring-sanchari-gold/50 cursor-pointer shadow-sm"
+                  >
+                    <option value="popular">Curated / Popular</option>
+                    <option value="price-asc">Price: Low → High</option>
+                    <option value="price-desc">Price: High → Low</option>
+                    <option value="rating">Highest Rated</option>
+                  </select>
+                </div>
+              </div>
+
               {/* Active Filter Chips Bar */}
               {activeFilterCount > 0 && (
                 <div className="flex flex-wrap items-center gap-2 mb-6">
@@ -183,14 +372,6 @@ export default function OneDayTripsPage() {
                     <span key={r} className="bg-sanchari-gold/20 text-[#0F3D2E] text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 border border-sanchari-gold/30">
                       {r}
                       <button onClick={() => setFilters({ ...filters, regions: filters.regions.filter((item) => item !== r) })}>
-                        <X size={12} />
-                      </button>
-                    </span>
-                  ))}
-                  {filters.difficulties.map((d) => (
-                    <span key={d} className="bg-[#0F3D2E]/10 text-[#0F3D2E] text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1">
-                      {d}
-                      <button onClick={() => setFilters({ ...filters, difficulties: filters.difficulties.filter((item) => item !== d) })}>
                         <X size={12} />
                       </button>
                     </span>
@@ -204,20 +385,20 @@ export default function OneDayTripsPage() {
                 </div>
               )}
 
-              {/* Trip Grid: EXACTLY TWO CARDS PER ROW MATCHING REFERENCE */}
+              {/* Trip Grid: Single Column Mobile Catalogue */}
               {paginatedTrips.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
                   {paginatedTrips.map((trip) => (
                     <div key={trip.id} className="relative group flex flex-col h-full">
-                      <TripCard trip={trip} />
+                      <TripCard trip={trip} variant="catalogue" />
                       
-                      {/* Quick View Hover Button */}
+                      {/* Quick View Button (Desktop & Tablet) */}
                       <button
                         onClick={() => setSelectedQuickViewTrip(trip)}
-                        className="mt-2 w-full py-2 bg-gray-100 hover:bg-[#0F3D2E] text-[#0F3D2E] hover:text-white text-xs font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 shadow-sm"
+                        className="hidden sm:flex mt-2 w-full py-2 bg-gray-100 hover:bg-[#0F3D2E] text-[#0F3D2E] hover:text-white text-xs font-bold rounded-xl transition-all duration-300 items-center justify-center gap-1 shadow-sm cursor-pointer"
                       >
-                        <Eye size={14} />
-                        <span>Quick View Details</span>
+                        <Eye size={13} className="sm:w-3.5 sm:h-3.5" />
+                        <span>Quick View</span>
                       </button>
                     </div>
                   ))}
@@ -337,6 +518,11 @@ export default function OneDayTripsPage() {
                 onFilterChange={setFilters}
                 onReset={handleResetFilters}
                 activeFilterCount={activeFilterCount}
+                availableRegions={availableRegions}
+                availableAdventureTypes={availableAdventureTypes}
+                minPrice={1000}
+                maxPriceLimit={2000}
+                showDaysFilter={false}
               />
             </motion.div>
           </motion.div>

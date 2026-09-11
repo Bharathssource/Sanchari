@@ -1,100 +1,62 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowRight, Headset, Navigation } from "lucide-react";
+import { ArrowRight, Headset } from "lucide-react";
 import Link from "next/link";
+import { siteConfig } from "@/data/site-config";
+import ScrollReveal from "@/components/reactbits/ScrollReveal";
 
 export default function CtaBanner() {
   return (
-    <section className="relative py-14 md:py-20 bg-[#0F3D2E] text-white overflow-hidden">
+    <section className="relative py-20 md:py-28 bg-[#0F3D2E] text-white overflow-hidden border-t border-white/10">
       
-      {/* Animated Drifting Paper Plane Background Graphic */}
-      <motion.div 
-        animate={{ 
-          x: [0, 25, 0], 
-          y: [0, -15, 0],
-          rotate: [-12, -8, -12] 
-        }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute left-6 bottom-4 opacity-10 pointer-events-none"
-      >
-        <Navigation size={190} strokeWidth={1} className="text-white" />
-      </motion.div>
-
-      {/* Subtle Floating Gold Particles */}
-      <div className="absolute top-4 right-1/4 w-2 h-2 rounded-full bg-sanchari-gold/40 animate-ping pointer-events-none" />
-      <div className="absolute bottom-6 left-1/3 w-3 h-3 rounded-full bg-sanchari-gold/30 blur-sm pointer-events-none" />
+      {/* Subtle Ambient Radial Gold Glow */}
+      <div className="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-sanchari-gold/10 blur-3xl pointer-events-none" />
+      <div className="absolute -left-20 -top-20 w-80 h-80 rounded-full bg-black/20 blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-          
-          {/* Headline & Subtitle */}
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex items-center gap-4 text-center lg:text-left"
-          >
-            <motion.div 
-              whileHover={{ rotate: 45, scale: 1.1 }}
-              className="hidden sm:flex w-14 h-14 rounded-full bg-white/10 text-sanchari-gold items-center justify-center shrink-0 shadow-inner"
-            >
-              <Navigation size={28} className="transform rotate-45" />
-            </motion.div>
-            <div>
+        <ScrollReveal direction="up" distance={20} duration={0.65}>
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
+            
+            {/* Headline & Subtitle */}
+            <div className="text-center lg:text-left">
+              <span className="text-sanchari-gold font-bold text-xs uppercase tracking-[0.28em] block mb-2 font-serif">
+                BEGIN YOUR JOURNEY
+              </span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black tracking-tight text-white mb-2">
                 Ready to Explore?
               </h2>
-              <p className="text-white/80 text-sm sm:text-base font-medium">
-                Let&apos;s create memories that last a lifetime.
+              <p className="text-white/80 text-sm sm:text-base font-normal max-w-md">
+                Let&apos;s create memories that stay with you forever.
               </p>
             </div>
-          </motion.div>
 
-          {/* Center CTA Button with Shimmer & Glow */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="shrink-0"
-          >
-            <motion.div
-              whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(212,175,55,0.6)" }}
-              whileTap={{ scale: 0.96 }}
-            >
+            {/* Actions & Concierge */}
+            <div className="flex flex-col sm:flex-row items-center gap-6">
+              {/* Center Luxury CTA Button */}
               <Link 
                 href="/upcoming" 
-                className="inline-flex items-center gap-3 bg-[#D4AF37] hover:bg-white text-[#0F3D2E] font-bold px-8 py-4 rounded-full text-base transition-all duration-300 shadow-xl"
+                className="inline-flex items-center gap-3 bg-sanchari-gold hover:bg-white text-[#0F3D2E] font-bold px-8 py-4 rounded-full text-sm sm:text-base transition-all duration-300 shadow-lg hover:shadow-[0_10px_30px_rgba(212,175,55,0.25)] hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>Plan Your Trip Now</span>
                 <ArrowRight size={18} strokeWidth={2.5} />
               </Link>
-            </motion.div>
-          </motion.div>
 
-          {/* Right Phone Contact with Pulse Effect */}
-          <motion.div 
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex items-center gap-3 text-center lg:text-right"
-          >
-            <div className="w-11 h-11 rounded-full bg-white/10 text-sanchari-gold flex items-center justify-center shrink-0 relative">
-              <Headset size={22} />
-              <span className="absolute inset-0 rounded-full border border-sanchari-gold/50 animate-ping opacity-75" />
+              {/* Right Phone Contact */}
+              <div className="flex items-center gap-3.5 bg-white/5 border border-white/10 rounded-full px-5 py-3">
+                <div className="w-9 h-9 rounded-full bg-sanchari-gold/20 text-sanchari-gold flex items-center justify-center shrink-0 border border-sanchari-gold/30">
+                  <Headset size={18} />
+                </div>
+                <div className="flex flex-col text-left">
+                  <span className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">Concierge</span>
+                  <a href={siteConfig.contact.phone.tel} className="text-sm font-bold text-white hover:text-sanchari-gold transition-colors duration-200">
+                    {siteConfig.contact.phone.display}
+                  </a>
+                </div>
+              </div>
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-xs text-white/70 font-medium">Call us anytime</span>
-              <a href="tel:+919876543210" className="text-base font-bold text-white hover:text-sanchari-gold transition-colors">
-                +91 98765 43210
-              </a>
-            </div>
-          </motion.div>
 
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
 
     </section>

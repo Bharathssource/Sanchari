@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send, MessageCircle, CheckCircle, Sparkles } from "lucide-react";
+import { Mail, Phone, Send, MessageCircle, CheckCircle, Sparkles } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import Breadcrumb from "@/components/ui/Breadcrumb";
+import { siteConfig } from "@/data/site-config";
 
 export default function ContactPage() {
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -84,9 +85,9 @@ export default function ContactPage() {
               </div>
               <div>
                 <h4 className="font-serif font-bold text-[#0F3D2E] text-base mb-1">Phone Assistance</h4>
-                <p className="text-xs text-gray-500 mb-2">Mon - Sun: 8:00 AM - 10:00 PM</p>
-                <a href="tel:+919876543210" className="text-sm font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors">
-                  +91 98765 43210
+                <p className="text-xs text-gray-500 mb-2">{siteConfig.contact.phone.hours}</p>
+                <a href={siteConfig.contact.phone.tel} className="text-sm font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors">
+                  {siteConfig.contact.phone.display}
                 </a>
               </div>
             </div>
@@ -98,21 +99,9 @@ export default function ContactPage() {
               <div>
                 <h4 className="font-serif font-bold text-[#0F3D2E] text-base mb-1">Email Inquiries</h4>
                 <p className="text-xs text-gray-500 mb-2">Response within 2 hours</p>
-                <a href="mailto:hello@sanchari.com" className="text-sm font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors">
-                  hello@sanchari.com
+                <a href={`mailto:${siteConfig.contact.email.general}`} className="text-sm font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors">
+                  {siteConfig.contact.email.general}
                 </a>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-3xl p-6 shadow-md border border-black/5 flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#0F3D2E] text-sanchari-gold flex items-center justify-center shrink-0">
-                <MapPin size={22} />
-              </div>
-              <div>
-                <h4 className="font-serif font-bold text-[#0F3D2E] text-base mb-1">Headquarters Office</h4>
-                <p className="text-xs text-gray-600 leading-relaxed font-medium">
-                  #104, 100 Feet Road, Indiranagar, Bengaluru, Karnataka 560038
-                </p>
               </div>
             </div>
 
@@ -124,12 +113,12 @@ export default function ContactPage() {
                 Connect with our trek leads instantly for quick answers and seat availability.
               </p>
               <a
-                href="https://wa.me/919876543210"
+                href={siteConfig.contact.whatsapp.url}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-block bg-white text-emerald-800 font-bold text-xs px-6 py-3 rounded-full hover:bg-sanchari-gold hover:text-[#0F3D2E] transition-colors shadow-md"
               >
-                Chat on WhatsApp
+                {siteConfig.contact.whatsapp.label}
               </a>
             </div>
           </div>
@@ -177,7 +166,7 @@ export default function ContactPage() {
                     <input
                       type="tel"
                       required
-                      placeholder="+91 98765 43210"
+                      placeholder={siteConfig.contact.phone.display}
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full bg-[#F6F5F0] border border-gray-200 text-[#0F3D2E] text-sm rounded-xl px-4 py-3.5 focus:outline-none focus:border-sanchari-gold focus:ring-1 focus:ring-sanchari-gold"

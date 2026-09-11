@@ -10,10 +10,12 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import { useAuth } from "@/lib/auth-context";
+import { siteConfig } from "@/data/site-config";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function SignupPage() {
   const router = useRouter();
-  const { signup } = useAuth();
+  const { setSession } = useAuth();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -28,22 +30,27 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (!formData.name || !formData.email || !formData.phone || !formData.password || !formData.confirmPassword) {
-      setError("Please complete all required fields.");
+    if (!formData.name.trim() || !formData.email.trim() || !formData.password || !formData.confirmPassword) {
+      setError("Please complete all required fields (Name, Email, Password, Confirm Password).");
       return;
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match. Please verify.");
+    if (!formData.email.includes("@") || !formData.email.includes(".")) {
+      setError("Please provide a valid email address.");
       return;
     }
 
     if (formData.password.length < 6) {
       setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match. Please verify.");
       return;
     }
 
@@ -54,15 +61,58 @@ export default function SignupPage() {
 
     setIsLoading(true);
 
-    setTimeout(() => {
-      signup(formData.name, formData.email, formData.phone);
+    try {
+      const response = await fetch("/api/v1/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim() || undefined,
+          password: formData.password,
+          confirmPassword: formData.confirmPassword,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (data.details) {
+          const firstError = Object.values(data.details)[0];
+          setError(Array.isArray(firstError) ? (firstError[0] as string) : (data.error || "Registration failed."));
+        } else {
+          setError(data.error || "Unable to create account. Please check your information and try again.");
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      // Successful registration: persist session and update auth context
+      setSession(
+        {
+          id: data.user?.id,
+          name: data.user?.name || formData.name,
+          email: data.user?.email || formData.email,
+          phone: data.user?.phone || formData.phone,
+          avatar: "/images/reviews/user-1.jpg",
+          role: data.user?.role || "USER",
+        },
+        data.session?.accessToken
+      );
+
       setIsLoading(false);
       setIsSuccess(true);
 
       setTimeout(() => {
         router.push("/");
-      }, 1000);
-    }, 1200);
+      }, 1200);
+    } catch (err) {
+      console.error("Signup network error:", err);
+      setError("Network connection issue. Please verify your internet connection and try again.");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -113,7 +163,25 @@ export default function SignupPage() {
                 <p className="text-xs text-emerald-700">Welcome to Sanchari. Redirecting...</p>
               </motion.div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <>
+                <div className="mb-6">
+                  <GoogleSignInButton
+                    text="Continue with Google"
+                    redirectPath="/"
+                    onError={(err) => setError(err)}
+                    disabled={isLoading}
+                  />
+                </div>
+
+                <div className="relative flex items-center justify-center mb-6">
+                  <div className="border-t border-gray-200 w-full" />
+                  <span className="bg-white px-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                    or register with email
+                  </span>
+                  <div className="border-t border-gray-200 w-full" />
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
                     Full Name *
@@ -158,7 +226,7 @@ export default function SignupPage() {
                       <input
                         type="tel"
                         required
-                        placeholder="+91 98765 43210"
+                        placeholder={siteConfig.contact.phone.display}
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         className="w-full bg-[#F6F5F0] border border-gray-200 text-[#0F3D2E] text-sm rounded-xl pl-12 pr-4 py-3.5 focus:outline-none focus:border-sanchari-gold"
@@ -213,11 +281,11 @@ export default function SignupPage() {
                     />
                     <span>
                       I agree to the{" "}
-                      <Link href="/terms" className="text-sanchari-gold font-bold hover:underline">
+                      <Link href="/terms-and-conditions" className="text-sanchari-gold font-bold hover:underline">
                         Terms & Conditions
                       </Link>{" "}
                       and{" "}
-                      <Link href="/privacy" className="text-sanchari-gold font-bold hover:underline">
+                      <Link href="/privacy-policy" className="text-sanchari-gold font-bold hover:underline">
                         Privacy Policy
                       </Link>
                       .
@@ -243,40 +311,11 @@ export default function SignupPage() {
                   )}
                 </button>
               </form>
+              </>
             )}
 
-            {/* Social UI */}
-            <div className="mt-6 pt-6 border-t border-gray-100">
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest block text-center mb-3">
-                Or Register With
-              </span>
-
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    signup("Explorer", "explorer@google.com", "+91 98765 43210");
-                    router.push("/");
-                  }}
-                  className="bg-[#F6F5F0] border border-gray-200 hover:border-sanchari-gold text-[#0F3D2E] text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <span>Google</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    signup("Explorer", "explorer@apple.com", "+91 98765 43210");
-                    router.push("/");
-                  }}
-                  className="bg-[#F6F5F0] border border-gray-200 hover:border-sanchari-gold text-[#0F3D2E] text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <span>Apple</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-6 text-center text-xs text-gray-500 font-medium">
+            {/* Direct Sign In link */}
+            <div className="mt-8 pt-6 border-t border-gray-100 text-center text-xs text-gray-500 font-medium">
               Already have an account?{" "}
               <Link href="/login" className="text-sanchari-gold font-bold hover:underline">
                 Sign In

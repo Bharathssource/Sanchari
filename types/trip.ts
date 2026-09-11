@@ -7,6 +7,7 @@ export interface ItineraryItem {
 export interface PickupLocationItem {
   location: string;
   time: string;
+  mapUrl?: string;
 }
 
 export interface FaqItem {
@@ -44,7 +45,10 @@ export interface Trip {
   seatsLeft?: number;
   difficulty: 'Easy' | 'Moderate' | 'Challenging';
   adventureType: string;
-  category: 'one-day' | 'two-day' | 'sunrise' | 'upcoming';
+  category: 'one-day' | 'two-day' | 'three-day' | 'sunrise' | 'upcoming';
+  subCategory?: 'standard' | 'spiritual' | 'sunrise';
+  isSpiritual?: boolean;
+  isSunrise?: boolean;
   pickup: string[];
   pickupLocationsList?: PickupLocationItem[];
   mealsIncluded: boolean;
@@ -57,6 +61,28 @@ export interface Trip {
   inclusions?: string[];
   exclusions?: string[];
   thingsToCarry?: string[];
+  activityLocation?: string;
+  distanceFromBangalore?: string;
+  activityDuration?: string;
+  aboutTrip?: string;
+  droppingPoints?: string[];
+  notes?: string[];
   faqs?: FaqItem[];
   reviews?: ReviewItem[];
+  minAge?: string;
+  tax?: string;
+  coverage?: string[];
+  featuresList?: string[];
+  hideReviews?: boolean;
+  startingDay?: string;
+  endDay?: string;
+  startTime?: string;
+  endTime?: string;
+  trekDistance?: string;
+  height?: string;
+  trekDifficulty?: string;
+  weekdayRequirement?: string;
+  droppingPointMapUrl?: string;
+  river?: string;
+  additionalChargeNotice?: string;
 }

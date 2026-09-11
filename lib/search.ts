@@ -20,37 +20,51 @@ export function searchTrips(query: string): Trip[] {
       trip.region,
       trip.adventureType,
       trip.difficulty,
-      trip.category === "one-day" ? "one day 1 day 24 hours day trek" : "two day 2 days weekend getaway camping stay",
+      trip.duration,
+      trip.category === "one-day"
+        ? `one day 1 day 24 hours day trip ${trip.isSpiritual ? "spiritual temple darshan pilgrimage holy sacred" : ""}`
+        : trip.category === "sunrise"
+        ? "sunrise trek overnight night trek dawn morning cloud bed summit"
+        : trip.category === "three-day"
+        ? "three day 3 day 3 days 2 nights multi-day getaway"
+        : "two day 2 days 2d 1n weekend getaway camping stay homestay",
       trip.description,
       ...(trip.highlights || []),
       ...(trip.pickup || []),
       ...(trip.itinerary?.map((i) => `${i.title} ${i.description}`) || []),
-      // Common search term synonyms & keywords
-      "camping bonfire trek trekking waterfall sunrise hills beach cliff lake heritage temple jeep safari forest peak valley",
     ].join(" ").toLowerCase();
 
     const normalizedSearchableText = normalizeString(searchableText);
 
     return normalizedTokens.every((token) => {
+      // 1. Direct match
       if (normalizedSearchableText.includes(token)) return true;
 
-      // Synonym mapping
+      // 2. Specific domain synonyms
+      if (token === "spiritual" || token === "pilgrimage") {
+        return trip.isSpiritual === true || trip.subCategory === "spiritual" || searchableText.includes("spiritual");
+      }
+      if (token === "temple") {
+        return trip.isSpiritual === true || searchableText.includes("temple");
+      }
+      if (token === "sunrise" || token === "dawn") {
+        return trip.category === "sunrise" || trip.isSunrise || searchableText.includes("sunrise");
+      }
       if ((token === "trek" || token === "trekking") && searchableText.includes("trek")) return true;
       if ((token === "camp" || token === "camping") && searchableText.includes("camp")) return true;
-      if ((token === "beach" || token === "sea") && (searchableText.includes("beach") || searchableText.includes("cliff"))) return true;
+      if ((token === "beach" || token === "sea") && searchableText.includes("beach")) return true;
       if ((token === "waterfall" || token === "falls") && (searchableText.includes("waterfall") || searchableText.includes("falls"))) return true;
-      if ((token === "temple" || token === "heritage") && (searchableText.includes("temple") || searchableText.includes("fort") || searchableText.includes("heritage"))) return true;
 
-      // Typos
-      const words = searchableText.split(/\s+/);
-      return words.some((word) => {
-        const normWord = normalizeString(word);
-        if (normWord.includes(token) || token.includes(normWord)) return true;
-        if (token.length >= 4 && normWord.length >= 4) {
-          return normWord.slice(0, token.length - 1) === token.slice(0, token.length - 1);
-        }
-        return false;
-      });
+      // 3. Word-level prefix/stem matching (requires min 4 chars to avoid false positives)
+      if (token.length >= 4) {
+        const words = searchableText.split(/\s+/).map(normalizeString).filter((w) => w.length >= 4);
+        return words.some((normWord) => {
+          if (normWord.startsWith(token) || token.startsWith(normWord)) return true;
+          return normWord.slice(0, 4) === token.slice(0, 4);
+        });
+      }
+
+      return false;
     });
   });
 }
@@ -98,9 +112,11 @@ export function searchAll(query: string): SearchAllResult {
   const destinations = searchDestinations(q);
 
   const availableCategories = [
-    { title: "One Day Trips", subtitle: "Quick Escapes & Day Treks", href: "/one-day-trips", keywords: ["one day", "1 day", "day trek", "quick"] },
-    { title: "Two Day Trips", subtitle: "Weekend Camping & Getaways", href: "/two-day-trips", keywords: ["two day", "2 day", "weekend", "camping"] },
-    { title: "Sunrise Treks", subtitle: "Cloud Bed Mountain Summits", href: "/sunrise-treks", keywords: ["sunrise", "cloud", "trek", "mountain"] },
+    { title: "One Day Trips", subtitle: "Quick Escapes & Day Treks", href: "/one-day-trips", keywords: ["one day", "1 day", "day trek", "quick", "falls", "coracle"] },
+    { title: "Spiritual One Day Trips", subtitle: "Sacred Temple Heritage Tours", href: "/one-day-trips", keywords: ["spiritual", "temple", "darshan", "pilgrimage", "kotilingeshwara", "lepakshi", "melukote"] },
+    { title: "Two Day Trips", subtitle: "Weekend Camping & Mountain Trails", href: "/two-day-trips", keywords: ["two day", "2 day", "2d", "1 night", "weekend", "camping"] },
+    { title: "Three Day Trips", subtitle: "Extended Expeditions", href: "/three-day-trips", keywords: ["three day", "3 day", "3 days", "2 nights", "long weekend", "dandeli", "gokarna", "dudhsagar"] },
+    { title: "Sunrise Treks", subtitle: "Cloud Bed Mountain Summits", href: "/sunrise-treks", keywords: ["sunrise", "cloud", "trek", "mountain", "nandi", "skandagiri", "savandurga", "makalidurga", "kunti betta"] },
     { title: "Upcoming Departures", subtitle: "Guaranteed Weekend Slots", href: "/upcoming", keywords: ["upcoming", "departure", "weekend", "schedule"] },
     { title: "Iconic Destinations", subtitle: "Explore South Indian Regions", href: "/destinations", keywords: ["destinations", "karnataka", "kerala", "places"] },
   ];

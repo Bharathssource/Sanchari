@@ -10,26 +10,32 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import { useAuth } from "@/lib/auth-context";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/";
 
-  const { login } = useAuth();
+  const { setSession } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(searchParams.get("error") || "");
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (!email || !password) {
-      setError("Please fill in all required fields.");
+    if (!email.trim() || !password) {
+      setError("Please fill in both email and password.");
+      return;
+    }
+
+    if (!email.includes("@") || !email.includes(".")) {
+      setError("Please enter a valid email address.");
       return;
     }
 
@@ -40,15 +46,50 @@ function LoginForm() {
 
     setIsLoading(true);
 
-    setTimeout(() => {
-      login(email);
+    try {
+      const response = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || "Invalid email or password. Please try again.");
+        setIsLoading(false);
+        return;
+      }
+
+      // Successful login: persist session and user
+      setSession(
+        {
+          id: data.user?.id,
+          name: data.user?.name || "Traveler",
+          email: data.user?.email || email.trim(),
+          phone: data.user?.phone,
+          avatar: data.user?.avatarUrl || "/images/reviews/user-1.jpg",
+          role: data.user?.role || "USER",
+        },
+        data.session?.accessToken
+      );
+
       setIsLoading(false);
       setIsSuccess(true);
 
       setTimeout(() => {
         router.push(redirect);
       }, 1000);
-    }, 1200);
+    } catch (err) {
+      console.error("Login network error:", err);
+      setError("Network connection issue. Please verify your connection and try again.");
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -82,7 +123,25 @@ function LoginForm() {
           <p className="text-xs text-emerald-700">Redirecting to your travel experience...</p>
         </motion.div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <>
+          <div className="mb-6">
+            <GoogleSignInButton
+              text="Continue with Google"
+              redirectPath={redirect}
+              onError={(err) => setError(err)}
+              disabled={isLoading}
+            />
+          </div>
+
+          <div className="relative flex items-center justify-center mb-6">
+            <div className="border-t border-gray-200 w-full" />
+            <span className="bg-white px-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
+              or sign in with email
+            </span>
+            <div className="border-t border-gray-200 w-full" />
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
               Email Address *
@@ -155,40 +214,10 @@ function LoginForm() {
             )}
           </button>
         </form>
+        </>
       )}
 
-      {/* Social Login UI */}
-      <div className="mt-8 pt-6 border-t border-gray-100">
-        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest block text-center mb-4">
-          Or Continue With
-        </span>
-
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              login("explorer@sanchari.com", "Google Traveler");
-              router.push(redirect);
-            }}
-            className="bg-[#F6F5F0] border border-gray-200 hover:border-sanchari-gold text-[#0F3D2E] text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
-          >
-            <span>Google</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              login("explorer@sanchari.com", "Apple Traveler");
-              router.push(redirect);
-            }}
-            className="bg-[#F6F5F0] border border-gray-200 hover:border-sanchari-gold text-[#0F3D2E] text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
-          >
-            <span>Apple</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-8 text-center text-xs text-gray-500 font-medium">
+      <div className="mt-8 pt-6 border-t border-gray-100 text-center text-xs text-gray-500 font-medium">
         Don&apos;t have a Sanchari account?{" "}
         <Link href="/signup" className="text-sanchari-gold font-bold hover:underline">
           Create an Account

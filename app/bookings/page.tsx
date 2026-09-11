@@ -10,9 +10,10 @@ import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import { useAuth } from "@/lib/auth-context";
 import EmptyState from "@/components/ui/EmptyState";
 import Breadcrumb from "@/components/ui/Breadcrumb";
+import { siteConfig } from "@/data/site-config";
 
 export default function BookingsPage() {
-  const { bookings } = useAuth();
+  const { bookings, isLoaded } = useAuth();
 
   return (
     <main className="min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased overflow-x-hidden">
@@ -57,7 +58,13 @@ export default function BookingsPage() {
 
       {/* Bookings List Section */}
       <section className="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[50vh]">
-        {bookings && bookings.length > 0 ? (
+        {!isLoaded ? (
+          <div className="space-y-4 animate-pulse">
+            <div className="h-6 bg-gray-200 rounded w-48 mb-4" />
+            <div className="h-44 bg-gray-100 rounded-3xl" />
+            <div className="h-44 bg-gray-100 rounded-3xl" />
+          </div>
+        ) : bookings && bookings.length > 0 ? (
           <div className="space-y-6">
             <div className="flex justify-between items-center pb-4 border-b border-gray-200">
               <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
@@ -117,11 +124,11 @@ export default function BookingsPage() {
                   <div className="pt-4 border-t border-gray-100 flex items-center justify-between mt-auto">
                     <div className="flex flex-col">
                       <span className="text-[10px] text-gray-400 uppercase font-bold">Total Amount Paid</span>
-                      <span className="text-xl font-bold text-[#0F3D2E]">₹{b.totalAmount.toLocaleString()}</span>
+                      <span className="text-xl font-sans font-black text-[#0F3D2E] tracking-tight tabular-nums">₹{b.totalAmount.toLocaleString()}</span>
                     </div>
 
                     <a
-                      href="https://wa.me/919876543210"
+                      href={siteConfig.contact.whatsapp.url}
                       target="_blank"
                       rel="noreferrer"
                       className="bg-[#0F3D2E] text-sanchari-gold hover:bg-sanchari-gold hover:text-[#0F3D2E] text-xs font-bold px-5 py-2.5 rounded-full transition-all duration-300 shadow-sm"
