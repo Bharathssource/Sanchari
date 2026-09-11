@@ -44,6 +44,12 @@ const getUpcomingWeekendDates = () => {
 
 function formatDateDisplay(dateStr: string) {
   if (!dateStr) return "Any Weekend";
+  const lower = dateStr.toLowerCase();
+  if (lower === "friday") return "Friday Departure";
+  if (lower === "saturday") return "Saturday Departure";
+  if (lower === "sunday") return "Sunday Departure";
+  if (lower === "three-day") return "Three Days";
+  if (lower === "weekend") return "Any Weekend";
   try {
     const d = new Date(dateStr + "T00:00:00");
     return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -328,84 +334,224 @@ export default function SearchBar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className="absolute left-0 sm:left-auto sm:right-16 md:right-40 top-full mt-3 w-80 max-w-[92vw] bg-white rounded-2xl shadow-2xl border border-gray-100 p-4 z-50 text-left"
+              className="absolute left-0 right-0 mx-auto sm:left-auto sm:right-16 md:right-40 sm:mx-0 top-full mt-3 w-full max-w-[340px] sm:max-w-none sm:w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 p-3.5 sm:p-4 z-50 text-left max-h-[85vh] overflow-y-auto overscroll-contain"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#0F3D2E] flex items-center gap-1.5">
-                  <Calendar size={14} className="text-sanchari-gold" /> Select Departure Date
+              {/* Popover Header */}
+              <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-gray-100">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0F3D2E] flex items-center gap-1.5 font-serif">
+                  <Calendar size={14} className="text-sanchari-gold shrink-0" /> Select Departure Date
                 </span>
                 {selectedDate && (
                   <button
                     type="button"
                     onClick={() => setSelectedDate("")}
-                    className="text-[11px] font-bold text-gray-400 hover:text-[#0F3D2E] transition-colors"
+                    className="text-[11px] font-bold text-gray-400 hover:text-[#0F3D2E] transition-colors cursor-pointer"
                   >
                     Reset
                   </button>
                 )}
               </div>
 
-              <div className="space-y-2 mb-4">
+              {/* 1. Day & Duration Filters */}
+              <div className="mb-3">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
+                  Departure Day &amp; Duration
+                </span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate("friday");
+                      setIsDateOpen(false);
+                    }}
+                    className={`text-left text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer ${
+                      selectedDate === "friday"
+                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                        : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
+                    }`}
+                  >
+                    <span className="truncate">Friday</span>
+                    {selectedDate === "friday" && (
+                      <span className="text-[10px] text-sanchari-gold font-bold shrink-0 ml-1">Active</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate("saturday");
+                      setIsDateOpen(false);
+                    }}
+                    className={`text-left text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer ${
+                      selectedDate === "saturday"
+                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                        : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
+                    }`}
+                  >
+                    <span className="truncate">Saturday</span>
+                    {selectedDate === "saturday" && (
+                      <span className="text-[10px] text-sanchari-gold font-bold shrink-0 ml-1">Active</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate("sunday");
+                      setIsDateOpen(false);
+                    }}
+                    className={`text-left text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer ${
+                      selectedDate === "sunday"
+                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                        : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
+                    }`}
+                  >
+                    <span className="truncate">Sunday</span>
+                    {selectedDate === "sunday" && (
+                      <span className="text-[10px] text-sanchari-gold font-bold shrink-0 ml-1">Active</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate("three-day");
+                      setIsDateOpen(false);
+                    }}
+                    className={`text-left text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer ${
+                      selectedDate === "three-day"
+                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                        : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
+                    }`}
+                  >
+                    <span className="truncate">Three Days</span>
+                    {selectedDate === "three-day" && (
+                      <span className="text-[10px] text-sanchari-gold font-bold shrink-0 ml-1">Active</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate("weekend");
+                      setIsDateOpen(false);
+                    }}
+                    className={`col-span-2 text-left text-xs font-bold px-3 py-2 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer ${
+                      selectedDate === "weekend"
+                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                        : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
+                    }`}
+                  >
+                    <span className="truncate">Any Weekend</span>
+                    {selectedDate === "weekend" && (
+                      <span className="text-[10px] text-sanchari-gold font-bold shrink-0 ml-1">Active</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* 2. Broad All-Trips Selection */}
+              <div className="mb-3">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
+                  Broad Selection
+                </span>
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedDate("");
                     setIsDateOpen(false);
                   }}
-                  className={`w-full text-left text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center justify-between ${
-                    !selectedDate ? "bg-[#0F3D2E] text-sanchari-gold" : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E]"
+                  className={`w-full text-left text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer gap-2 ${
+                    !selectedDate
+                      ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                      : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
                   }`}
                 >
-                  <span>Any Weekend (All Trips)</span>
-                  {!selectedDate && <span className="text-[10px] text-sanchari-gold">Active</span>}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedDate(weekendDates.thisWeekend);
-                    setIsDateOpen(false);
-                  }}
-                  className={`w-full text-left text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center justify-between ${
-                    selectedDate === weekendDates.thisWeekend
-                      ? "bg-[#0F3D2E] text-sanchari-gold"
-                      : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E]"
-                  }`}
-                >
-                  <span>This Upcoming Weekend</span>
-                  <span className="text-[10px] text-gray-400">{formatDateDisplay(weekendDates.thisWeekend)}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedDate(weekendDates.nextWeekend);
-                    setIsDateOpen(false);
-                  }}
-                  className={`w-full text-left text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center justify-between ${
-                    selectedDate === weekendDates.nextWeekend
-                      ? "bg-[#0F3D2E] text-sanchari-gold"
-                      : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E]"
-                  }`}
-                >
-                  <span>Next Weekend</span>
-                  <span className="text-[10px] text-gray-400">{formatDateDisplay(weekendDates.nextWeekend)}</span>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate">Any Weekend (All Trips)</span>
+                    <span className="block text-[10px] font-normal text-gray-400">View all upcoming weekend departures</span>
+                  </div>
+                  {!selectedDate && (
+                    <span className="text-[10px] text-sanchari-gold font-bold shrink-0 px-2 py-0.5 rounded-full bg-sanchari-gold/20 border border-sanchari-gold/30">
+                      Active
+                    </span>
+                  )}
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-gray-100">
-                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">
-                  Custom Departure Date
-                </label>
-                <input
-                  type="date"
-                  min={weekendDates.todayStr}
-                  value={selectedDate}
-                  onChange={(e) => {
-                    setSelectedDate(e.target.value);
-                    if (e.target.value) setIsDateOpen(false);
-                  }}
-                  className="w-full text-xs font-bold text-[#0F3D2E] bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-sanchari-gold"
-                />
+              {/* 3. Upcoming Weekend Slots */}
+              <div className="pt-2.5 border-t border-gray-100">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
+                  Upcoming Weekend Slots
+                </span>
+                <div className="space-y-1.5 mb-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate(weekendDates.thisWeekend);
+                      setIsDateOpen(false);
+                    }}
+                    className={`w-full text-left text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer gap-2 ${
+                      selectedDate === weekendDates.thisWeekend
+                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                        : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
+                    }`}
+                  >
+                    <span className="truncate">This Upcoming Weekend</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] font-semibold text-gray-400">
+                        {formatDateDisplay(weekendDates.thisWeekend)}
+                      </span>
+                      {selectedDate === weekendDates.thisWeekend && (
+                        <span className="text-[10px] text-sanchari-gold font-bold px-1.5 py-0.5 rounded-full bg-sanchari-gold/20">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDate(weekendDates.nextWeekend);
+                      setIsDateOpen(false);
+                    }}
+                    className={`w-full text-left text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center justify-between min-w-0 cursor-pointer gap-2 ${
+                      selectedDate === weekendDates.nextWeekend
+                        ? "bg-[#0F3D2E] text-sanchari-gold shadow-xs"
+                        : "bg-gray-50 hover:bg-gray-100 text-[#0F3D2E] border border-gray-100"
+                    }`}
+                  >
+                    <span className="truncate">Next Weekend</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] font-semibold text-gray-400">
+                        {formatDateDisplay(weekendDates.nextWeekend)}
+                      </span>
+                      {selectedDate === weekendDates.nextWeekend && (
+                        <span className="text-[10px] text-sanchari-gold font-bold px-1.5 py-0.5 rounded-full bg-sanchari-gold/20">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                </div>
+
+                {/* 4. Custom Departure Date */}
+                <div className="pt-2 border-t border-gray-100">
+                  <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">
+                    Custom Departure Date
+                  </label>
+                  <input
+                    type="date"
+                    min={weekendDates.todayStr}
+                    value={
+                      selectedDate && !["friday", "saturday", "sunday", "three-day", "weekend"].includes(selectedDate)
+                        ? selectedDate
+                        : ""
+                    }
+                    onChange={(e) => {
+                      setSelectedDate(e.target.value);
+                      if (e.target.value) setIsDateOpen(false);
+                    }}
+                    className="w-full text-xs font-bold text-[#0F3D2E] bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 outline-none focus:border-sanchari-gold cursor-pointer"
+                  />
+                </div>
               </div>
             </motion.div>
           )}

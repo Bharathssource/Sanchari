@@ -92,7 +92,7 @@ export default function HomepageVideo() {
 
   return (
     <section 
-      className="relative w-full h-[100dvh] min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-[#09261D]"
+      className="relative w-full h-[100dvh] min-h-[100dvh] flex flex-col justify-between overflow-x-clip bg-[#09261D]"
       aria-label="Sanchari Immersive Opening"
     >
       {/* Background Cinematic Moving Hero (Edge-to-Edge Full Viewport, Single Video Mount, No Player UI) */}
@@ -132,7 +132,7 @@ export default function HomepageVideo() {
       <div className="pt-20 sm:pt-24 lg:pt-28 shrink-0 pointer-events-none" />
 
       {/* Center Editorial Typography & Floating Search Bar */}
-      <div className="relative z-20 w-full max-w-5xl mx-auto text-center flex flex-col items-center justify-center my-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-4">
+      <div className="relative z-30 w-full max-w-5xl mx-auto text-center flex flex-col items-center justify-center my-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-4">
         
         {/* Stage 1+ (2s+): Sanchari Brand Identifier */}
         <div 
@@ -191,7 +191,7 @@ export default function HomepageVideo() {
 
       {/* Bottom Row: Editorial Cues (Stage 3+ or early interaction) */}
       <div 
-        className={`relative z-20 w-full max-w-7xl mx-auto flex items-center justify-between pb-4 sm:pb-6 px-4 sm:px-6 lg:px-8 pointer-events-none transition-all duration-700 ease-out ${
+        className={`relative z-10 w-full max-w-7xl mx-auto flex items-center justify-between pb-4 sm:pb-6 px-4 sm:px-6 lg:px-8 pointer-events-none transition-all duration-700 ease-out ${
           stage >= 3 ? "opacity-100" : "opacity-0"
         }`}
       >

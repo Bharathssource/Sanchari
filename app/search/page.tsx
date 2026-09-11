@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Eye, X, ChevronLeft, ChevronRight, AlertCircle, RefreshCw } from "lucide-react";
@@ -27,7 +27,24 @@ const initialFilters: FilterState = {
   transportOnly: false,
 };
 
+function formatFilterDateLabel(dateStr: string) {
+  if (!dateStr) return "";
+  const lower = dateStr.toLowerCase();
+  if (lower === "friday") return "Friday Departures";
+  if (lower === "saturday") return "Saturday Departures";
+  if (lower === "sunday") return "Sunday Departures";
+  if (lower === "three-day") return "Three Days";
+  if (lower === "weekend") return "Any Weekend";
+  try {
+    const d = new Date(dateStr + "T00:00:00");
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  } catch {
+    return dateStr;
+  }
+}
+
 function SearchResultsContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
   const dateParam = searchParams.get("date") || "";
@@ -60,6 +77,50 @@ function SearchResultsContent() {
   // Filter Logic
   const filteredTrips = useMemo(() => {
     return baseSearchResults.filter((trip) => {
+      // Departure day/date filter
+      if (dateParam) {
+        const dLower = dateParam.toLowerCase();
+        if (dLower === "friday") {
+          const isFriday =
+            trip.category === "two-day" ||
+            trip.category === "sunrise" ||
+            trip.startingDay?.toLowerCase() === "friday";
+          if (!isFriday) return false;
+        } else if (dLower === "saturday") {
+          const isSaturday =
+            trip.category === "one-day" ||
+            trip.category === "sunrise";
+          if (!isSaturday) return false;
+        } else if (dLower === "sunday") {
+          const isSunday = trip.category === "one-day";
+          if (!isSunday) return false;
+        } else if (dLower === "three-day") {
+          const isThreeDay =
+            trip.category === "three-day" ||
+            trip.duration.toLowerCase().includes("3 day");
+          if (!isThreeDay) return false;
+        } else if (dLower === "weekend") {
+          // Weekend departures: all 23 packages operate weekend schedules
+        } else {
+          // Specific custom date (YYYY-MM-DD)
+          try {
+            const parsed = new Date(dateParam + "T00:00:00");
+            const dow = parsed.getDay(); // 0: Sun, 4: Thu, 5: Fri, 6: Sat
+            if (dow === 5) {
+              if (trip.category !== "two-day" && trip.category !== "sunrise" && trip.startingDay?.toLowerCase() !== "friday") return false;
+            } else if (dow === 6) {
+              if (trip.category !== "one-day" && trip.category !== "sunrise") return false;
+            } else if (dow === 0) {
+              if (trip.category !== "one-day") return false;
+            } else if (dow === 4) {
+              if (trip.category !== "three-day") return false;
+            }
+          } catch {
+            // ignore invalid date string
+          }
+        }
+      }
+
       // Travelers capacity filter
       if (travelersCount > 0 && trip.seatsLeft !== undefined && trip.seatsLeft < travelersCount) {
         return false;
@@ -99,19 +160,30 @@ function SearchResultsContent() {
 
       return true;
     });
-  }, [baseSearchResults, filters, travelersCount]);
+  }, [baseSearchResults, filters, travelersCount, dateParam]);
+
+  const clearDateFilter = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("date");
+    const qs = params.toString();
+    router.push(qs ? `/search?${qs}` : "/search");
+  };
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
+    if (dateParam) count += 1;
     if (filters.regions.length > 0) count += filters.regions.length;
     if (filters.adventureTypes.length > 0) count += filters.adventureTypes.length;
     if (filters.maxPrice < 6500) count += 1;
     if (filters.selectedDays !== "ALL") count += 1;
     return count;
-  }, [filters]);
+  }, [filters, dateParam]);
 
   const handleResetFilters = () => {
     setFilters(initialFilters);
+    if (dateParam) {
+      clearDateFilter();
+    }
   };
 
   // Pagination logic
@@ -168,8 +240,16 @@ function SearchResultsContent() {
                     </span>
                   )}
                   {dateParam && (
-                    <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs px-3 py-1 rounded-full font-medium">
-                      Date: {dateParam}
+                    <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-xs px-3 py-1 rounded-full font-medium flex items-center gap-1.5">
+                      <span>Departure: {formatFilterDateLabel(dateParam)}</span>
+                      <button
+                        type="button"
+                        onClick={clearDateFilter}
+                        className="text-white/70 hover:text-white transition-colors cursor-pointer ml-0.5"
+                        aria-label="Remove departure filter"
+                      >
+                        <X size={12} />
+                      </button>
                     </span>
                   )}
                   {travelersParam && (
@@ -226,6 +306,14 @@ function SearchResultsContent() {
               {activeFilterCount > 0 && (
                 <div className="flex flex-wrap items-center gap-2 mb-6">
                   <span className="text-xs text-gray-500 font-medium mr-1">Active Filters:</span>
+                  {dateParam && (
+                    <span className="bg-sanchari-gold/20 text-[#0F3D2E] text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 border border-sanchari-gold/30">
+                      Departure: {formatFilterDateLabel(dateParam)}
+                      <button type="button" onClick={clearDateFilter} className="hover:text-red-600 transition-colors cursor-pointer" aria-label="Remove departure filter">
+                        <X size={12} />
+                      </button>
+                    </span>
+                  )}
                   {filters.regions.map((r) => (
                     <span key={r} className="bg-sanchari-gold/20 text-[#0F3D2E] text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 border border-sanchari-gold/30">
                       {r}
