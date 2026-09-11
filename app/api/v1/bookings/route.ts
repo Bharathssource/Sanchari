@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase";
 import { prisma } from "@/lib/prisma";
 import { Gender } from "@prisma/client";
 import { allTrips } from "@/data/trips";
+import { getPackageBySlug } from "@/lib/packages";
 
 async function getAuthenticatedUserId(request: Request): Promise<string | null> {
   const authHeader = request.headers.get("authorization");
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
     const { tripId, travelDate, travelersCount, couponCode, pickupLocation, passengers } = validationResult.data;
 
     // Resolve trip details & price
-    const selectedTrip = allTrips.find((t) => t.id === tripId || t.slug === tripId);
+    const selectedTrip = (await getPackageBySlug(tripId)) || allTrips.find((t) => t.id === tripId || t.slug === tripId);
     const basePrice = selectedTrip ? selectedTrip.price : 1499;
 
     let discount = 0;

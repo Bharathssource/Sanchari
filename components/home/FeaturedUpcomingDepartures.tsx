@@ -4,19 +4,26 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { oneDayTrips, twoDayTrips } from "@/data/trips";
+import { Trip } from "@/types/trip";
 import TripCard from "@/components/ui/TripCard";
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 
-export default function FeaturedUpcomingDepartures() {
+interface FeaturedUpcomingDeparturesProps {
+  trips?: Trip[];
+}
+
+export default function FeaturedUpcomingDepartures({ trips }: FeaturedUpcomingDeparturesProps) {
   const [selectedCategory, setSelectedCategory] = useState<"all" | "two-day" | "one-day">("all");
 
   // Guaranteed weekend departures: Two Day Expeditions depart Friday evening, followed by Saturday One Day departures
-  const allUpcomingTrips = [
+  const fallbackUpcomingTrips = [
     { ...twoDayTrips[0], badge: "Friday Departure" },
     { ...twoDayTrips[1], badge: "Friday Departure" },
     { ...oneDayTrips[0], badge: "Saturday Departure" },
     { ...oneDayTrips[1], badge: "Saturday Departure" },
   ];
+
+  const allUpcomingTrips = trips && trips.length > 0 ? trips : fallbackUpcomingTrips;
 
   const upcomingTrips = allUpcomingTrips.filter((trip) => {
     if (selectedCategory === "two-day") return trip.category === "two-day";

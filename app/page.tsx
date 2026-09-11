@@ -11,8 +11,29 @@ import CustomizedTripsSection from "@/components/home/CustomizedTripsSection";
 import CtaBanner from "@/components/home/CtaBanner";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
+import {
+  getUpcomingDepartures,
+  getSunriseTrips,
+  getOneDayTrips,
+  getTwoDayTrips,
+  getThreeDayTrips,
+} from "@/lib/packages";
 
-export default function Home() {
+export default async function Home() {
+  const [
+    upcomingTrips,
+    sunriseTrips,
+    oneDayTrips,
+    twoDayTrips,
+    threeDayTrips,
+  ] = await Promise.all([
+    getUpcomingDepartures(),
+    getSunriseTrips(),
+    getOneDayTrips(),
+    getTwoDayTrips(),
+    getThreeDayTrips(),
+  ]);
+
   return (
     <main className="relative min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased overflow-x-hidden">
       <Navbar />
@@ -25,19 +46,19 @@ export default function Home() {
       <CategoryCards />
       
       {/* UPCOMING DEPARTURES (Positioned right after Travel Style and before Sunrise Treks) */}
-      <FeaturedUpcomingDepartures />
+      <FeaturedUpcomingDepartures trips={upcomingTrips} />
 
       {/* 1. SUNRISE TREKS */}
-      <FeaturedSunriseTreks />
+      <FeaturedSunriseTreks trips={sunriseTrips} />
 
       {/* 2. ONE DAY TRIPS */}
-      <FeaturedOneDayTrips />
+      <FeaturedOneDayTrips trips={oneDayTrips} />
       
       {/* 3. TWO DAY TRIPS */}
-      <FeaturedTwoDayTrips />
+      <FeaturedTwoDayTrips trips={twoDayTrips} />
 
       {/* 4. THREE DAY TRIPS */}
-      <FeaturedThreeDayTrips />
+      <FeaturedThreeDayTrips trips={threeDayTrips} />
 
       {/* 5. CUSTOMIZED TRIPS / BANNER SECTION */}
       <CustomizedTripsSection />

@@ -4,10 +4,16 @@ import { useRef } from "react";
 import Link from "next/link";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { oneDayTrips } from "@/data/trips";
+import { Trip } from "@/types/trip";
 import TripCard from "@/components/ui/TripCard";
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 
-export default function FeaturedOneDayTrips() {
+interface FeaturedOneDayTripsProps {
+  trips?: Trip[];
+}
+
+export default function FeaturedOneDayTrips({ trips }: FeaturedOneDayTripsProps) {
+  const displayTrips = trips && trips.length > 0 ? trips : oneDayTrips;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -71,7 +77,7 @@ export default function FeaturedOneDayTrips() {
             ref={scrollRef}
             className="flex items-stretch gap-2.5 sm:gap-3 md:gap-6 overflow-x-auto pb-4 md:pb-6 hide-scrollbar snap-x snap-mandatory scroll-smooth -mx-4 px-4 md:mx-0 md:px-0 scroll-pl-4 md:scroll-pl-0"
           >
-            {oneDayTrips.map((trip) => (
+            {displayTrips.map((trip) => (
               <div
                 key={trip.id}
                 className="w-[43vw] min-w-[145px] max-w-[200px] xs:w-[43.5vw] sm:min-w-0 sm:max-w-none sm:w-[calc(50%-12px)] md:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start flex flex-col"

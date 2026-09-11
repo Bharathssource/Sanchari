@@ -7,19 +7,19 @@ function normalizeString(str: string): string {
   return str.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-export function searchTrips(query: string): Trip[] {
+export function searchTrips(query: string, customTrips?: Trip[]): Trip[] {
   if (!query || query.trim().length === 0) return [];
 
   const rawTokens = query.toLowerCase().trim().split(/\s+/);
   const normalizedTokens = rawTokens.map(normalizeString).filter(Boolean);
+  const tripsPool = customTrips && customTrips.length > 0 ? customTrips : allTrips;
 
-  return allTrips.filter((trip) => {
+  return tripsPool.filter((trip) => {
     const searchableText = [
       trip.title,
       trip.location,
       trip.region,
       trip.adventureType,
-      trip.difficulty,
       trip.duration,
       trip.category === "one-day"
         ? `one day 1 day 24 hours day trip ${trip.isSpiritual ? "spiritual temple darshan pilgrimage holy sacred" : ""}`
