@@ -186,6 +186,16 @@ async function main() {
     { key: "hero_banner_image", value: "/images/hero/banner.jpeg", description: "Hero background banner image", category: "media" },
   ];
 
+  // Strictly ensure no physical office address exists in database
+  await prisma.siteSetting.deleteMany({
+    where: {
+      OR: [
+        { key: { contains: "address" } },
+        { key: { contains: "office" } },
+      ],
+    },
+  });
+
   for (const s of siteSettings) {
     await prisma.siteSetting.upsert({
       where: { key: s.key },
@@ -193,7 +203,25 @@ async function main() {
       create: s,
     });
   }
-  console.log(`✓ Seeded ${siteSettings.length} site settings.`);
+  console.log(`✓ Seeded ${siteSettings.length} site settings (verified zero physical office address).`);
+
+  // Strictly ensure zero fake reviews policy
+  await prisma.review.deleteMany({});
+  console.log("✓ Verified 0 reviews in reviews table.");
+
+  // Strictly remove any extraneous packages not in the authoritative 23 catalogue
+  await prisma.trip.deleteMany({
+    where: {
+      slug: {
+        notIn: AUTHORITATIVE_CATALOGUE.map((c) => c.slug),
+      },
+    },
+  });
+
+  // Helper to sanitize any third-party branding mentions
+  function sanitize(str: string): string {
+    return str.replace(/escape2explore/gi, "Sanchari");
+  }
 
   // 4. Seed the 23 Authoritative Packages
   console.log("\n4. Seeding 23 Authoritative Packages...");
@@ -218,15 +246,43 @@ async function main() {
 
     // Field enrichment for packages with sparse Word doc data
     let badge = sourceTrip.badge || "";
-    const highlights = deduplicateStrings(sourceTrip.highlights || []);
-    let inclusions = deduplicateStrings(sourceTrip.inclusions || []);
-    let exclusions = deduplicateStrings(sourceTrip.exclusions || []);
-    const thingsToCarry = deduplicateStrings(sourceTrip.thingsToCarry || []);
-    let featuresList = deduplicateStrings(sourceTrip.featuresList || []);
-    const notes = deduplicateStrings(sourceTrip.notes || []);
+    const highlights = deduplicateStrings(sourceTrip.highlights || []).map(sanitize);
+    let inclusions = deduplicateStrings(sourceTrip.inclusions || []).map(sanitize);
+    let exclusions = deduplicateStrings(sourceTrip.exclusions || []).map(sanitize);
+    let thingsToCarry = deduplicateStrings(sourceTrip.thingsToCarry || []).map(sanitize);
+    let featuresList = deduplicateStrings(sourceTrip.featuresList || []).map(sanitize);
+    let notes = deduplicateStrings(sourceTrip.notes || []).map(sanitize);
 
-    // Specific enrichments from "entire information.docx"
-    if (meta.slug === "skandagiri-sunrise-trek") {
+    // Specific enrichments
+    if (meta.slug === "adiyogi-nandhi-hills-one-day-trip") {
+      if (thingsToCarry.length === 0) {
+        thingsToCarry = [
+          "Small backpack",
+          "Water bottles (at least 1-2 litres)",
+          "Comfortable walking / sports shoes",
+          "Valid Government ID card",
+          "Personal medications (if any)",
+          "Sunscreen / sunglasses / cap",
+          "Energy snacks or dry fruits",
+          "Raincoat or poncho (seasonal)",
+        ];
+      }
+      if (notes.length === 0) {
+        notes.push("On weekdays, a minimum of 6 people is required.");
+      }
+    } else if (meta.slug === "hogenakkal-falls-coracle-ride") {
+      const coracleNote = "₹500 Coracle Ride charges are not included in the package price and must be paid separately.";
+      if (!notes.includes(coracleNote)) {
+        notes.unshift(coracleNote);
+      }
+      const coracleExclusion = "Coracle Ride (₹500 additional per person, optional / payable at site)";
+      if (!exclusions.some((e) => e.toLowerCase().includes("coracle"))) {
+        exclusions.unshift(coracleExclusion);
+      }
+      if (!notes.some((n) => n.includes("weekdays"))) {
+        notes.push("On weekdays, a minimum of 6 people is required.");
+      }
+    } else if (meta.slug === "skandagiri-sunrise-trek") {
       badge = badge || "1 Day in Chikkaballapura";
       if (exclusions.length === 0) exclusions = ["Personal expenses (snacks, water, etc.)", "Insurance", "Anything not mentioned in inclusions"];
       if (featuresList.length === 0) featuresList = ["Meal", "Transport", "Permit", "Trekking", "Guide", "Sunrise"];
@@ -249,9 +305,32 @@ async function main() {
       if (featuresList.length === 0) featuresList = ["Meal", "Transport", "Campfire", "Water Sports", "Waterfall Safari", "Forest Guide"];
     }
 
+    // Exact Sunrise Treks weekday requirement
+    if (meta.categoryId === "sunrise" || meta.isSunrise) {
+      const exactSunriseWeekdayNote = "NOTE: A minimum group of 10 people is required for weekday departures.";
+      // Clean out any outdated "12 people" reference
+      notes = notes.filter((n) => !n.includes("12 people"));
+      if (!notes.some((n) => n.includes("10 people"))) {
+        notes.push(exactSunriseWeekdayNote);
+      }
+    }
+
+    // Default note for Two Day trips if empty
+    if (meta.categoryId === "two-day" && notes.length === 0) {
+      notes.push("Please carry a valid government ID proof.");
+      notes.push("Departures are scheduled on Friday night from Bangalore.");
+    }
+
     // Default short description from first sentence
-    const fullDesc = sourceTrip.longDescription || sourceTrip.description;
-    const shortDesc = sourceTrip.description ? sourceTrip.description.split(". ")[0] + "." : fullDesc.slice(0, 150);
+    const fullDesc = sanitize(sourceTrip.longDescription || sourceTrip.description);
+    const shortDesc = sanitize(sourceTrip.description ? sourceTrip.description.split(". ")[0] + "." : fullDesc.slice(0, 150));
+
+    let weekdayReq = sourceTrip.weekdayRequirement ? sanitize(sourceTrip.weekdayRequirement) : "";
+    if (meta.categoryId === "sunrise" || meta.isSunrise) {
+      weekdayReq = "NOTE: A minimum group of 10 people is required for weekday departures.";
+    } else if (meta.slug === "adiyogi-nandhi-hills-one-day-trip" && !weekdayReq) {
+      weekdayReq = "On weekdays, a minimum of 6 people is required.";
+    }
 
     // Upsert Trip
     const trip = await prisma.trip.upsert({
@@ -283,7 +362,7 @@ async function main() {
         region: sourceTrip.region || "",
         trekDistance: sourceTrip.trekDistance || "",
         height: sourceTrip.height || "",
-        weekdayRequirement: sourceTrip.weekdayRequirement || "",
+        weekdayRequirement: weekdayReq,
         adventureType: sourceTrip.adventureType || "Trek & Adventure",
         difficulty: Difficulty.MODERATE,
         mealsIncluded: sourceTrip.mealsIncluded ?? true,
@@ -324,7 +403,7 @@ async function main() {
         region: sourceTrip.region || "",
         trekDistance: sourceTrip.trekDistance || "",
         height: sourceTrip.height || "",
-        weekdayRequirement: sourceTrip.weekdayRequirement || "",
+        weekdayRequirement: weekdayReq,
         adventureType: sourceTrip.adventureType || "Trek & Adventure",
         difficulty: Difficulty.MODERATE,
         mealsIncluded: sourceTrip.mealsIncluded ?? true,
@@ -442,19 +521,17 @@ async function main() {
     }
 
     // K. Departures (Upcoming Weekends)
-    const existingDepartures = await prisma.tripDeparture.count({ where: { tripId: trip.id } });
-    if (existingDepartures === 0) {
-      await prisma.tripDeparture.createMany({
-        data: upcomingWeekends.map((w) => ({
-          tripId: trip.id,
-          startDate: w.startDate,
-          endDate: w.endDate,
-          totalSeats: 20,
-          availableSeats: 18,
-          status: DepartureStatus.SCHEDULED,
-        })),
-      });
-    }
+    await prisma.tripDeparture.deleteMany({ where: { tripId: trip.id } });
+    await prisma.tripDeparture.createMany({
+      data: upcomingWeekends.map((w) => ({
+        tripId: trip.id,
+        startDate: w.startDate,
+        endDate: w.endDate,
+        totalSeats: 20,
+        availableSeats: 18,
+        status: DepartureStatus.SCHEDULED,
+      })),
+    });
 
     console.log(`✓ [${(i + 1).toString().padStart(2)}/23] ${meta.title} (₹${meta.price} / ₹${meta.originalPrice}) seeded.`);
   }
