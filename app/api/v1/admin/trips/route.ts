@@ -1,0 +1,240 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin-auth";
+import { logAdminActivity } from "@/lib/admin-cms";
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+export async function GET(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  try {
+    const url = new URL(request.url);
+    const search = url.searchParams.get("search")?.toLowerCase().trim();
+    const category = url.searchParams.get("category");
+    const status = url.searchParams.get("status"); // "published", "hidden", "trash"
+
+    const where: any = {};
+
+    if (status === "trash") {
+      where.isActive = false;
+    } else {
+      where.isActive = true;
+      if (status === "published") where.isPublished = true;
+      if (status === "hidden") where.isPublished = false;
+    }
+
+    if (category && category !== "all") {
+      where.categoryId = category;
+    }
+
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: "insensitive" } },
+        { location: { contains: search, mode: "insensitive" } },
+        { region: { contains: search, mode: "insensitive" } },
+      ];
+    }
+
+    const trips = await prisma.trip.findMany({
+      where,
+      orderBy: { sortOrder: "asc" },
+      include: {
+        category: true,
+        images: { orderBy: { sortOrder: "asc" } },
+        _count: {
+          select: {
+            departures: true,
+            enquiries: true,
+            wishlists: true,
+          },
+        },
+      },
+    });
+
+    return NextResponse.json({ trips }, { status: 200 });
+  } catch (err: unknown) {
+    console.error("[ADMIN TRIPS LIST ERROR]:", err);
+    return NextResponse.json(
+      { error: "Could not retrieve packages." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  try {
+    const body = await request.json();
+    const {
+      title,
+      location,
+      duration,
+      categoryId,
+      basePrice,
+      originalPrice,
+      description,
+      shortDescription,
+      highlights = [],
+      inclusions = [],
+      exclusions = [],
+      itineraryDays = [],
+      pickupPoints = [],
+      notes = [],
+      images = [],
+      isPublished = true,
+      badge,
+    } = body;
+
+    if (!title?.trim()) {
+      return NextResponse.json(
+        { error: "Trip title is required." },
+        { status: 400 }
+      );
+    }
+
+    const priceNum = parseInt(basePrice, 10) || 1999;
+    const origPriceNum = originalPrice ? parseInt(originalPrice, 10) : priceNum + 500;
+
+    let targetSlug = slugify(title);
+    const existing = await prisma.trip.findUnique({ where: { slug: targetSlug } });
+    if (existing) {
+      targetSlug = `${targetSlug}-${Date.now().toString().slice(-4)}`;
+    }
+
+    const validCategoryId = categoryId || "one-day";
+
+    const newTrip = await prisma.$transaction(async (tx) => {
+      const trip = await tx.trip.create({
+        data: {
+          title: title.trim(),
+          slug: targetSlug,
+          location: location || "Karnataka",
+          duration: duration || "1 Day",
+          categoryId: validCategoryId,
+          basePrice: priceNum,
+          price: priceNum,
+          originalPrice: origPriceNum,
+          description: description || "An unforgettable journey curated by Sanchari.",
+          shortDescription: shortDescription || null,
+          badge: badge || null,
+          isPublished: Boolean(isPublished),
+          isActive: true,
+          sortOrder: 0,
+        },
+      });
+
+      if (images && images.length > 0) {
+        await tx.tripImage.createMany({
+          data: images.map((img: any, idx: number) => ({
+            tripId: trip.id,
+            imageUrl: typeof img === "string" ? img : img.imageUrl,
+            altText: typeof img === "string" ? null : img.altText || img.caption || null,
+            isHero: idx === 0,
+            sortOrder: idx,
+          })),
+        });
+      }
+
+      if (highlights && highlights.length > 0) {
+        await tx.tripHighlight.createMany({
+          data: highlights.map((h: string, idx: number) => ({
+            tripId: trip.id,
+            text: h,
+            sortOrder: idx,
+          })),
+        });
+      }
+
+      if (inclusions && inclusions.length > 0) {
+        await tx.tripInclusion.createMany({
+          data: inclusions.map((inc: string, idx: number) => ({
+            tripId: trip.id,
+            text: inc,
+            sortOrder: idx,
+          })),
+        });
+      }
+
+      if (exclusions && exclusions.length > 0) {
+        await tx.tripExclusion.createMany({
+          data: exclusions.map((exc: string, idx: number) => ({
+            tripId: trip.id,
+            text: exc,
+            sortOrder: idx,
+          })),
+        });
+      }
+
+      if (itineraryDays && itineraryDays.length > 0) {
+        await tx.itineraryDay.createMany({
+          data: itineraryDays.map((d: any, idx: number) => ({
+            tripId: trip.id,
+            dayNumber: idx + 1,
+            title: d.title || `Day ${idx + 1}`,
+            description: d.description || "",
+            time: d.time || null,
+          })),
+        });
+      }
+
+      if (pickupPoints && pickupPoints.length > 0) {
+        await tx.pickupPoint.createMany({
+          data: pickupPoints.map((p: any, idx: number) => ({
+            tripId: trip.id,
+            locationName: typeof p === "string" ? p : p.locationName || p.name,
+            pickupTime: typeof p === "string" ? "06:00 AM" : p.pickupTime || p.time || "06:00 AM",
+            landmark: typeof p === "string" ? null : p.landmark || null,
+            sortOrder: idx,
+          })),
+        });
+      }
+
+      if (notes && notes.length > 0) {
+        await tx.tripNote.createMany({
+          data: notes.map((n: string, idx: number) => ({
+            tripId: trip.id,
+            noteText: n,
+            sortOrder: idx,
+          })),
+        });
+      }
+
+      return trip;
+    });
+
+    await logAdminActivity(
+      `Created trip: "${title}"`,
+      auth.user.name,
+      `Price: ₹${priceNum}, Category: ${validCategoryId}`
+    );
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Trip created successfully.",
+        trip: newTrip,
+      },
+      { status: 201 }
+    );
+  } catch (err: unknown) {
+    console.error("[ADMIN CREATE TRIP ERROR]:", err);
+    return NextResponse.json(
+      { error: "Could not create trip. Please verify details." },
+      { status: 500 }
+    );
+  }
+}

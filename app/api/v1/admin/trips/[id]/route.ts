@@ -1,0 +1,266 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin-auth";
+import { logAdminActivity, moveItemToTrash } from "@/lib/admin-cms";
+
+interface RouteParams {
+  params: Promise<{ id: string }>;
+}
+
+export async function GET(request: Request, { params }: RouteParams) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  try {
+    const { id } = await params;
+    const trip = await prisma.trip.findUnique({
+      where: { id },
+      include: {
+        category: true,
+        destination: true,
+        images: { orderBy: { sortOrder: "asc" } },
+        departures: { orderBy: { startDate: "asc" } },
+        pickupPoints: { orderBy: { sortOrder: "asc" } },
+        droppingPoints: { orderBy: { sortOrder: "asc" } },
+        itineraryDays: { orderBy: { dayNumber: "asc" } },
+        highlights: { orderBy: { sortOrder: "asc" } },
+        inclusions: { orderBy: { sortOrder: "asc" } },
+        exclusions: { orderBy: { sortOrder: "asc" } },
+        thingsToCarry: { orderBy: { sortOrder: "asc" } },
+        notes: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+
+    if (!trip) {
+      return NextResponse.json({ error: "Trip not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({ trip }, { status: 200 });
+  } catch (err: unknown) {
+    console.error("[ADMIN TRIP GET ERROR]:", err);
+    return NextResponse.json({ error: "Could not load trip details." }, { status: 500 });
+  }
+}
+
+export async function PUT(request: Request, { params }: RouteParams) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  try {
+    const { id } = await params;
+    const body = await request.json();
+
+    const existingTrip = await prisma.trip.findUnique({ where: { id } });
+    if (!existingTrip) {
+      return NextResponse.json({ error: "Trip not found." }, { status: 404 });
+    }
+
+    const {
+      title,
+      location,
+      duration,
+      categoryId,
+      basePrice,
+      originalPrice,
+      description,
+      shortDescription,
+      highlights,
+      inclusions,
+      exclusions,
+      itineraryDays,
+      pickupPoints,
+      notes,
+      images,
+      isPublished,
+      badge,
+    } = body;
+
+    const priceNum = basePrice !== undefined ? parseInt(basePrice, 10) : existingTrip.basePrice;
+    const origPriceNum = originalPrice !== undefined ? parseInt(originalPrice, 10) : existingTrip.originalPrice;
+
+    const updatedTrip = await prisma.$transaction(async (tx) => {
+      const trip = await tx.trip.update({
+        where: { id },
+        data: {
+          ...(title !== undefined && { title: title.trim() }),
+          ...(location !== undefined && { location }),
+          ...(duration !== undefined && { duration }),
+          ...(categoryId !== undefined && { categoryId }),
+          ...(basePrice !== undefined && { basePrice: priceNum, price: priceNum }),
+          ...(originalPrice !== undefined && { originalPrice: origPriceNum }),
+          ...(description !== undefined && { description }),
+          ...(shortDescription !== undefined && { shortDescription }),
+          ...(badge !== undefined && { badge }),
+          ...(isPublished !== undefined && { isPublished: Boolean(isPublished) }),
+        },
+      });
+
+      if (highlights !== undefined && Array.isArray(highlights)) {
+        await tx.tripHighlight.deleteMany({ where: { tripId: id } });
+        if (highlights.length > 0) {
+          await tx.tripHighlight.createMany({
+            data: highlights.map((h: string, idx: number) => ({
+              tripId: id,
+              text: typeof h === "string" ? h : (h as any).text,
+              sortOrder: idx,
+            })),
+          });
+        }
+      }
+
+      if (inclusions !== undefined && Array.isArray(inclusions)) {
+        await tx.tripInclusion.deleteMany({ where: { tripId: id } });
+        if (inclusions.length > 0) {
+          await tx.tripInclusion.createMany({
+            data: inclusions.map((inc: string, idx: number) => ({
+              tripId: id,
+              text: typeof inc === "string" ? inc : (inc as any).text,
+              sortOrder: idx,
+            })),
+          });
+        }
+      }
+
+      if (exclusions !== undefined && Array.isArray(exclusions)) {
+        await tx.tripExclusion.deleteMany({ where: { tripId: id } });
+        if (exclusions.length > 0) {
+          await tx.tripExclusion.createMany({
+            data: exclusions.map((exc: string, idx: number) => ({
+              tripId: id,
+              text: typeof exc === "string" ? exc : (exc as any).text,
+              sortOrder: idx,
+            })),
+          });
+        }
+      }
+
+      if (itineraryDays !== undefined && Array.isArray(itineraryDays)) {
+        await tx.itineraryDay.deleteMany({ where: { tripId: id } });
+        if (itineraryDays.length > 0) {
+          await tx.itineraryDay.createMany({
+            data: itineraryDays.map((d: any, idx: number) => ({
+              tripId: id,
+              dayNumber: idx + 1,
+              title: d.title || `Day ${idx + 1}`,
+              description: d.description || "",
+              time: d.time || null,
+            })),
+          });
+        }
+      }
+
+      if (notes !== undefined && Array.isArray(notes)) {
+        await tx.tripNote.deleteMany({ where: { tripId: id } });
+        if (notes.length > 0) {
+          await tx.tripNote.createMany({
+            data: notes.map((n: string, idx: number) => ({
+              tripId: id,
+              noteText: typeof n === "string" ? n : (n as any).noteText,
+              sortOrder: idx,
+            })),
+          });
+        }
+      }
+
+      if (pickupPoints !== undefined && Array.isArray(pickupPoints)) {
+        await tx.pickupPoint.deleteMany({ where: { tripId: id } });
+        if (pickupPoints.length > 0) {
+          await tx.pickupPoint.createMany({
+            data: pickupPoints.map((p: any, idx: number) => ({
+              tripId: id,
+              locationName: typeof p === "string" ? p : p.locationName || p.name,
+              pickupTime: typeof p === "string" ? "06:00 AM" : p.pickupTime || p.time || "06:00 AM",
+              landmark: typeof p === "string" ? null : p.landmark || null,
+              sortOrder: idx,
+            })),
+          });
+        }
+      }
+
+      if (images !== undefined && Array.isArray(images)) {
+        await tx.tripImage.deleteMany({ where: { tripId: id } });
+        if (images.length > 0) {
+          await tx.tripImage.createMany({
+            data: images.map((img: any, idx: number) => ({
+              tripId: id,
+              imageUrl: typeof img === "string" ? img : img.imageUrl,
+              altText: typeof img === "string" ? null : img.altText || img.caption || null,
+              isHero: idx === 0,
+              sortOrder: idx,
+            })),
+          });
+        }
+      }
+
+      return trip;
+    });
+
+    await logAdminActivity(
+      `Updated trip: "${updatedTrip.title}"`,
+      auth.user.name,
+      `Price: ₹${updatedTrip.basePrice}, Status: ${updatedTrip.isPublished ? "Published" : "Hidden"}`
+    );
+
+    return NextResponse.json(
+      { success: true, message: "Trip updated successfully.", trip: updatedTrip },
+      { status: 200 }
+    );
+  } catch (err: unknown) {
+    console.error("[ADMIN TRIP UPDATE ERROR]:", err);
+    return NextResponse.json({ error: "Failed to update trip." }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request, { params }: RouteParams) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  try {
+    const { id } = await params;
+    const trip = await prisma.trip.findUnique({ where: { id } });
+
+    if (!trip) {
+      return NextResponse.json({ error: "Trip not found." }, { status: 404 });
+    }
+
+    await prisma.trip.update({
+      where: { id },
+      data: { isActive: false, isPublished: false },
+    });
+
+    await moveItemToTrash({
+      originalId: trip.id,
+      type: "trip",
+      title: trip.title,
+      data: {
+        id: trip.id,
+        title: trip.title,
+        slug: trip.slug,
+        basePrice: trip.basePrice,
+      },
+    });
+
+    await logAdminActivity(
+      `Moved trip to Trash: "${trip.title}"`,
+      auth.user.name,
+      `Can be restored anytime from Trash`
+    );
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: `"${trip.title}" was safely moved to Trash. You can restore it anytime.`,
+      },
+      { status: 200 }
+    );
+  } catch (err: unknown) {
+    console.error("[ADMIN TRIP DELETE ERROR]:", err);
+    return NextResponse.json({ error: "Failed to delete trip." }, { status: 500 });
+  }
+}
