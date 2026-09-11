@@ -1,11 +1,30 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { ArrowRight, Headset } from "lucide-react";
 import Link from "next/link";
 import { siteConfig } from "@/data/site-config";
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 
 export default function CtaBanner() {
+  const [phone, setPhone] = useState({
+    display: siteConfig.contact.phone.display,
+    tel: siteConfig.contact.phone.tel,
+  });
+
+  useEffect(() => {
+    fetch("/api/v1/site-settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.contactPhone) {
+          setPhone({
+            display: data.contactPhone,
+            tel: data.contactPhoneTel || siteConfig.contact.phone.tel,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
   return (
     <section className="relative py-20 md:py-28 bg-[#0F3D2E] text-white overflow-hidden border-t border-white/10">
       
@@ -48,8 +67,8 @@ export default function CtaBanner() {
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">Concierge</span>
-                  <a href={siteConfig.contact.phone.tel} className="text-sm font-bold text-white hover:text-sanchari-gold transition-colors duration-200">
-                    {siteConfig.contact.phone.display}
+                  <a href={phone.tel} className="text-sm font-bold text-white hover:text-sanchari-gold transition-colors duration-200">
+                    {phone.display}
                   </a>
                 </div>
               </div>

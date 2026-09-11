@@ -8,10 +8,22 @@ import { siteConfig } from "@/data/site-config";
 
 export default function FloatingWidgets() {
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState(siteConfig.contact.whatsapp.url);
   const progressCircleRef = useRef<SVGPathElement>(null);
   const pathname = usePathname();
 
   const isDetailPage = /^\/(one-day-trips|two-day-trips|three-day-trips|sunrise-treks)\/[^/]+$/.test(pathname);
+
+  useEffect(() => {
+    fetch("/api/v1/site-settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.contactWhatsappUrl) {
+          setWhatsappUrl(data.contactWhatsappUrl);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -46,7 +58,7 @@ export default function FloatingWidgets() {
       
       {/* Bottom Left: Floating WhatsApp Button */}
       <motion.a
-        href={siteConfig.contact.whatsapp.url}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         initial={{ opacity: 0, scale: 0.8 }}

@@ -27,9 +27,10 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { trashId, action } = body;
+    const targetAction = action || "restore";
 
-    if (!trashId || !action) {
-      return NextResponse.json({ error: "Trash item ID and action are required." }, { status: 400 });
+    if (!trashId) {
+      return NextResponse.json({ error: "Trash item ID is required." }, { status: 400 });
     }
 
     const item = await removeItemFromTrash(trashId);
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Item not found in Trash." }, { status: 404 });
     }
 
-    if (action === "restore") {
+    if (targetAction === "restore") {
       if (item.type === "trip") {
         await prisma.trip.update({
           where: { id: item.originalId },

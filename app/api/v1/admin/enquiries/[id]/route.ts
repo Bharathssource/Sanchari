@@ -24,10 +24,19 @@ export async function PUT(request: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Enquiry not found." }, { status: 404 });
     }
 
+    let validStatus: EnquiryStatus | undefined = undefined;
+    if (status) {
+      const s = String(status).toUpperCase();
+      if (s === "NEW") validStatus = EnquiryStatus.NEW;
+      else if (s === "CONTACTED" || s === "FOLLOW_UP") validStatus = EnquiryStatus.CONTACTED;
+      else if (s === "BOOKED" || s === "CONVERTED") validStatus = EnquiryStatus.BOOKED;
+      else if (s === "CLOSED") validStatus = EnquiryStatus.CLOSED;
+    }
+
     const updated = await prisma.enquiry.update({
       where: { id },
       data: {
-        ...(status && { status: status as EnquiryStatus }),
+        ...(validStatus && { status: validStatus }),
         ...(notes !== undefined && { notes }),
       },
     });

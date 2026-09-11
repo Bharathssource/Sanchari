@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -20,6 +21,24 @@ const fadeUp = {
 };
 
 export default function Footer() {
+  const [contactInfo, setContactInfo] = useState({
+    phoneDisplay: siteConfig.contact.phone.display,
+    email: siteConfig.contact.email.general,
+  });
+
+  useEffect(() => {
+    fetch("/api/v1/site-settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.contactPhone) {
+          setContactInfo({
+            phoneDisplay: data.contactPhone,
+            email: data.contactEmail || siteConfig.contact.email.general,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
   return (
     <footer className="bg-white pt-20 pb-8 overflow-hidden border-t border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -137,8 +156,8 @@ export default function Footer() {
           <motion.div variants={fadeUp} className="xl:col-span-1">
             <h4 className="font-serif font-bold text-[#0F3D2E] mb-5 text-base">Contact Us</h4>
             <ul className="space-y-2 mb-6">
-              <li className="text-xs md:text-sm font-medium text-gray-500">{siteConfig.contact.email.general}</li>
-              <li className="text-xs md:text-sm font-medium text-gray-500">{siteConfig.contact.phone.display}</li>
+              <li className="text-xs md:text-sm font-medium text-gray-500">{contactInfo.email}</li>
+              <li className="text-xs md:text-sm font-medium text-gray-500">{contactInfo.phoneDisplay}</li>
             </ul>
             <div className="flex flex-wrap items-center gap-2.5">
               {siteConfig.socialLinks.map((soc) => (

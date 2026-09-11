@@ -35,8 +35,8 @@ export async function GET(request: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Customer not found." }, { status: 404 });
     }
 
-    const prefs = (profile.preferences as any) || {};
-    const customerEmail = prefs.email || "";
+    const prefs = (profile.preferences as Record<string, unknown>) || {};
+    const customerEmail = typeof prefs.email === "string" ? prefs.email : "";
 
     // Find any enquiries matching customer email or phone
     const enquiries = customerEmail || profile.phone

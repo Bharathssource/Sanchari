@@ -2,15 +2,18 @@
 
 import { useState, useEffect } from "react";
 import {
-  Layers,
   ArrowUp,
   ArrowDown,
   Eye,
   EyeOff,
   Check,
   Loader2,
-  Sparkles,
   ExternalLink,
+  Plus,
+  Pencil,
+  Trash2,
+  RotateCcw,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useAdminToast } from "./AdminToast";
@@ -21,13 +24,74 @@ interface HomepageSection {
   type: string;
   isVisible: boolean;
   order: number;
+  badge?: string;
   description?: string;
 }
+
+const DEFAULT_SECTIONS: HomepageSection[] = [
+  {
+    id: "hero",
+    title: "Cinematic Hero & Brand Video",
+    type: "hero_video",
+    isVisible: true,
+    order: 1,
+    badge: "Core Header",
+    description: "Full-screen cinematic intro video with tagline and direct call to action.",
+  },
+  {
+    id: "search",
+    title: "Trip Search & Departure Date Selector",
+    type: "departure_selector",
+    isVisible: true,
+    order: 2,
+    badge: "Interactive Booking",
+    description: "Allows customers to filter and book by date, location, and category.",
+  },
+  {
+    id: "explore",
+    title: "Explore Trips by Duration & Theme",
+    type: "category_tabs",
+    isVisible: true,
+    order: 3,
+    badge: "Main Catalogue",
+    description: "Displays One-Day, Two-Day, Three-Day, and Sunrise trek cards.",
+  },
+  {
+    id: "upcoming",
+    title: "Upcoming Confirmed Departures",
+    type: "upcoming_departures",
+    isVisible: true,
+    order: 4,
+    badge: "Live Batches",
+    description: "Curated upcoming departure batches with live seat availability.",
+  },
+  {
+    id: "promo_banner",
+    title: "Special Weekend Promotional Banner",
+    type: "promotional_banner",
+    isVisible: true,
+    order: 5,
+    badge: "Special Offer",
+    description: "Highlight special seasonal trips, festival offers, or group discounts.",
+  },
+];
 
 export default function HomepageManagementClient() {
   const [sections, setSections] = useState<HomepageSection[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Edit Section Modal state
+  const [editingSection, setEditingSection] = useState<HomepageSection | null>(null);
+
+  // Add Section Modal state
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [newSection, setNewSection] = useState({
+    title: "",
+    badge: "",
+    description: "",
+    type: "custom_content",
+  });
 
   const { showToast } = useAdminToast();
 
@@ -37,7 +101,7 @@ export default function HomepageManagementClient() {
       const res = await fetch("/api/v1/admin/homepage");
       const data = await res.json();
       if (data.sections) {
-        setSections(data.sections.sort((a: any, b: any) => a.order - b.order));
+        setSections(data.sections.sort((a: HomepageSection, b: HomepageSection) => a.order - b.order));
       }
     } catch (err) {
       console.error(err);
@@ -57,7 +121,6 @@ export default function HomepageManagementClient() {
     const temp = updated[index];
     updated[index] = updated[index - 1];
     updated[index - 1] = temp;
-    // update order indices
     updated.forEach((s, idx) => (s.order = idx + 1));
     setSections(updated);
   };
@@ -68,7 +131,6 @@ export default function HomepageManagementClient() {
     const temp = updated[index];
     updated[index] = updated[index + 1];
     updated[index + 1] = temp;
-    // update order indices
     updated.forEach((s, idx) => (s.order = idx + 1));
     setSections(updated);
   };
@@ -79,13 +141,14 @@ export default function HomepageManagementClient() {
     );
   };
 
-  const handleSave = async () => {
+  const handleSave = async (sectionsToSave?: HomepageSection[]) => {
     setIsSaving(true);
+    const payload = sectionsToSave || sections;
     try {
       const res = await fetch("/api/v1/admin/homepage", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sections }),
+        body: JSON.stringify({ sections: payload }),
       });
 
       if (res.ok) {
@@ -98,6 +161,56 @@ export default function HomepageManagementClient() {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleResetDefault = async () => {
+    if (confirm("Reset homepage sections to default SANCHARI layout?")) {
+      setSections(DEFAULT_SECTIONS);
+      await handleSave(DEFAULT_SECTIONS);
+    }
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSection) return;
+    const updated = sections.map((s) =>
+      s.id === editingSection.id ? editingSection : s
+    );
+    setSections(updated);
+    setEditingSection(null);
+    showToast("Section updated. Click 'Save Layout' to apply changes.", "info");
+  };
+
+  const handleAddSection = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSection.title.trim()) {
+      showToast("Please provide a section title.", "error");
+      return;
+    }
+
+    const created: HomepageSection = {
+      id: `section_${Date.now()}`,
+      title: newSection.title.trim(),
+      badge: newSection.badge.trim() || undefined,
+      description: newSection.description.trim() || undefined,
+      type: newSection.type,
+      isVisible: true,
+      order: sections.length + 1,
+    };
+
+    const updated = [...sections, created];
+    setSections(updated);
+    setIsAddModalOpen(false);
+    setNewSection({ title: "", badge: "", description: "", type: "custom_content" });
+    showToast("Section added. Click 'Save Layout' to publish.", "info");
+  };
+
+  const handleDeleteSection = (id: string) => {
+    const updated = sections
+      .filter((s) => s.id !== id)
+      .map((s, idx) => ({ ...s, order: idx + 1 }));
+    setSections(updated);
+    showToast("Section removed.", "info");
   };
 
   return (
@@ -114,24 +227,43 @@ export default function HomepageManagementClient() {
             Homepage Sections & Layout
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Turn sections on/off or reorder them. Changes show up immediately on your live website.
+            Turn sections on/off, reorder, or edit titles. Changes show up immediately on your live website.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#0F3D2E] hover:bg-gray-50 shadow-xs transition-colors cursor-pointer"
+          >
+            <Plus size={14} className="text-[#D4AF37]" strokeWidth={3} />
+            <span>Add Section</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetDefault}
+            title="Reset to default SANCHARI layout"
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:text-[#0F3D2E] hover:bg-gray-50 transition-colors cursor-pointer"
+          >
+            <RotateCcw size={13} />
+            <span className="hidden sm:inline">Reset</span>
+          </button>
+
           <Link
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#0F3D2E] hover:bg-gray-50 shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#0F3D2E] hover:bg-gray-50 shadow-xs transition-colors"
           >
-            <span>View Live Site</span>
+            <span>View Live</span>
             <ExternalLink size={13} />
           </Link>
 
           <button
             type="button"
-            onClick={handleSave}
+            onClick={() => handleSave()}
             disabled={isSaving}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F3D2E] hover:bg-[#16513d] text-white text-xs sm:text-sm font-bold shadow-md transition-all hover:scale-102 active:scale-98 disabled:opacity-50 cursor-pointer"
           >
@@ -168,16 +300,21 @@ export default function HomepageManagementClient() {
               }`}
             >
               {/* Order Number & Title */}
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3.5 min-w-0">
                 <span className="w-8 h-8 rounded-xl bg-[#0F3D2E]/5 font-black text-xs text-[#0F3D2E] flex items-center justify-center shrink-0">
                   {idx + 1}
                 </span>
 
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm sm:text-base font-bold text-[#0F3D2E]">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-sm sm:text-base font-bold text-[#0F3D2E] truncate">
                       {section.title}
                     </h3>
+                    {section.badge && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#D4AF37]/15 text-[#0F3D2E]">
+                        {section.badge}
+                      </span>
+                    )}
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         section.isVisible
@@ -188,14 +325,23 @@ export default function HomepageManagementClient() {
                       {section.isVisible ? "Showing" : "Hidden"}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
                     {section.description || `Controls the ${section.type} block on the homepage.`}
                   </p>
                 </div>
               </div>
 
-              {/* Controls: Move Up, Move Down, Toggle On/Off */}
-              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              {/* Controls */}
+              <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setEditingSection(section)}
+                  className="p-2 rounded-xl bg-[#F6F5F0] hover:bg-gray-200 text-[#0F3D2E] transition-colors"
+                  title="Edit Section Details"
+                >
+                  <Pencil size={15} />
+                </button>
+
                 <button
                   type="button"
                   onClick={() => moveUp(idx)}
@@ -203,7 +349,7 @@ export default function HomepageManagementClient() {
                   className="p-2 rounded-xl bg-[#F6F5F0] hover:bg-gray-200 text-[#0F3D2E] transition-colors disabled:opacity-30 disabled:pointer-events-none"
                   title="Move Up"
                 >
-                  <ArrowUp size={16} />
+                  <ArrowUp size={15} />
                 </button>
 
                 <button
@@ -213,13 +359,13 @@ export default function HomepageManagementClient() {
                   className="p-2 rounded-xl bg-[#F6F5F0] hover:bg-gray-200 text-[#0F3D2E] transition-colors disabled:opacity-30 disabled:pointer-events-none"
                   title="Move Down"
                 >
-                  <ArrowDown size={16} />
+                  <ArrowDown size={15} />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => toggleVisibility(section.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
                     section.isVisible
                       ? "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
                       : "bg-gray-200 text-gray-700 hover:bg-gray-300"
@@ -227,19 +373,194 @@ export default function HomepageManagementClient() {
                 >
                   {section.isVisible ? (
                     <>
-                      <Eye size={14} />
+                      <Eye size={13} />
                       <span>Visible</span>
                     </>
                   ) : (
                     <>
-                      <EyeOff size={14} />
+                      <EyeOff size={13} />
                       <span>Hidden</span>
                     </>
                   )}
                 </button>
+
+                {section.id.startsWith("section_") && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSection(section.id)}
+                    className="p-2 rounded-xl text-red-500 hover:bg-red-50 transition-colors"
+                    title="Delete Section"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                )}
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Edit Section Modal */}
+      {editingSection && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border border-black/5">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+              <h2 className="text-xl font-serif font-black text-[#0F3D2E]">
+                Edit Section
+              </h2>
+              <button
+                onClick={() => setEditingSection(null)}
+                className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4 mt-5">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={editingSection.title}
+                  onChange={(e) =>
+                    setEditingSection({ ...editingSection, title: e.target.value })
+                  }
+                  required
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm font-semibold text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                  Badge / Tagline (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={editingSection.badge || ""}
+                  onChange={(e) =>
+                    setEditingSection({ ...editingSection, badge: e.target.value })
+                  }
+                  placeholder="e.g. Featured, Special Offer"
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={editingSection.description || ""}
+                  onChange={(e) =>
+                    setEditingSection({ ...editingSection, description: e.target.value })
+                  }
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+              </div>
+
+              <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingSection(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#0F3D2E] hover:bg-[#16513d] text-white text-xs font-bold"
+                >
+                  Update Section
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Section Modal */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border border-black/5">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+              <h2 className="text-xl font-serif font-black text-[#0F3D2E]">
+                Add Homepage Section
+              </h2>
+              <button
+                onClick={() => setIsAddModalOpen(false)}
+                className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddSection} className="space-y-4 mt-5">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                  Section Title *
+                </label>
+                <input
+                  type="text"
+                  value={newSection.title}
+                  onChange={(e) =>
+                    setNewSection({ ...newSection, title: e.target.value })
+                  }
+                  placeholder="e.g. Festival Special Treks"
+                  required
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm font-semibold text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                  Badge / Tag (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={newSection.badge}
+                  onChange={(e) =>
+                    setNewSection({ ...newSection, badge: e.target.value })
+                  }
+                  placeholder="e.g. New Season"
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                  Short Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={newSection.description}
+                  onChange={(e) =>
+                    setNewSection({ ...newSection, description: e.target.value })
+                  }
+                  placeholder="Brief description for this section..."
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+              </div>
+
+              <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#0F3D2E] hover:bg-[#16513d] text-white text-xs font-bold"
+                >
+                  Add Section
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

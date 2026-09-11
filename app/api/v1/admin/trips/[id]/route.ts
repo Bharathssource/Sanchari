@@ -79,8 +79,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
       badge,
     } = body;
 
-    const priceNum = basePrice !== undefined ? parseInt(basePrice, 10) : existingTrip.basePrice;
-    const origPriceNum = originalPrice !== undefined ? parseInt(originalPrice, 10) : existingTrip.originalPrice;
+    const rawPrice = body.price !== undefined ? body.price : basePrice;
+    const priceNum: number = (rawPrice !== undefined ? parseInt(rawPrice, 10) : existingTrip.basePrice) || 1999;
+    const origPriceNum = originalPrice !== undefined ? (parseInt(originalPrice, 10) || null) : existingTrip.originalPrice;
 
     const updatedTrip = await prisma.$transaction(async (tx) => {
       const trip = await tx.trip.update({
@@ -90,7 +91,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
           ...(location !== undefined && { location }),
           ...(duration !== undefined && { duration }),
           ...(categoryId !== undefined && { categoryId }),
-          ...(basePrice !== undefined && { basePrice: priceNum, price: priceNum }),
+          ...((body.price !== undefined || basePrice !== undefined) && { basePrice: priceNum, price: priceNum }),
           ...(originalPrice !== undefined && { originalPrice: origPriceNum }),
           ...(description !== undefined && { description }),
           ...(shortDescription !== undefined && { shortDescription }),
@@ -103,9 +104,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
         await tx.tripHighlight.deleteMany({ where: { tripId: id } });
         if (highlights.length > 0) {
           await tx.tripHighlight.createMany({
-            data: highlights.map((h: string, idx: number) => ({
+            data: highlights.map((h: string | { text: string }, idx: number) => ({
               tripId: id,
-              text: typeof h === "string" ? h : (h as any).text,
+              text: typeof h === "string" ? h : h.text,
               sortOrder: idx,
             })),
           });
@@ -116,9 +117,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
         await tx.tripInclusion.deleteMany({ where: { tripId: id } });
         if (inclusions.length > 0) {
           await tx.tripInclusion.createMany({
-            data: inclusions.map((inc: string, idx: number) => ({
+            data: inclusions.map((inc: string | { text: string }, idx: number) => ({
               tripId: id,
-              text: typeof inc === "string" ? inc : (inc as any).text,
+              text: typeof inc === "string" ? inc : inc.text,
               sortOrder: idx,
             })),
           });
@@ -129,9 +130,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
         await tx.tripExclusion.deleteMany({ where: { tripId: id } });
         if (exclusions.length > 0) {
           await tx.tripExclusion.createMany({
-            data: exclusions.map((exc: string, idx: number) => ({
+            data: exclusions.map((exc: string | { text: string }, idx: number) => ({
               tripId: id,
-              text: typeof exc === "string" ? exc : (exc as any).text,
+              text: typeof exc === "string" ? exc : exc.text,
               sortOrder: idx,
             })),
           });
@@ -142,7 +143,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
         await tx.itineraryDay.deleteMany({ where: { tripId: id } });
         if (itineraryDays.length > 0) {
           await tx.itineraryDay.createMany({
-            data: itineraryDays.map((d: any, idx: number) => ({
+            data: itineraryDays.map((d: { title?: string; description?: string; time?: string }, idx: number) => ({
               tripId: id,
               dayNumber: idx + 1,
               title: d.title || `Day ${idx + 1}`,
@@ -157,9 +158,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
         await tx.tripNote.deleteMany({ where: { tripId: id } });
         if (notes.length > 0) {
           await tx.tripNote.createMany({
-            data: notes.map((n: string, idx: number) => ({
+            data: notes.map((n: string | { noteText: string }, idx: number) => ({
               tripId: id,
-              noteText: typeof n === "string" ? n : (n as any).noteText,
+              noteText: typeof n === "string" ? n : n.noteText,
               sortOrder: idx,
             })),
           });
@@ -170,9 +171,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
         await tx.pickupPoint.deleteMany({ where: { tripId: id } });
         if (pickupPoints.length > 0) {
           await tx.pickupPoint.createMany({
-            data: pickupPoints.map((p: any, idx: number) => ({
+            data: pickupPoints.map((p: string | { locationName?: string; name?: string; pickupTime?: string; time?: string; landmark?: string }, idx: number) => ({
               tripId: id,
-              locationName: typeof p === "string" ? p : p.locationName || p.name,
+              locationName: typeof p === "string" ? p : p.locationName || p.name || "",
               pickupTime: typeof p === "string" ? "06:00 AM" : p.pickupTime || p.time || "06:00 AM",
               landmark: typeof p === "string" ? null : p.landmark || null,
               sortOrder: idx,
@@ -185,7 +186,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
         await tx.tripImage.deleteMany({ where: { tripId: id } });
         if (images.length > 0) {
           await tx.tripImage.createMany({
-            data: images.map((img: any, idx: number) => ({
+            data: images.map((img: string | { imageUrl: string; altText?: string; caption?: string }, idx: number) => ({
               tripId: id,
               imageUrl: typeof img === "string" ? img : img.imageUrl,
               altText: typeof img === "string" ? null : img.altText || img.caption || null,

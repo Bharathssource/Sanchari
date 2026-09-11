@@ -11,6 +11,8 @@ function slugify(text: string): string {
     .replace(/\s+/g, "-");
 }
 
+import { Prisma } from "@prisma/client";
+
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.authorized) {
@@ -23,7 +25,7 @@ export async function GET(request: Request) {
     const category = url.searchParams.get("category");
     const status = url.searchParams.get("status"); // "published", "hidden", "trash"
 
-    const where: any = {};
+    const where: Prisma.TripWhereInput = {};
 
     if (status === "trash") {
       where.isActive = false;
@@ -106,12 +108,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const priceNum = parseInt(basePrice, 10) || 1999;
-    const origPriceNum = originalPrice ? parseInt(originalPrice, 10) : priceNum + 500;
+    const priceVal = body.price !== undefined ? body.price : basePrice;
+    const priceNum = priceVal !== undefined ? parseInt(priceVal, 10) : 1999;
+    const origPriceNum = originalPrice !== undefined ? parseInt(originalPrice, 10) : priceNum + 500;
 
-    let targetSlug = slugify(title);
-    const existing = await prisma.trip.findUnique({ where: { slug: targetSlug } });
-    if (existing) {
+    // Handle slug generation if not provided
+    let targetSlug = (body.slug || title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)+/g, "");
+
+    const existingSlug = await prisma.trip.findUnique({ where: { slug: targetSlug } });
+    if (existingSlug) {
       targetSlug = `${targetSlug}-${Date.now().toString().slice(-4)}`;
     }
 
@@ -137,9 +145,14 @@ export async function POST(request: Request) {
         },
       });
 
-      if (images && images.length > 0) {
+      const imageList = [...(images || [])];
+      if (body.heroImageUrl && !imageList.some(img => (typeof img === "string" ? img : img.imageUrl) === body.heroImageUrl)) {
+        imageList.unshift({ imageUrl: body.heroImageUrl, isHero: true });
+      }
+
+      if (imageList.length > 0) {
         await tx.tripImage.createMany({
-          data: images.map((img: any, idx: number) => ({
+          data: imageList.map((img: string | { imageUrl: string; altText?: string; caption?: string }, idx: number) => ({
             tripId: trip.id,
             imageUrl: typeof img === "string" ? img : img.imageUrl,
             altText: typeof img === "string" ? null : img.altText || img.caption || null,
@@ -179,9 +192,10 @@ export async function POST(request: Request) {
         });
       }
 
-      if (itineraryDays && itineraryDays.length > 0) {
+      const itemsItinerary = (itineraryDays && itineraryDays.length > 0) ? itineraryDays : (body.itinerary || []);
+      if (itemsItinerary && itemsItinerary.length > 0) {
         await tx.itineraryDay.createMany({
-          data: itineraryDays.map((d: any, idx: number) => ({
+          data: itemsItinerary.map((d: { title?: string; description?: string; time?: string }, idx: number) => ({
             tripId: trip.id,
             dayNumber: idx + 1,
             title: d.title || `Day ${idx + 1}`,
@@ -193,9 +207,9 @@ export async function POST(request: Request) {
 
       if (pickupPoints && pickupPoints.length > 0) {
         await tx.pickupPoint.createMany({
-          data: pickupPoints.map((p: any, idx: number) => ({
+          data: pickupPoints.map((p: string | { locationName?: string; name?: string; pickupTime?: string; time?: string; landmark?: string }, idx: number) => ({
             tripId: trip.id,
-            locationName: typeof p === "string" ? p : p.locationName || p.name,
+            locationName: typeof p === "string" ? p : p.locationName || p.name || "",
             pickupTime: typeof p === "string" ? "06:00 AM" : p.pickupTime || p.time || "06:00 AM",
             landmark: typeof p === "string" ? null : p.landmark || null,
             sortOrder: idx,

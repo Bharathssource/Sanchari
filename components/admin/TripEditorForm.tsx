@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -882,7 +883,7 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  What's Included (Green checkmarks)
+                  What&apos;s Included (Green checkmarks)
                 </label>
                 <button
                   type="button"
@@ -928,7 +929,7 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
             <div className="space-y-2 pt-3 border-t border-gray-100">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold uppercase tracking-wider text-rose-800">
-                  What's NOT Included (Red cross marks)
+                  What&apos;s NOT Included (Red cross marks)
                 </label>
                 <button
                   type="button"

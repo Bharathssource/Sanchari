@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { EnquiryStatus } from "@prisma/client";
+import { EnquiryStatus, Prisma } from "@prisma/client";
 
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const status = url.searchParams.get("status");
     const search = url.searchParams.get("search")?.toLowerCase().trim();
 
-    const where: any = {};
+    const where: Prisma.EnquiryWhereInput = {};
     if (status && status !== "all") where.status = status as EnquiryStatus;
     if (search) {
       where.OR = [

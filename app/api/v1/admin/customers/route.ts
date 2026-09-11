@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 
+import { Prisma } from "@prisma/client";
+
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
   if (!auth.authorized) {
@@ -12,7 +14,7 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const search = url.searchParams.get("search")?.toLowerCase().trim();
 
-    const where: any = { role: "USER" };
+    const where: Prisma.ProfileWhereInput = { role: "USER" };
 
     if (search) {
       where.OR = [
@@ -41,12 +43,12 @@ export async function GET(request: Request) {
     });
 
     const customers = profiles.map((p) => {
-      const prefs = (p.preferences as any) || {};
+      const prefs = (p.preferences as Record<string, unknown>) || {};
       return {
         id: p.id,
         name: p.fullName,
-        email: prefs.email || "Registered Traveler",
-        phone: p.phone || prefs.phone || null,
+        email: typeof prefs.email === "string" ? prefs.email : "Registered Traveler",
+        phone: p.phone || (typeof prefs.phone === "string" ? prefs.phone : null),
         avatarUrl: p.avatarUrl,
         createdAt: p.createdAt,
         bookingCount: p._count.bookings,

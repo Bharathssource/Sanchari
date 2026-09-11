@@ -24,7 +24,7 @@ interface EnquiryItem {
   email: string;
   phone: string;
   message?: string | null;
-  status: "NEW" | "CONTACTED" | "CONVERTED" | "CLOSED";
+  status: "NEW" | "CONTACTED" | "BOOKED" | "CONVERTED" | "CLOSED";
   numGuests?: number | null;
   preferredDate?: string | null;
   createdAt: string;
@@ -91,7 +91,7 @@ export default function EnquiriesManagementClient() {
 
   const newCount = enquiries.filter((e) => e.status === "NEW").length;
   const contactedCount = enquiries.filter((e) => e.status === "CONTACTED").length;
-  const bookedCount = enquiries.filter((e) => e.status === "CONVERTED").length;
+  const bookedCount = enquiries.filter((e) => e.status === "BOOKED" || (e.status as string) === "CONVERTED").length;
 
   const filteredEnquiries = enquiries.filter((enq) => {
     const matchesSearch =
@@ -102,6 +102,8 @@ export default function EnquiriesManagementClient() {
     const matchesStatus =
       selectedStatus === "ALL"
         ? true
+        : selectedStatus === "BOOKED" || selectedStatus === "CONVERTED"
+        ? enq.status === "BOOKED" || (enq.status as string) === "CONVERTED"
         : enq.status === selectedStatus;
 
     return matchesSearch && matchesStatus;
@@ -180,9 +182,9 @@ export default function EnquiriesManagementClient() {
               🟡 Contacted ({contactedCount})
             </button>
             <button
-              onClick={() => setSelectedStatus("CONVERTED")}
+              onClick={() => setSelectedStatus("BOOKED")}
               className={`px-3 py-1.5 rounded-lg transition-all ${
-                selectedStatus === "CONVERTED"
+                selectedStatus === "BOOKED" || selectedStatus === "CONVERTED"
                   ? "bg-[#0F3D2E] text-white shadow-xs"
                   : "text-gray-500 hover:text-gray-800"
               }`}
@@ -262,14 +264,14 @@ export default function EnquiriesManagementClient() {
                           ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                           : enq.status === "CONTACTED"
                           ? "bg-amber-100 text-amber-800 border-amber-300"
-                          : enq.status === "CONVERTED"
+                          : enq.status === "BOOKED" || (enq.status as string) === "CONVERTED"
                           ? "bg-emerald-700 text-white border-emerald-800"
                           : "bg-gray-100 text-gray-700 border-gray-300"
                       }`}
                     >
                       <option value="NEW">🟢 New</option>
                       <option value="CONTACTED">🟡 Contacted</option>
-                      <option value="CONVERTED">⭐ Booked</option>
+                      <option value="BOOKED">⭐ Booked</option>
                       <option value="CLOSED">⚪ Closed</option>
                     </select>
                   </div>

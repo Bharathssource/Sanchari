@@ -11,6 +11,7 @@ import CustomizedTripsSection from "@/components/home/CustomizedTripsSection";
 import CtaBanner from "@/components/home/CtaBanner";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
+import PromotionalNoticeBar from "@/components/home/PromotionalNoticeBar";
 import {
   getUpcomingDepartures,
   getSunriseTrips,
@@ -18,6 +19,9 @@ import {
   getTwoDayTrips,
   getThreeDayTrips,
 } from "@/lib/packages";
+import { getHomepageSections, getPromotionalBanners } from "@/lib/admin-cms";
+
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const [
@@ -26,47 +30,98 @@ export default async function Home() {
     oneDayTrips,
     twoDayTrips,
     threeDayTrips,
+    rawSections,
+    banners,
   ] = await Promise.all([
     getUpcomingDepartures(),
     getSunriseTrips(),
     getOneDayTrips(),
     getTwoDayTrips(),
     getThreeDayTrips(),
+    getHomepageSections(),
+    getPromotionalBanners(),
   ]);
+
+  const sections = [...rawSections].sort((a, b) => a.order - b.order);
+  const activeBanners = banners.filter((b) => b.isActive);
 
   return (
     <main className="relative min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased overflow-x-hidden">
+      {/* Dynamic Announcement Notice Banner */}
+      <PromotionalNoticeBar banners={activeBanners} />
+
       <Navbar />
-      
-      <HomepageVideo />
 
-      <Hero />
+      {/* Dynamic Homepage Sections */}
+      {sections.map((section) => {
+        if (!section.isVisible) return null;
 
-      {/* Explore by Travel Style */}
-      <CategoryCards />
-      
-      {/* UPCOMING DEPARTURES (Positioned right after Travel Style and before Sunrise Treks) */}
-      <FeaturedUpcomingDepartures trips={upcomingTrips} />
+        switch (section.id) {
+          case "hero":
+            return (
+              <div key={section.id}>
+                <HomepageVideo />
+                <Hero />
+              </div>
+            );
 
-      {/* 1. SUNRISE TREKS */}
-      <FeaturedSunriseTreks trips={sunriseTrips} />
+          case "explore":
+            return (
+              <div key={section.id}>
+                <CategoryCards />
+                <FeaturedSunriseTreks trips={sunriseTrips} />
+                <FeaturedOneDayTrips trips={oneDayTrips} />
+                <FeaturedTwoDayTrips trips={twoDayTrips} />
+                <FeaturedThreeDayTrips trips={threeDayTrips} />
+              </div>
+            );
 
-      {/* 2. ONE DAY TRIPS */}
-      <FeaturedOneDayTrips trips={oneDayTrips} />
-      
-      {/* 3. TWO DAY TRIPS */}
-      <FeaturedTwoDayTrips trips={twoDayTrips} />
+          case "upcoming":
+            return (
+              <div key={section.id}>
+                <FeaturedUpcomingDepartures trips={upcomingTrips} />
+              </div>
+            );
 
-      {/* 4. THREE DAY TRIPS */}
-      <FeaturedThreeDayTrips trips={threeDayTrips} />
+          case "promo_banner":
+            return (
+              <div key={section.id}>
+                <CustomizedTripsSection />
+                <CtaBanner />
+              </div>
+            );
 
-      {/* 5. CUSTOMIZED TRIPS / BANNER SECTION */}
-      <CustomizedTripsSection />
-      
-      <CtaBanner />
+          case "search":
+            // Integrated inside Hero by default
+            return null;
+
+          default:
+            return (
+              <section
+                key={section.id}
+                className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+              >
+                <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#0F3D2E]/10 shadow-xs text-center space-y-3">
+                  {section.badge && (
+                    <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+                      {section.badge}
+                    </span>
+                  )}
+                  <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#0F3D2E]">
+                    {section.title}
+                  </h2>
+                  {section.description && (
+                    <p className="text-sm text-gray-600 max-w-xl mx-auto">
+                      {section.description}
+                    </p>
+                  )}
+                </div>
+              </section>
+            );
+        }
+      })}
 
       <Footer />
-
       <FloatingWidgets />
     </main>
   );

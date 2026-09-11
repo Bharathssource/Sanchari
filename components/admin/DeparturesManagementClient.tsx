@@ -63,7 +63,7 @@ export default function DeparturesManagementClient() {
     totalSeats: 20,
     availableSeats: 20,
     price: 0,
-    status: "SCHEDULED" as const,
+    status: "SCHEDULED" as DepartureItem["status"],
   });
 
   const fetchData = async () => {
@@ -82,10 +82,10 @@ export default function DeparturesManagementClient() {
       }
       if (tripsData.trips) {
         setTrips(
-          tripsData.trips.map((t: any) => ({
+          tripsData.trips.map((t: { id: string; title: string; price?: number; basePrice?: number }) => ({
             id: t.id,
             title: t.title,
-            price: t.price || t.basePrice,
+            price: t.price || t.basePrice || 0,
           }))
         );
         if (!newDeparture.tripId && tripsData.trips.length > 0) {
@@ -561,7 +561,7 @@ export default function DeparturesManagementClient() {
                   onChange={(e) =>
                     setNewDeparture({
                       ...newDeparture,
-                      status: e.target.value as any,
+                      status: e.target.value as DepartureItem["status"],
                     })
                   }
                   className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm font-semibold text-[#0F3D2E]"

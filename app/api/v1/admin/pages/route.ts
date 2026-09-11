@@ -103,3 +103,47 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Failed to create page." }, { status: 500 });
   }
 }
+
+export async function DELETE(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    const slug = searchParams.get("slug");
+
+    if (!id && !slug) {
+      return NextResponse.json({ error: "Page id or slug required." }, { status: 400 });
+    }
+
+    const setting = await prisma.siteSetting.findUnique({
+      where: { key: "custom_website_pages" },
+    });
+    const pages = setting?.value ? JSON.parse(setting.value) : DEFAULT_PAGES;
+
+    const filtered = pages.filter(
+      (p: { id: string; slug: string }) => (id ? p.id !== id : true) && (slug ? p.slug !== slug : true)
+    );
+
+    await prisma.siteSetting.upsert({
+      where: { key: "custom_website_pages" },
+      update: { value: JSON.stringify(filtered) },
+      create: {
+        key: "custom_website_pages",
+        value: JSON.stringify(filtered),
+        category: "content",
+        description: "Custom website pages managed by client",
+      },
+    });
+
+    await logAdminActivity(`Deleted page ${id || slug}`, auth.user.name);
+
+    return NextResponse.json({ success: true, message: "Page deleted successfully." }, { status: 200 });
+  } catch (err: unknown) {
+    console.error("[ADMIN PAGE DELETE ERROR]:", err);
+    return NextResponse.json({ error: "Failed to delete page." }, { status: 500 });
+  }
+}

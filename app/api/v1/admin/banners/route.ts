@@ -32,9 +32,9 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { title, subtitle, imageUrl, linkUrl, buttonText = "Explore Now", isActive = true } = body;
 
-    if (!title || !imageUrl) {
+    if (!title?.trim()) {
       return NextResponse.json(
-        { error: "Banner title and image are required." },
+        { error: "Banner title announcement is required." },
         { status: 400 }
       );
     }
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       id: `banner_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       title: title.trim(),
       subtitle: subtitle || "",
-      imageUrl,
+      imageUrl: imageUrl || "/images/hero/hero-sunrise.jpg",
       linkUrl: linkUrl || "/one-day-trips",
       buttonText,
       isActive: Boolean(isActive),

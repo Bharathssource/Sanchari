@@ -87,6 +87,23 @@ export default function PagesManagementClient() {
     }
   };
 
+  const handleDeletePage = async (id: string, title: string) => {
+    if (!confirm(`Are you sure you want to delete the page "${title}"?`)) return;
+    try {
+      const res = await fetch(`/api/v1/admin/pages?id=${id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        showToast("Page deleted successfully.", "info");
+        fetchPages();
+      } else {
+        showToast("Failed to delete page.", "error");
+      }
+    } catch {
+      showToast("Network error.", "error");
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Header */}
@@ -101,10 +118,10 @@ export default function PagesManagementClient() {
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-serif font-black text-[#0F3D2E] tracking-tight">
-            Website Pages & Policies
+            Informational & Policy Pages
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Manage terms, privacy policies, about us, or custom informational pages.
+            Create and edit legal, policy, and information pages for your website.
           </p>
         </div>
 
@@ -114,7 +131,7 @@ export default function PagesManagementClient() {
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#0F3D2E] hover:bg-[#16513d] text-white font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-102 active:scale-98 shrink-0 cursor-pointer"
         >
           <Plus size={18} className="text-[#D4AF37]" strokeWidth={3} />
-          <span>Add New Page</span>
+          <span>Create New Page</span>
         </button>
       </div>
 
@@ -125,7 +142,7 @@ export default function PagesManagementClient() {
           <p className="text-sm text-gray-500 font-medium">Loading pages...</p>
         </div>
       ) : pages.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border border-[#0F3D2E]/10 space-y-3">
+        <div className="bg-white rounded-3xl p-12 text-center border border-[#0F3D2E]/10 space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
             <FileText size={32} />
           </div>
@@ -171,6 +188,15 @@ export default function PagesManagementClient() {
                   <span>View Live</span>
                   <ExternalLink size={13} />
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={() => handleDeletePage(p.id, p.title)}
+                  className="p-2 rounded-xl text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                  title="Delete Page"
+                >
+                  <Trash2 size={15} />
+                </button>
               </div>
             </div>
           ))}

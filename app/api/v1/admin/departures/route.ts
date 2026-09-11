@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logAdminActivity } from "@/lib/admin-cms";
-import { DepartureStatus } from "@prisma/client";
+import { DepartureStatus, Prisma } from "@prisma/client";
 
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
     const tripId = url.searchParams.get("tripId");
     const status = url.searchParams.get("status");
 
-    const where: any = {};
+    const where: Prisma.TripDepartureWhereInput = {};
     if (tripId && tripId !== "all") where.tripId = tripId;
     if (status && status !== "all") where.status = status as DepartureStatus;
 
