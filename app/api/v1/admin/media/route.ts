@@ -56,6 +56,7 @@ export async function GET(request: Request) {
 
     // 1. Uploaded user files
     for (const file of uploadFiles) {
+      if (file.startsWith(".")) continue;
       const url = `/uploads/${file}`;
       const isVideo = file.endsWith(".mp4") || file.endsWith(".webm") || file.endsWith(".mov");
       assets.push({

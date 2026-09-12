@@ -298,6 +298,13 @@ When inspecting the Admin Panel, follow this simple checklist:
 6. **Inspect Settings** (`/admin/settings`): Verify that the phone number (`+91 99864 25593`) and email (`sancharitrips2.0@gmail.com`) are correct.
 7. **Test on Mobile**: Open the Admin Panel on your smartphone or shrink your browser window to ensure the sidebar collapses cleanly into a mobile drawer.
 
+### ⚠️ Safe Inspection Guidelines (Data Preservation)
+> [!IMPORTANT]
+> **During your inspection, please observe these data safety principles:**
+> - **Catalogue Preservation**: The 23 approved packages represent the authoritative business catalogue. In this preview mode, any temporary edits are simulated in-memory and will not corrupt source data.
+> - **Production Data Warning**: Once the production database is connected, never delete packages, purge the Trash bin, or alter live customer enquiries unless authorized by business leadership.
+> - **Safe Testing**: Feel free to test inputting sample text in the trip editor, previewing category filters, testing the search bar, or viewing departure batches.
+
 ### How to Report Desired Changes
 If you spot any wording, label, or layout you would like adjusted, please format your feedback using this structure:
 

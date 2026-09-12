@@ -48,7 +48,7 @@ export async function GET(request: Request) {
         totalSeats: 20,
         availableSeats: 6,
         status: "FILLING_FAST",
-        trip: { id: "gokarna-beach-trek-camping", title: "Gokarna Beach Trek with Camping", slug: "gokarna-beach-trek-camping", duration: "2 Days / 1 Night", basePrice: 4199, images: [{ imageUrl: "/images/hero/hero-beach.jpg" }] },
+        trip: { id: "gokarna-beach-trek-camping", title: "Gokarna Beach Trek with Camping", slug: "gokarna-beach-trek-camping", duration: "2 Days / 1 Night", basePrice: 4199, images: [{ imageUrl: "/images/trips/two-day-gokarna.jpeg" }] },
       },
       {
         id: "dep-demo-2",
@@ -58,7 +58,7 @@ export async function GET(request: Request) {
         totalSeats: 15,
         availableSeats: 4,
         status: "SCHEDULED",
-        trip: { id: "skandagiri-sunrise-trek", title: "Skandagiri Sunrise Trek", slug: "skandagiri-sunrise-trek", duration: "1 Night / 1 Day", basePrice: 1499, images: [{ imageUrl: "/images/hero/hero-sunrise.jpg" }] },
+        trip: { id: "skandagiri-sunrise-trek", title: "Skandagiri Sunrise Trek", slug: "skandagiri-sunrise-trek", duration: "1 Night / 1 Day", basePrice: 1199, images: [{ imageUrl: "/images/trips/sunrise-skandagiri.jpeg" }] },
       },
       {
         id: "dep-demo-3",
@@ -68,7 +68,7 @@ export async function GET(request: Request) {
         totalSeats: 20,
         availableSeats: 12,
         status: "SCHEDULED",
-        trip: { id: "chikmagalur-tour-package", title: "Chikmagalur Trek & Sightseeing", slug: "chikmagalur-tour-package", duration: "2 Days / 1 Night", basePrice: 3799, images: [{ imageUrl: "/images/trips/chikmagalur.jpeg" }] },
+        trip: { id: "chikmagalur-tour-package", title: "Chikmagalur Tour Package", slug: "chikmagalur-tour-package", duration: "2 Days / 1 Night", basePrice: 3999, images: [{ imageUrl: "/images/trips/two-day-chikmagalur.jpeg" }] },
       },
     ];
     return NextResponse.json({ departures: fallbackDepartures }, { status: 200 });
