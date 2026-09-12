@@ -141,4 +141,49 @@ test.describe("SANCHARI — Client Zero-Technical-Understanding Admin/CMS Accept
     const instaLink = page.locator('a[href*="instagram.com/sancharix.in"]').first();
     await expect(instaLink).toBeVisible();
   });
+
+  test("9. Admin Authentication Security: Invalid credentials rejected with 401", async ({ request }) => {
+    const res = await request.post("/api/v1/admin/login", {
+      data: {
+        email: "admin@example.com",
+        password: "IncorrectPassword999!",
+      },
+    });
+    expect(res.status()).toBe(401);
+    const body = await res.json();
+    expect(body.error).toMatch(/Invalid email or password/i);
+  });
+
+  test("10. Admin Authentication Security: Valid login with env credentials issues HMAC session", async ({ request }) => {
+    const adminEmail = process.env.ADMIN_DEV_EMAIL || "admin@sanchari.in";
+    const adminPassword = process.env.ADMIN_DEV_PASSWORD;
+    if (!adminPassword) {
+      test.skip();
+      return;
+    }
+
+    const res = await request.post("/api/v1/admin/login", {
+      data: {
+        email: adminEmail,
+        password: adminPassword,
+      },
+    });
+    expect(res.status()).toBe(200);
+    const body = await res.json();
+    expect(body.admin.role).toBe("ADMIN");
+    expect(body.token).toBeDefined();
+
+    const cookieHeader = res.headers()["set-cookie"] || "";
+    expect(cookieHeader).toContain("sanchari_admin_session=");
+
+    // Verify session enables protected route access
+    const protectedRes = await request.get("/api/v1/admin/stats", {
+      headers: {
+        Cookie: cookieHeader.split(";")[0],
+      },
+    });
+    expect(protectedRes.status()).toBe(200);
+    const stats = await protectedRes.json();
+    expect(stats.activeTrips).toBe(23);
+  });
 });

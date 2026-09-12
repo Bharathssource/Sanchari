@@ -139,8 +139,11 @@ interface AdminPreferences {
     }
 
     // Local development/preview fallback when database is offline
-    if (!matchingProfile && normalizedEmail === "admin@sanchari.in") {
-      if (password === "AdminSecretPass2026!") {
+    const devAdminEmail = process.env.ADMIN_DEV_EMAIL?.trim().toLowerCase();
+    const devAdminPassword = process.env.ADMIN_DEV_PASSWORD;
+
+    if (!matchingProfile && devAdminEmail && devAdminPassword && normalizedEmail === devAdminEmail) {
+      if (password === devAdminPassword) {
         matchingProfile = {
           id: "admin-local-preview",
           fullName: "Lead Administrator",

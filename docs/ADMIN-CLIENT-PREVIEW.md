@@ -60,8 +60,9 @@ To inspect the Admin Panel on the preview system:
    - Local Preview: `http://localhost:3000/admin/login`
    - *(When deployed to cloud staging, your team will provide the secure HTTPS link, e.g., `https://staging.sanchari.in/admin/login`)*.
 3. **Enter the preview inspection credentials**:
-   - **Email**: `admin@sanchari.in`
-   - **Password**: `AdminSecretPass2026!`
+   - **Email**: Configured in local environment (`ADMIN_DEV_EMAIL` in `.env.local` / preview environment)
+   - **Password**: Configured in local environment (`ADMIN_DEV_PASSWORD` in `.env.local` / preview environment)
+   *(Contact the engineering team for current preview credentials or set them in your local `.env.local` file)*.
 4. **Click "Sign In"**.
 5. You will be immediately redirected to the **Admin Dashboard** (`/admin`).
 

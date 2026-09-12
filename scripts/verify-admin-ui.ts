@@ -45,8 +45,8 @@ async function main() {
   await page.goto("http://localhost:3000/admin/login", { waitUntil: "networkidle" });
 
   console.log("\n🔑 Testing Admin Login Submission via UI...");
-  await page.fill("#admin-email", "admin@sanchari.in");
-  await page.fill("#admin-password", "AdminSecretPass2026!");
+  await page.fill("#admin-email", process.env.ADMIN_DEV_EMAIL || "admin@example.com");
+  await page.fill("#admin-password", process.env.ADMIN_DEV_PASSWORD || "");
   await page.click('button[type="submit"]');
 
   // Wait for navigation to /admin

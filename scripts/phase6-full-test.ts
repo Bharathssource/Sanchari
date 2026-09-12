@@ -143,8 +143,8 @@ async function runPhase6Tests() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email: "admin@sanchari.in",
-        password: "AdminSecretPass2026!",
+        email: process.env.ADMIN_DEV_EMAIL || "admin@example.com",
+        password: process.env.ADMIN_DEV_PASSWORD || "",
       }),
     });
     record("Admin login succeeds with valid credentials", loginRes.status === 200);
@@ -554,8 +554,8 @@ async function runPhase6Tests() {
 
     // Login via UI
     await page.goto(`${BASE_URL}/admin/login`, { waitUntil: "domcontentloaded" });
-    await page.fill("#admin-email", "admin@sanchari.in");
-    await page.fill("#admin-password", "AdminSecretPass2026!");
+    await page.fill("#admin-email", process.env.ADMIN_DEV_EMAIL || "admin@example.com");
+    await page.fill("#admin-password", process.env.ADMIN_DEV_PASSWORD || "");
     await page.click('button[type="submit"]');
     await page.waitForURL("**/admin", { timeout: 15000 });
     record("Playwright UI Admin Login succeeds", page.url().includes("/admin"));

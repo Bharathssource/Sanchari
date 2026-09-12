@@ -21,8 +21,8 @@ async function main() {
   // 1. Log In via UI
   console.log("🔑 Logging in to Admin Portal via UI...");
   await page.goto("http://localhost:3000/admin/login", { waitUntil: "domcontentloaded" });
-  await page.fill("#admin-email", "admin@sanchari.in");
-  await page.fill("#admin-password", "AdminSecretPass2026!");
+  await page.fill("#admin-email", process.env.ADMIN_DEV_EMAIL || "admin@example.com");
+  await page.fill("#admin-password", process.env.ADMIN_DEV_PASSWORD || "");
   await page.click('button[type="submit"]');
 
   await page.waitForURL("**/admin", { timeout: 15000 });

@@ -150,11 +150,12 @@ export async function verifyAdminSessionToken(token: string): Promise<AdminAuthR
       };
     }
 
+    const fallbackEmail = process.env.ADMIN_DEV_EMAIL?.trim().toLowerCase() || "admin@example.com";
     return {
       authorized: true,
       user: {
         id: profile.id,
-        email: resolvedEmail || "admin@sanchari.in",
+        email: resolvedEmail || fallbackEmail,
         name: profile.fullName,
       },
       profile: {
@@ -168,13 +169,14 @@ export async function verifyAdminSessionToken(token: string): Promise<AdminAuthR
     };
   } catch (dbErr) {
     console.warn("[ADMIN AUTH DB NOTICE] Database offline, checking verified HMAC token for local preview:", dbErr);
-    // When DB is offline during local preview/development, allow cryptographically verified HMAC tokens for admin@sanchari.in
-    if (resolvedEmail === "admin@sanchari.in" || resolvedUserId === "admin-local-preview") {
+    // When DB is offline during local preview/development, allow cryptographically verified HMAC tokens for authorized preview admin
+    const devAdminEmail = process.env.ADMIN_DEV_EMAIL?.trim().toLowerCase();
+    if ((devAdminEmail && resolvedEmail === devAdminEmail) || resolvedUserId === "admin-local-preview") {
       return {
         authorized: true,
         user: {
           id: resolvedUserId,
-          email: resolvedEmail || "admin@sanchari.in",
+          email: resolvedEmail || devAdminEmail || "admin@example.com",
           name: "Administrator (Preview)",
         },
         profile: {

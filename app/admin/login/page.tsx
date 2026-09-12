@@ -107,7 +107,7 @@ function AdminLoginForm() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@sanchari.in"
+              placeholder="admin@example.com"
               autoComplete="email"
               required
               className="w-full pl-10 pr-4 py-3 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-sm text-[#0F3D2E] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0F3D2E] focus:border-transparent transition-all"
