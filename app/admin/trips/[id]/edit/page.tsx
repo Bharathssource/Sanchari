@@ -5,6 +5,8 @@ import AdminHeader from "@/components/admin/AdminHeader";
 import AdminMobileNav from "@/components/admin/AdminMobileNav";
 import TripEditorForm from "@/components/admin/TripEditorForm";
 
+import { allTrips } from "@/data/trips";
+
 export const dynamic = "force-dynamic";
 
 interface EditTripPageProps {
@@ -20,24 +22,58 @@ export default async function EditTripPage({ params }: EditTripPageProps) {
 
   const { id } = await params;
 
-  const trip = await prisma.trip.findUnique({
-    where: { id },
-    include: {
-      category: true,
-      destination: true,
-      images: { orderBy: { sortOrder: "asc" } },
-      highlights: { orderBy: { sortOrder: "asc" } },
-      itineraryDays: { orderBy: { dayNumber: "asc" } },
-      inclusions: { orderBy: { sortOrder: "asc" } },
-      exclusions: { orderBy: { sortOrder: "asc" } },
-      thingsToCarry: { orderBy: { sortOrder: "asc" } },
-      pickupPoints: { orderBy: { sortOrder: "asc" } },
-      notes: { orderBy: { sortOrder: "asc" } },
-    },
-  });
+  let trip: Record<string, unknown> | null = null;
+  try {
+    trip = await prisma.trip.findFirst({
+      where: { OR: [{ id }, { slug: id }] },
+      include: {
+        category: true,
+        destination: true,
+        images: { orderBy: { sortOrder: "asc" } },
+        highlights: { orderBy: { sortOrder: "asc" } },
+        itineraryDays: { orderBy: { dayNumber: "asc" } },
+        inclusions: { orderBy: { sortOrder: "asc" } },
+        exclusions: { orderBy: { sortOrder: "asc" } },
+        thingsToCarry: { orderBy: { sortOrder: "asc" } },
+        pickupPoints: { orderBy: { sortOrder: "asc" } },
+        notes: { orderBy: { sortOrder: "asc" } },
+      },
+    });
+  } catch (err) {
+    console.warn("[ADMIN EDIT TRIP DB FALLBACK]:", err);
+  }
 
   if (!trip) {
-    redirect("/admin/trips");
+    const staticTrip = allTrips.find((t) => t.id === id || t.slug === id);
+    if (staticTrip) {
+      trip = {
+        id: staticTrip.id,
+        slug: staticTrip.slug,
+        title: staticTrip.title,
+        basePrice: staticTrip.price,
+        price: staticTrip.price,
+        originalPrice: staticTrip.originalPrice,
+        description: staticTrip.description,
+        duration: staticTrip.duration,
+        heroImage: staticTrip.image,
+        images: (staticTrip.gallery && staticTrip.gallery.length > 0)
+          ? staticTrip.gallery.map((img: string, i: number) => ({ imageUrl: img, isHero: i === 0, sortOrder: i }))
+          : [{ imageUrl: staticTrip.image, isHero: true, sortOrder: 0 }],
+        highlights: staticTrip.highlights?.map((h: string, i: number) => ({ text: h, sortOrder: i })) || [],
+        inclusions: staticTrip.inclusions?.map((inc: string, i: number) => ({ text: inc, sortOrder: i })) || [],
+        exclusions: staticTrip.exclusions?.map((exc: string, i: number) => ({ text: exc, sortOrder: i })) || [],
+        pickupPoints: (staticTrip.pickupLocationsList && staticTrip.pickupLocationsList.length > 0)
+          ? staticTrip.pickupLocationsList.map((p, i: number) => ({ locationName: p.location, pickupTime: p.time, sortOrder: i }))
+          : staticTrip.pickup?.map((p: string, i: number) => ({ locationName: p, pickupTime: "06:00 AM", sortOrder: i })) || [],
+        notes: staticTrip.notes?.map((n: string, i: number) => ({ noteText: n, sortOrder: i })) || [],
+        category: { id: staticTrip.category, title: staticTrip.category, name: staticTrip.category },
+        categoryId: staticTrip.category,
+        isPublished: true,
+        isActive: true,
+      };
+    } else {
+      redirect("/admin/trips");
+    }
   }
 
   const { user, profile } = session;

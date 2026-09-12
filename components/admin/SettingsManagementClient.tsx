@@ -14,6 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { siteConfig } from "@/data/site-config";
 
 export default function SettingsManagementClient() {
   const { showToast } = useAdminToast();
@@ -22,15 +23,16 @@ export default function SettingsManagementClient() {
   const [isSaving, setIsSaving] = useState(false);
 
   const [settings, setSettings] = useState({
-    siteName: "SANCHARI",
-    siteTagline: "Curated Weekend Treks & Scenic Getaways Across South India",
-    contactPhone: "+91 98765 43210",
-    contactWhatsapp: "+91 98765 43210",
-    contactEmail: "hello@sanchari.in",
-    officeAddress: "Indiranagar, Bangalore, Karnataka 560038",
-    instagramUrl: "https://instagram.com/sanchari.treks",
-    youtubeUrl: "https://youtube.com/@sancharitreks",
-    facebookUrl: "https://facebook.com/sancharitreks",
+    siteName: siteConfig.brand.name,
+    siteTagline: siteConfig.brand.tagline,
+    contactPhone: siteConfig.contact.phone.display,
+    contactWhatsapp: siteConfig.contact.phone.display,
+    contactEmail: siteConfig.contact.email.general,
+    instagramUrl:
+      siteConfig.socialLinks.find((s) => s.code === "Instagram")?.url ||
+      "https://www.instagram.com/sancharix.in?stkn=dHJuZWlydHJnZDhm",
+    youtubeUrl: "",
+    facebookUrl: "",
   });
 
   useEffect(() => {
@@ -88,7 +90,7 @@ export default function SettingsManagementClient() {
             Website & Contact Settings
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Update your phone, WhatsApp, office address, and social handles across the website.
+            Update your phone, WhatsApp, email, and social handles across the website.
           </p>
         </div>
       </div>
@@ -177,29 +179,8 @@ export default function SettingsManagementClient() {
                     onChange={(e) =>
                       setSettings({ ...settings, contactEmail: e.target.value })
                     }
-                    placeholder="hello@sanchari.in"
+                    placeholder="sancharitrips2.0@gmail.com"
                     required
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
-                  Office / City Address
-                </label>
-                <div className="relative">
-                  <MapPin
-                    size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
-                  />
-                  <input
-                    type="text"
-                    value={settings.officeAddress}
-                    onChange={(e) =>
-                      setSettings({ ...settings, officeAddress: e.target.value })
-                    }
-                    placeholder="Bangalore, Karnataka"
                     className="w-full pl-10 pr-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
                   />
                 </div>

@@ -28,6 +28,7 @@ import { useAdminToast } from "./AdminToast";
 interface TripFormData {
   title: string;
   subtitle: string;
+  categoryId: string;
   categoryName: string;
   destinationName: string;
   destinationState: string;
@@ -68,14 +69,15 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
   const [formData, setFormData] = useState<TripFormData>({
     title: initialTrip?.title || "",
     subtitle: initialTrip?.subtitle || "",
-    categoryName: initialTrip?.category?.name || "Weekend Getaway",
-    destinationName: initialTrip?.destination?.name || "",
-    destinationState: initialTrip?.destination?.state || "Karnataka",
-    price: initialTrip?.price || 2999,
+    categoryId: initialTrip?.categoryId || initialTrip?.category?.id || "one-day",
+    categoryName: initialTrip?.category?.title || initialTrip?.category?.name || "One Day Trips",
+    destinationName: initialTrip?.destination?.name || initialTrip?.destination?.title || "",
+    destinationState: initialTrip?.destination?.state || initialTrip?.state || "Karnataka",
+    price: initialTrip?.price || initialTrip?.basePrice || 2999,
     originalPrice: initialTrip?.originalPrice || null,
     durationDays: initialTrip?.durationDays || 2,
     durationNights: initialTrip?.durationNights || 1,
-    difficulty: initialTrip?.difficulty || "EASY",
+    difficulty: initialTrip?.difficulty || "MODERATE",
     altitude: initialTrip?.altitude || "",
     trekDistance: initialTrip?.trekDistance || "",
     description: initialTrip?.description || "",
@@ -201,6 +203,20 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
 
     const payload = {
       ...formData,
+      categoryId: formData.categoryId || "one-day",
+      location: formData.destinationState || "Karnataka",
+      duration: `${formData.durationDays} Day${formData.durationDays > 1 ? "s" : ""}`,
+      basePrice: formData.price,
+      price: formData.price,
+      originalPrice: formData.originalPrice || (formData.price + 500),
+      shortDescription: formData.subtitle,
+      notes: formData.importantNotes,
+      itineraryDays: formData.itinerary,
+      heroImageUrl: formData.heroImage,
+      images: [
+        formData.heroImage,
+        ...formData.images.filter((url) => url !== formData.heroImage),
+      ],
       isPublished: publishStatus,
     };
 
@@ -362,29 +378,29 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
                   Category
                 </label>
                 <select
-                  value={formData.categoryName}
-                  onChange={(e) => setFormData({ ...formData, categoryName: e.target.value })}
+                  value={formData.categoryId}
+                  onChange={(e) => {
+                    const selectedId = e.target.value;
+                    const catMap: Record<string, string> = {
+                      "one-day": "One Day Trips",
+                      "spiritual-one-day": "Spiritual One Day Trips",
+                      "two-day": "Two Day Trips",
+                      "three-day": "Three Day Trips",
+                      "sunrise": "Sunrise Treks",
+                    };
+                    setFormData({
+                      ...formData,
+                      categoryId: selectedId,
+                      categoryName: catMap[selectedId] || "One Day Trips",
+                    });
+                  }}
                   className="w-full px-4 py-3 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-sm font-semibold text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
                 >
-                  <option value="Weekend Getaway">Weekend Getaway (1-3 Days)</option>
-                  <option value="Long Trek">Long Trek (3+ Days)</option>
-                  <option value="One Day Trip">One Day Trip</option>
-                  <option value="Special Tours">Special Tours / Expeditions</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
-                  Difficulty Level
-                </label>
-                <select
-                  value={formData.difficulty}
-                  onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                  className="w-full px-4 py-3 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-sm font-semibold text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
-                >
-                  <option value="EASY">Easy (Beginner friendly)</option>
-                  <option value="MODERATE">Moderate (Good fitness required)</option>
-                  <option value="DIFFICULT">Challenging (Experienced trekkers)</option>
+                  <option value="one-day">One Day Trips</option>
+                  <option value="spiritual-one-day">Spiritual One Day Trips</option>
+                  <option value="two-day">Two Day Trips</option>
+                  <option value="three-day">Three Day Trips</option>
+                  <option value="sunrise">Sunrise Treks</option>
                 </select>
               </div>
 

@@ -15,8 +15,8 @@ export async function GET(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
-    const trip = await prisma.trip.findUnique({
-      where: { id },
+    const trip = await prisma.trip.findFirst({
+      where: { OR: [{ id }, { slug: id }] },
       include: {
         category: true,
         destination: true,
@@ -54,7 +54,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
     const { id } = await params;
     const body = await request.json();
 
-    const existingTrip = await prisma.trip.findUnique({ where: { id } });
+    const existingTrip = await prisma.trip.findFirst({
+      where: { OR: [{ id }, { slug: id }] },
+    });
     if (!existingTrip) {
       return NextResponse.json({ error: "Trip not found." }, { status: 404 });
     }
@@ -85,12 +87,16 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
     const updatedTrip = await prisma.$transaction(async (tx) => {
       const trip = await tx.trip.update({
-        where: { id },
+        where: { id: existingTrip.id },
         data: {
           ...(title !== undefined && { title: title.trim() }),
           ...(location !== undefined && { location }),
           ...(duration !== undefined && { duration }),
-          ...(categoryId !== undefined && { categoryId }),
+          ...(categoryId !== undefined && {
+            categoryId,
+            isSpiritual: categoryId === "spiritual-one-day",
+            isSunrise: categoryId === "sunrise",
+          }),
           ...((body.price !== undefined || basePrice !== undefined) && { basePrice: priceNum, price: priceNum }),
           ...(originalPrice !== undefined && { originalPrice: origPriceNum }),
           ...(description !== undefined && { description }),
@@ -101,11 +107,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       });
 
       if (highlights !== undefined && Array.isArray(highlights)) {
-        await tx.tripHighlight.deleteMany({ where: { tripId: id } });
+        await tx.tripHighlight.deleteMany({ where: { tripId: existingTrip.id } });
         if (highlights.length > 0) {
           await tx.tripHighlight.createMany({
             data: highlights.map((h: string | { text: string }, idx: number) => ({
-              tripId: id,
+              tripId: existingTrip.id,
               text: typeof h === "string" ? h : h.text,
               sortOrder: idx,
             })),
@@ -114,11 +120,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       }
 
       if (inclusions !== undefined && Array.isArray(inclusions)) {
-        await tx.tripInclusion.deleteMany({ where: { tripId: id } });
+        await tx.tripInclusion.deleteMany({ where: { tripId: existingTrip.id } });
         if (inclusions.length > 0) {
           await tx.tripInclusion.createMany({
             data: inclusions.map((inc: string | { text: string }, idx: number) => ({
-              tripId: id,
+              tripId: existingTrip.id,
               text: typeof inc === "string" ? inc : inc.text,
               sortOrder: idx,
             })),
@@ -127,11 +133,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       }
 
       if (exclusions !== undefined && Array.isArray(exclusions)) {
-        await tx.tripExclusion.deleteMany({ where: { tripId: id } });
+        await tx.tripExclusion.deleteMany({ where: { tripId: existingTrip.id } });
         if (exclusions.length > 0) {
           await tx.tripExclusion.createMany({
             data: exclusions.map((exc: string | { text: string }, idx: number) => ({
-              tripId: id,
+              tripId: existingTrip.id,
               text: typeof exc === "string" ? exc : exc.text,
               sortOrder: idx,
             })),
@@ -140,11 +146,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       }
 
       if (itineraryDays !== undefined && Array.isArray(itineraryDays)) {
-        await tx.itineraryDay.deleteMany({ where: { tripId: id } });
+        await tx.itineraryDay.deleteMany({ where: { tripId: existingTrip.id } });
         if (itineraryDays.length > 0) {
           await tx.itineraryDay.createMany({
             data: itineraryDays.map((d: { title?: string; description?: string; time?: string }, idx: number) => ({
-              tripId: id,
+              tripId: existingTrip.id,
               dayNumber: idx + 1,
               title: d.title || `Day ${idx + 1}`,
               description: d.description || "",
@@ -155,11 +161,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       }
 
       if (notes !== undefined && Array.isArray(notes)) {
-        await tx.tripNote.deleteMany({ where: { tripId: id } });
+        await tx.tripNote.deleteMany({ where: { tripId: existingTrip.id } });
         if (notes.length > 0) {
           await tx.tripNote.createMany({
             data: notes.map((n: string | { noteText: string }, idx: number) => ({
-              tripId: id,
+              tripId: existingTrip.id,
               noteText: typeof n === "string" ? n : n.noteText,
               sortOrder: idx,
             })),
@@ -168,11 +174,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       }
 
       if (pickupPoints !== undefined && Array.isArray(pickupPoints)) {
-        await tx.pickupPoint.deleteMany({ where: { tripId: id } });
+        await tx.pickupPoint.deleteMany({ where: { tripId: existingTrip.id } });
         if (pickupPoints.length > 0) {
           await tx.pickupPoint.createMany({
             data: pickupPoints.map((p: string | { locationName?: string; name?: string; pickupTime?: string; time?: string; landmark?: string }, idx: number) => ({
-              tripId: id,
+              tripId: existingTrip.id,
               locationName: typeof p === "string" ? p : p.locationName || p.name || "",
               pickupTime: typeof p === "string" ? "06:00 AM" : p.pickupTime || p.time || "06:00 AM",
               landmark: typeof p === "string" ? null : p.landmark || null,
@@ -183,11 +189,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
       }
 
       if (images !== undefined && Array.isArray(images)) {
-        await tx.tripImage.deleteMany({ where: { tripId: id } });
+        await tx.tripImage.deleteMany({ where: { tripId: existingTrip.id } });
         if (images.length > 0) {
           await tx.tripImage.createMany({
             data: images.map((img: string | { imageUrl: string; altText?: string; caption?: string }, idx: number) => ({
-              tripId: id,
+              tripId: existingTrip.id,
               imageUrl: typeof img === "string" ? img : img.imageUrl,
               altText: typeof img === "string" ? null : img.altText || img.caption || null,
               isHero: idx === 0,
@@ -224,14 +230,16 @@ export async function DELETE(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
-    const trip = await prisma.trip.findUnique({ where: { id } });
+    const trip = await prisma.trip.findFirst({
+      where: { OR: [{ id }, { slug: id }] },
+    });
 
     if (!trip) {
       return NextResponse.json({ error: "Trip not found." }, { status: 404 });
     }
 
     await prisma.trip.update({
-      where: { id },
+      where: { id: trip.id },
       data: { isActive: false, isPublished: false },
     });
 

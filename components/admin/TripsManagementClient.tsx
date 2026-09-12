@@ -36,7 +36,7 @@ interface TripItem {
   isPublished: boolean;
   isActive: boolean;
   destination?: { name: string } | null;
-  category?: { name: string } | null;
+  category?: { id?: string; name?: string; title?: string } | null;
   images?: Array<{ imageUrl: string; isHero?: boolean; sortOrder?: number }>;
   departures?: Array<{ id: string; startDate: string; status: string }>;
   _count?: {
@@ -159,7 +159,7 @@ export default function TripsManagementClient() {
 
   // Get distinct categories
   const categories = Array.from(
-    new Set(trips.map((t) => t.category?.name).filter(Boolean))
+    new Set(trips.map((t) => t.category?.title || t.category?.name).filter(Boolean))
   ) as string[];
 
   // Filter trips
@@ -169,8 +169,9 @@ export default function TripsManagementClient() {
       (trip.destination?.name &&
         trip.destination.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
+    const tripCat = trip.category?.title || trip.category?.name;
     const matchesCategory =
-      selectedCategory === "ALL" || trip.category?.name === selectedCategory;
+      selectedCategory === "ALL" || tripCat === selectedCategory;
 
     const matchesStatus =
       selectedStatus === "ALL"
@@ -383,7 +384,7 @@ export default function TripsManagementClient() {
                     {/* Top Status & Category Badges */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/90 text-[#0F3D2E] backdrop-blur-xs shadow-xs">
-                        {trip.category?.name || "Trek"}
+                        {trip.category?.title || trip.category?.name || "Tour"}
                       </span>
 
                       {/* Live Toggle Pill */}
