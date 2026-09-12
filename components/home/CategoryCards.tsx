@@ -21,7 +21,7 @@ const categories = [
     tagline: "SPIRITUAL ONE DAY",
     description: "Sacred temple architecture, heritage sanctuaries & tranquil pilgrimage trails",
     image: "/images/trips/spiritual-kotilingeshwara.jpeg",
-    href: "/#spiritual-one-day",
+    href: "/spiritual-one-day-trips",
     duration: "1 Day",
   },
   {

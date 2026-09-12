@@ -47,7 +47,7 @@ export default function FeaturedSpiritualTrips({ trips }: FeaturedSpiritualTrips
 
             <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0">
               <Link
-                href="/one-day-trips"
+                href="/spiritual-one-day-trips"
                 className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs md:text-sm font-bold text-[#0F3D2E] hover:text-sanchari-gold transition-colors py-1.5 px-3.5 sm:px-4 rounded-full border border-[#0F3D2E]/20 hover:border-sanchari-gold/50 bg-white/70 shadow-xs cursor-pointer"
               >
                 <span>View More</span>

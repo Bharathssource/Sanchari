@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Compass, Eye, X, ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Filter } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -13,7 +14,7 @@ import TripCard from "@/components/ui/TripCard";
 import TripFilterSidebar, { FilterState } from "@/components/trips/TripFilterSidebar";
 import TripQuickViewModal from "@/components/trips/TripQuickViewModal";
 import BackgroundWatermark from "@/components/ui/BackgroundWatermark";
-import { allOneDayTrips } from "@/data/trips";
+import { allOneDayTrips, spiritualTrips } from "@/data/trips";
 import { Trip } from "@/types/trip";
 
 const initialFilters: FilterState = {
@@ -27,14 +28,24 @@ const initialFilters: FilterState = {
 
 interface OneDayTripsClientProps {
   initialTrips?: Trip[];
+  mode?: "all-one-day" | "spiritual-dedicated";
 }
 
-export default function OneDayTripsClient({ initialTrips }: OneDayTripsClientProps) {
-  const trips = initialTrips && initialTrips.length > 0 ? initialTrips : allOneDayTrips;
+export default function OneDayTripsClient({
+  initialTrips,
+  mode = "all-one-day",
+}: OneDayTripsClientProps) {
+  const isDedicatedSpiritual = mode === "spiritual-dedicated";
+  const trips = initialTrips && initialTrips.length > 0
+    ? initialTrips
+    : (isDedicatedSpiritual ? spiritualTrips : allOneDayTrips);
+
   const standardTrips = useMemo(() => trips.filter((t) => !t.isSpiritual), [trips]);
   const spiritualTripsList = useMemo(() => trips.filter((t) => t.isSpiritual), [trips]);
 
-  const [activeCategory, setActiveCategory] = useState<"all" | "standard" | "spiritual">("all");
+  const [activeCategory, setActiveCategory] = useState<"all" | "standard" | "spiritual">(
+    isDedicatedSpiritual ? "spiritual" : "all"
+  );
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [selectedQuickViewTrip, setSelectedQuickViewTrip] = useState<Trip | null>(null);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
@@ -73,10 +84,11 @@ export default function OneDayTripsClient({ initialTrips }: OneDayTripsClientPro
   };
 
   const sourceTrips = useMemo(() => {
+    if (isDedicatedSpiritual) return trips;
     if (activeCategory === "standard") return standardTrips;
     if (activeCategory === "spiritual") return spiritualTripsList;
     return trips;
-  }, [activeCategory, standardTrips, spiritualTripsList, trips]);
+  }, [isDedicatedSpiritual, activeCategory, standardTrips, spiritualTripsList, trips]);
 
   // Filter Logic
   const filteredTrips = useMemo(() => {
@@ -145,8 +157,8 @@ export default function OneDayTripsClient({ initialTrips }: OneDayTripsClientPro
         <section className="relative pt-6 pb-6 sm:py-12 md:py-20 bg-[#0F3D2E] text-white overflow-hidden">
           <div className="absolute inset-0 z-0 opacity-25">
             <Image
-              src="/images/trips/one-day-hogenakkal-falls.jpeg"
-              alt="One Day Trips Wilderness"
+              src={isDedicatedSpiritual ? "/images/trips/spiritual-kotilingeshwara.jpeg" : "/images/trips/one-day-hogenakkal-falls.jpeg"}
+              alt={isDedicatedSpiritual ? "Spiritual One Day Trips Sacred Sanctuary" : "One Day Trips Wilderness"}
               fill
               sizes="100vw"
               className="object-cover"
@@ -163,81 +175,105 @@ export default function OneDayTripsClient({ initialTrips }: OneDayTripsClientPro
               className="max-w-2xl"
             >
               <div className="inline-flex items-center gap-2 bg-[#D4AF37]/20 text-sanchari-gold text-[11px] sm:text-xs md:text-sm font-semibold px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full mb-3 sm:mb-4 border border-[#D4AF37]/30">
-                <Compass size={14} />
-                <span>Escapes in 24 Hours</span>
+                <Compass size={14} className="shrink-0" />
+                <span>{isDedicatedSpiritual ? "Sacred Temple Architecture & Heritage Trails" : "Escapes in 24 Hours"}</span>
               </div>
-              <h1 className="text-2xl sm:text-4xl md:text-6xl font-serif font-black tracking-tight mb-2 sm:mb-3">
-                One Day Trips Packages
+              <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-black tracking-tight leading-[1.15] mb-2 sm:mb-3 break-words">
+                {isDedicatedSpiritual ? "Spiritual One Day Trips Packages" : "One Day Trips Packages"}
               </h1>
               <p className="text-xs sm:text-sm md:text-base text-gray-200 font-medium leading-relaxed">
-                Discover handpicked sunrise treks, waterfall expeditions, and heritage getaways starting from Bengaluru.
+                {isDedicatedSpiritual
+                  ? "Discover sacred temple architecture, divine sanctuaries, and tranquil pilgrimage day trails starting from Bengaluru."
+                  : "Discover handpicked sunrise treks, waterfall expeditions, and heritage getaways starting from Bengaluru."}
               </p>
             </motion.div>
 
             {/* Mobile Controls Strip (Integrated over Sanchari branded banner on mobile) */}
             <div className="md:hidden mt-4 pt-3 border-t border-white/15">
-              <div className="flex items-center justify-between gap-2.5">
-                {/* Mobile Category Toggle Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
-                  <button
-                    type="button"
-                    onClick={() => { setActiveCategory("all"); setCurrentPage(1); }}
-                    className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap transition-all ${
-                      activeCategory === "all"
-                        ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
-                        : "bg-white/15 text-white border border-white/20"
-                    }`}
-                  >
-                    All ({trips.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setActiveCategory("standard"); setCurrentPage(1); }}
-                    className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap transition-all ${
-                      activeCategory === "standard"
-                        ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
-                        : "bg-white/15 text-white border border-white/20"
-                    }`}
-                  >
-                    One Day ({standardTrips.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { setActiveCategory("spiritual"); setCurrentPage(1); }}
-                    className={`text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap transition-all ${
-                      activeCategory === "spiritual"
-                        ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
-                        : "bg-white/15 text-white border border-white/20"
-                    }`}
-                  >
-                    Spiritual ({spiritualTripsList.length})
-                  </button>
-                </div>
-
-                {/* Filter Button */}
-                <button
-                  type="button"
-                  onClick={() => setIsMobileFilterOpen(true)}
-                  className="inline-flex items-center gap-1.5 bg-sanchari-gold text-[#0F3D2E] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-xs active:scale-95 transition-transform cursor-pointer shrink-0"
-                  aria-label="Open filters"
-                >
-                  <Filter size={12} />
-                  <span>FILTER</span>
-                  {activeFilterCount > 0 && (
-                    <span className="bg-[#0F3D2E] text-sanchari-gold text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                      {activeFilterCount}
-                    </span>
+              {/* Row 1: Full-Width Horizontally Scrollable Category Toggle Pills */}
+              <div className="w-full overflow-x-auto hide-scrollbar pb-1.5 pt-0.5 -mx-4 px-4 sm:mx-0 sm:px-0">
+                <div className="flex items-center gap-2 min-w-max">
+                  {isDedicatedSpiritual ? (
+                    <>
+                      <span className="text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0 bg-sanchari-gold text-[#0F3D2E] shadow-2xs">
+                        Spiritual ({trips.length})
+                      </span>
+                      <Link
+                        href="/one-day-trips"
+                        className="text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0 whitespace-nowrap bg-white/15 text-white border border-white/20 hover:bg-white/25 transition-all inline-flex items-center gap-1"
+                      >
+                        <span>← All One Day Trips</span>
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        data-filter-tab="all"
+                        onClick={() => { setActiveCategory("all"); setCurrentPage(1); }}
+                        className={`text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0 whitespace-nowrap transition-all ${
+                          activeCategory === "all"
+                            ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
+                            : "bg-white/15 text-white border border-white/20 hover:bg-white/25"
+                        }`}
+                      >
+                        All ({trips.length})
+                      </button>
+                      <button
+                        type="button"
+                        data-filter-tab="standard"
+                        onClick={() => { setActiveCategory("standard"); setCurrentPage(1); }}
+                        className={`text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0 whitespace-nowrap transition-all ${
+                          activeCategory === "standard"
+                            ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
+                            : "bg-white/15 text-white border border-white/20 hover:bg-white/25"
+                        }`}
+                      >
+                        One Day ({standardTrips.length})
+                      </button>
+                      <button
+                        type="button"
+                        data-filter-tab="spiritual"
+                        onClick={() => { setActiveCategory("spiritual"); setCurrentPage(1); }}
+                        className={`text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0 whitespace-nowrap transition-all ${
+                          activeCategory === "spiritual"
+                            ? "bg-sanchari-gold text-[#0F3D2E] shadow-2xs"
+                            : "bg-white/15 text-white border border-white/20 hover:bg-white/25"
+                        }`}
+                      >
+                        Spiritual ({spiritualTripsList.length})
+                      </button>
+                    </>
                   )}
-                </button>
+                </div>
               </div>
 
-              {/* Mobile Sort & Results Row */}
-              <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-white/10 text-xs">
-                <span className="text-gray-300 font-medium text-[11px]">
-                  {sortedTrips.length} {sortedTrips.length === 1 ? "Trip" : "Trips"} Available
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-gray-300 text-[10.5px] font-medium">Sort:</span>
+              {/* Row 2: Action Row (Filter button, Result count, Sort control) */}
+              <div className="flex items-center justify-between gap-2 mt-2 pt-2.5 border-t border-white/15 text-xs">
+                {/* Left: Filter button + Result Count */}
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileFilterOpen(true)}
+                    className="inline-flex items-center gap-1.5 bg-sanchari-gold text-[#0F3D2E] text-xs font-bold px-3 py-1.5 rounded-full shadow-xs active:scale-95 transition-transform cursor-pointer shrink-0"
+                    aria-label="Open filters"
+                  >
+                    <Filter size={12} />
+                    <span>FILTER</span>
+                    {activeFilterCount > 0 && (
+                      <span className="bg-[#0F3D2E] text-sanchari-gold text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+                  <span className="text-gray-300 font-medium text-[11px] truncate">
+                    {sortedTrips.length} {sortedTrips.length === 1 ? "Trip" : "Trips"}
+                  </span>
+                </div>
+
+                {/* Right: Sort Control */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-gray-300 text-[11px] font-medium hidden xs:inline">Sort:</span>
                   <select
                     value={sortBy}
                     onChange={(e) => {
@@ -245,7 +281,7 @@ export default function OneDayTripsClient({ initialTrips }: OneDayTripsClientPro
                       setCurrentPage(1);
                     }}
                     aria-label="Sort One Day Trips"
-                    className="bg-[#0A261D] text-sanchari-gold text-[11px] font-semibold px-2 py-1 rounded-lg border border-sanchari-gold/30 focus:outline-none focus:ring-1 focus:ring-sanchari-gold shadow-2xs"
+                    className="bg-[#0A261D] text-sanchari-gold text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-sanchari-gold/30 focus:outline-none focus:ring-1 focus:ring-sanchari-gold shadow-2xs cursor-pointer"
                   >
                     <option value="popular">Popular</option>
                     <option value="price-asc">Price: Low → High</option>
@@ -265,18 +301,33 @@ export default function OneDayTripsClient({ initialTrips }: OneDayTripsClientPro
 
           {/* Breadcrumb Navigation (Desktop Only) */}
           <div className="hidden md:block mb-6 relative z-10">
-            <Breadcrumb items={[{ label: "One Day Trips Packages" }]} />
+            <Breadcrumb
+              items={
+                isDedicatedSpiritual
+                  ? [
+                      { label: "One Day Trips Packages", href: "/one-day-trips" },
+                      { label: "Spiritual One Day Trips Packages" },
+                    ]
+                  : [{ label: "One Day Trips Packages" }]
+              }
+            />
           </div>
 
-          <div className="flex items-center justify-between mb-8 relative z-10">
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#0F3D2E]">
-              One Day Trips Packages
+          <div className="flex items-center justify-between mb-6 md:mb-8 relative z-10">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-serif font-bold text-[#0F3D2E] leading-tight break-words">
+              {isDedicatedSpiritual ? "Spiritual One Day Trips Packages" : "One Day Trips Packages"}
             </h2>
             <button
               onClick={() => setIsMobileFilterOpen(true)}
-              className="lg:hidden text-xs font-bold bg-[#0F3D2E] text-white px-4 py-2 rounded-full flex items-center gap-1.5"
+              className="hidden sm:flex lg:hidden text-xs font-bold bg-[#0F3D2E] text-white px-4 py-2 rounded-full items-center gap-1.5 cursor-pointer shrink-0"
             >
-              Filters
+              <Filter size={13} />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="bg-sanchari-gold text-[#0F3D2E] text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  {activeFilterCount}
+                </span>
+              )}
             </button>
           </div>
 
@@ -303,53 +354,76 @@ export default function OneDayTripsClient({ initialTrips }: OneDayTripsClientPro
               
               {/* Category Segment Tabs (Desktop Only) */}
               <div className="hidden md:flex flex-wrap items-center gap-2.5 mb-6">
-                <button
-                  onClick={() => { setActiveCategory("all"); setCurrentPage(1); }}
-                  className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
-                    activeCategory === "all"
-                      ? "bg-[#0F3D2E] text-white shadow-sm"
-                      : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
-                  }`}
-                >
-                  <span>All Day Escapes</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                    activeCategory === "all" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
-                  }`}>
-                    {trips.length}
-                  </span>
-                </button>
+                {isDedicatedSpiritual ? (
+                  <>
+                    <div className="bg-[#0F3D2E] text-white text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm">
+                      <span>Spiritual One Day Trips</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-sanchari-gold text-[#0F3D2E]">
+                        {trips.length}
+                      </span>
+                    </div>
 
-                <button
-                  onClick={() => { setActiveCategory("standard"); setCurrentPage(1); }}
-                  className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
-                    activeCategory === "standard"
-                      ? "bg-[#0F3D2E] text-white shadow-sm"
-                      : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
-                  }`}
-                >
-                  <span>One Day Trips</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                    activeCategory === "standard" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
-                  }`}>
-                    {standardTrips.length}
-                  </span>
-                </button>
+                    <Link
+                      href="/one-day-trips"
+                      className="text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
+                    >
+                      <span>← All Day Escapes (8)</span>
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      data-filter-tab="all"
+                      onClick={() => { setActiveCategory("all"); setCurrentPage(1); }}
+                      className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
+                        activeCategory === "all"
+                          ? "bg-[#0F3D2E] text-white shadow-sm"
+                          : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
+                      }`}
+                    >
+                      <span>All Day Escapes</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                        activeCategory === "all" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
+                      }`}>
+                        {trips.length}
+                      </span>
+                    </button>
 
-                <button
-                  onClick={() => { setActiveCategory("spiritual"); setCurrentPage(1); }}
-                  className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
-                    activeCategory === "spiritual"
-                      ? "bg-[#0F3D2E] text-white shadow-sm"
-                      : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
-                  }`}
-                >
-                  <span>Spiritual One Day Trips</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                    activeCategory === "spiritual" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
-                  }`}>
-                    {spiritualTripsList.length}
-                  </span>
-                </button>
+                    <button
+                      data-filter-tab="standard"
+                      onClick={() => { setActiveCategory("standard"); setCurrentPage(1); }}
+                      className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
+                        activeCategory === "standard"
+                          ? "bg-[#0F3D2E] text-white shadow-sm"
+                          : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
+                      }`}
+                    >
+                      <span>One Day Trips</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                        activeCategory === "standard" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
+                      }`}>
+                        {standardTrips.length}
+                      </span>
+                    </button>
+
+                    <button
+                      data-filter-tab="spiritual"
+                      onClick={() => { setActiveCategory("spiritual"); setCurrentPage(1); }}
+                      className={`text-xs font-bold px-4 py-2 rounded-full transition-all flex items-center gap-1.5 ${
+                        activeCategory === "spiritual"
+                          ? "bg-[#0F3D2E] text-white shadow-sm"
+                          : "bg-white text-gray-700 border border-gray-200 hover:border-[#0F3D2E]"
+                      }`}
+                    >
+                      <span>Spiritual One Day Trips</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                        activeCategory === "spiritual" ? "bg-sanchari-gold text-[#0F3D2E]" : "bg-gray-100 text-gray-600"
+                      }`}>
+                        {spiritualTripsList.length}
+                      </span>
+                    </button>
+                  </>
+                )}
 
                 {/* Sort Selector Dropdown */}
                 <div className="ml-auto flex items-center gap-2">

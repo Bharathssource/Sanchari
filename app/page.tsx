@@ -93,6 +93,7 @@ export default async function Home(props?: {
       <Navbar
         noticeBar={<PromotionalNoticeBar banners={activeBanners} />}
         logoSrc={activePreviewLogo || siteLogo}
+        logoHref={activePreviewLogo ? `/?preview_logo=${resolvedSearchParams?.preview_logo}` : "/"}
       />
 
       {/* Dynamic Homepage Sections */}
@@ -205,7 +206,10 @@ export default async function Home(props?: {
         }
       })}
 
-      <Footer logoSrc={activePreviewLogo || siteLogo} />
+      <Footer
+        logoSrc={activePreviewLogo || siteLogo}
+        logoHref={activePreviewLogo ? `/?preview_logo=${resolvedSearchParams?.preview_logo}` : "/"}
+      />
       <FloatingWidgets />
     </main>
   );

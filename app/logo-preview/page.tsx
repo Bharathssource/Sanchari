@@ -571,7 +571,10 @@ export default function LogoPreviewPage() {
 
                 {/* Navbar Mounted */}
                 <div className="relative bg-[#09261D]">
-                  <Navbar logoSrc={selectedOption.src} />
+                  <Navbar
+                    logoSrc={selectedOption.src}
+                    logoHref={`/?preview_logo=${selectedOption.id.replace("logo-", "")}`}
+                  />
                   {/* Subtle simulated hero slice below navbar */}
                   <div className="pt-24 pb-16 px-8 text-center text-white bg-gradient-to-b from-[#0F3D2E] to-[#09261D]">
                     <span className="text-[11px] text-[#D4AF37] uppercase tracking-[0.25em] font-serif">
@@ -604,8 +607,14 @@ export default function LogoPreviewPage() {
                     {/* Sticky Mobile Header */}
                     <div className="bg-[#0F3D2E] border-b border-white/10 px-4 py-3 flex items-center justify-between">
                       {/* Logo Badge */}
-                      <div className="flex items-center gap-2">
-                        <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-xl p-1.5 shadow-sm">
+                      <Link
+                        href={`/?preview_logo=${selectedOption.id.replace("logo-", "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 group cursor-pointer"
+                        title={`Preview ${selectedOption.title} on homepage`}
+                      >
+                        <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-xl p-1.5 shadow-sm group-hover:shadow-md transition-shadow">
                           <div className="relative w-8 h-8">
                             <Image
                               src={selectedOption.src}
@@ -618,14 +627,14 @@ export default function LogoPreviewPage() {
                           </div>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-lg font-serif font-black text-white leading-none">
+                          <span className="text-lg font-serif font-black text-white leading-none group-hover:text-sanchari-gold transition-colors">
                             {siteConfig.brand.name}
                           </span>
                           <span className="text-[7.5px] font-semibold text-[#D4AF37] uppercase tracking-wider">
                             {siteConfig.brand.tagline}
                           </span>
                         </div>
-                      </div>
+                      </Link>
 
                       {/* Hamburger & Icons */}
                       <div className="flex items-center gap-2 text-[#D4AF37]">
@@ -662,7 +671,10 @@ export default function LogoPreviewPage() {
                 </span>
 
                 <div className="rounded-3xl border border-gray-200 overflow-hidden shadow-md bg-white">
-                  <Footer logoSrc={selectedOption.src} />
+                  <Footer
+                    logoSrc={selectedOption.src}
+                    logoHref={`/?preview_logo=${selectedOption.id.replace("logo-", "")}`}
+                  />
                 </div>
               </div>
             </div>

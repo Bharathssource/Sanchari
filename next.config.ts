@@ -21,13 +21,8 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        source: "/spiritual-one-day-trips",
-        destination: "/#spiritual-one-day",
-        permanent: false,
-      },
-      {
         source: "/spiritual-trips",
-        destination: "/#spiritual-one-day",
+        destination: "/spiritual-one-day-trips",
         permanent: false,
       },
       {

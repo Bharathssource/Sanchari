@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -20,11 +20,41 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
-export default function Footer({ logoSrc }: { logoSrc?: string } = {}) {
+export default function Footer({
+  logoSrc,
+  logoHref,
+}: {
+  logoSrc?: string;
+  logoHref?: string;
+} = {}) {
   const [contactInfo, setContactInfo] = useState({
     phoneDisplay: siteConfig.contact.phone.display,
     email: siteConfig.contact.email.general,
   });
+
+  // Determine if we are in a logo preview context
+  const previewOption = useMemo(() => {
+    if (logoSrc?.includes("logo-option-1") || logoSrc?.includes("logo-1")) return "1";
+    if (logoSrc?.includes("logo-option-2") || logoSrc?.includes("logo-2")) return "2";
+    if (logoSrc?.includes("logo-option-3") || logoSrc?.includes("logo-3")) return "3";
+    return null;
+  }, [logoSrc]);
+
+  const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(previewOption);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const paramLogo = params.get("preview_logo");
+      if (paramLogo && ["1", "2", "3"].includes(paramLogo)) {
+        setActivePreviewQuery(paramLogo);
+      } else if (previewOption) {
+        setActivePreviewQuery(previewOption);
+      }
+    }
+  }, [previewOption]);
+
+  const brandLinkHref = logoHref || (activePreviewQuery ? `/?preview_logo=${activePreviewQuery}` : "/");
 
   useEffect(() => {
     fetch("/api/v1/site-settings")
@@ -52,7 +82,7 @@ export default function Footer({ logoSrc }: { logoSrc?: string } = {}) {
           
           {/* Brand & Newsletter */}
           <motion.div variants={fadeUp} className="xl:col-span-2">
-            <Link href="/" className="flex flex-col items-start group mb-6 inline-block">
+            <Link href={brandLinkHref} className="flex flex-col items-start group mb-6 inline-block">
               <div className="flex items-center gap-3.5">
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-sm shrink-0">
                   <div className="relative w-11 h-11 md:w-13 md:h-13">
@@ -105,6 +135,8 @@ export default function Footer({ logoSrc }: { logoSrc?: string } = {}) {
             <ul className="space-y-3">
               {[
                 { label: "Upcoming Departures", href: "/upcoming" },
+                { label: "One Day Trips", href: "/one-day-trips" },
+                { label: "Spiritual One Day Trips", href: "/spiritual-one-day-trips" },
               ].map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className="text-xs md:text-sm font-medium text-gray-500 hover:text-sanchari-gold transition-colors inline-block hover:translate-x-1 transform duration-200">

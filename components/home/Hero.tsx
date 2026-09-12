@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { mediaConfig, BannerSlide } from "@/data/media-config";
 import ScrollReveal from "@/components/reactbits/ScrollReveal";
 
@@ -16,11 +15,11 @@ export default function Hero({
   slides: customSlides,
   autoSlideInterval = 5000,
 }: HeroProps) {
-  // Use provided custom slides or default mediaConfig slides (Banner 1 & Banner 3)
+  // Use provided custom slides or default mediaConfig slides (Banner 1 & Banner 3 only)
   const availableSlides = (customSlides && customSlides.length > 0
     ? customSlides
     : mediaConfig.banners.slides
-  ).filter((s) => s.isActive !== false);
+  ).filter((s) => s.isActive !== false && !s.src.includes("banner2"));
 
   // Guarantee fallback if empty
   const activeSlides: BannerSlide[] =
@@ -68,12 +67,35 @@ export default function Hero({
     setCurrentIndex(index);
   };
 
-  // Automatic sliding timer (continuous loop Banner 1 -> Banner 3 -> Banner 1)
+  // Pause when tab/document is not active to prevent timer pileup
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        setIsPaused(true);
+      } else {
+        setIsPaused(false);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+
+  // Automatic sliding timer (continuous loop Banner 1 -> Banner 3 -> Banner 1 every 5s)
   useEffect(() => {
     if (totalSlides <= 1 || isPaused) return;
 
+    // Respect reduced-motion preferences
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
     const timer = setInterval(() => {
-      nextSlide();
+      if (document.visibilityState !== "hidden") {
+        nextSlide();
+      }
     }, autoSlideInterval);
 
     return () => clearInterval(timer);
@@ -185,37 +207,6 @@ export default function Hero({
                   </div>
                 );
               })}
-
-              {/* Slider Navigation Arrows (Subtle, Premium, Accessible) */}
-              {totalSlides > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      prevSlide();
-                    }}
-                    aria-label="Previous Banner Slide"
-                    className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#0F3D2E]/80 hover:bg-[#0F3D2E] text-white border border-white/20 hover:border-sanchari-gold/60 flex items-center justify-center shadow-lg transition-all duration-300 opacity-80 group-hover:opacity-100 hover:scale-105 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sanchari-gold"
-                  >
-                    <ChevronLeft size={20} strokeWidth={2.4} className="text-[#D4AF37]" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      nextSlide();
-                    }}
-                    aria-label="Next Banner Slide"
-                    className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#0F3D2E]/80 hover:bg-[#0F3D2E] text-white border border-white/20 hover:border-sanchari-gold/60 flex items-center justify-center shadow-lg transition-all duration-300 opacity-80 group-hover:opacity-100 hover:scale-105 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sanchari-gold"
-                  >
-                    <ChevronRight size={20} strokeWidth={2.4} className="text-[#D4AF37]" />
-                  </button>
-                </>
-              )}
 
               {/* Slider Indicator Dots (Clickable & Accessible) */}
               {totalSlides > 1 && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -15,9 +15,11 @@ import { mediaConfig } from "@/data/media-config";
 export default function Navbar({
   noticeBar,
   logoSrc,
+  logoHref,
 }: {
   noticeBar?: React.ReactNode;
   logoSrc?: string;
+  logoHref?: string;
 } = {}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -26,6 +28,30 @@ export default function Navbar({
   const { wishlist } = useWishlist();
   const { user, isLoggedIn, logout } = useAuth();
   const { cartCount } = useCart();
+
+  // Determine if we are in a logo preview context
+  const previewOption = useMemo(() => {
+    if (logoSrc?.includes("logo-option-1") || logoSrc?.includes("logo-1")) return "1";
+    if (logoSrc?.includes("logo-option-2") || logoSrc?.includes("logo-2")) return "2";
+    if (logoSrc?.includes("logo-option-3") || logoSrc?.includes("logo-3")) return "3";
+    return null;
+  }, [logoSrc]);
+
+  const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(previewOption);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const paramLogo = params.get("preview_logo");
+      if (paramLogo && ["1", "2", "3"].includes(paramLogo)) {
+        setActivePreviewQuery(paramLogo);
+      } else if (previewOption) {
+        setActivePreviewQuery(previewOption);
+      }
+    }
+  }, [previewOption]);
+
+  const brandLinkHref = logoHref || (activePreviewQuery ? `/?preview_logo=${activePreviewQuery}` : "/");
 
   useEffect(() => {
     let ticking = false;
@@ -97,7 +123,7 @@ export default function Navbar({
           <div className="max-w-[1536px] mx-auto px-3 sm:px-4 lg:px-3.5 xl:px-8 flex items-center justify-between gap-1.5 lg:gap-2 xl:gap-4">
           
           {/* Prominent Official Brand Logo with Ivory Container Badge */}
-          <Link href="/" className="flex items-center gap-2 lg:gap-2.5 xl:gap-4 group shrink-0 min-w-0">
+          <Link href={brandLinkHref} className="flex items-center gap-2 lg:gap-2.5 xl:gap-4 group shrink-0 min-w-0">
             {/* Preferred Ivory Badge Container for Perfect Contrast */}
             <div 
               className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5 shadow-sm hover:shadow-md transition-all duration-300 flex items-center justify-center shrink-0"
@@ -302,7 +328,11 @@ export default function Navbar({
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drawer Brand Logo */}
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
+              <Link 
+                href={brandLinkHref}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10 group cursor-pointer"
+              >
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-md shrink-0">
                   <div className="relative w-10 h-10">
                     <Image 
@@ -318,7 +348,7 @@ export default function Navbar({
                   <span className="text-2xl font-serif font-black text-white">{siteConfig.brand.name}</span>
                   <span className="text-[9px] font-semibold text-sanchari-gold uppercase tracking-widest">{siteConfig.brand.tagline}</span>
                 </div>
-              </div>
+              </Link>
 
               <div className="flex flex-col gap-4">
                 {navLinks.map((link) => (
