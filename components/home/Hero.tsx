@@ -122,29 +122,14 @@ export default function Hero({
 
   return (
     <section
-      className="relative w-full pt-16 sm:pt-20 md:pt-24 pb-10 sm:pb-12 md:pb-16 bg-sanchari-bg overflow-hidden border-t border-gray-200/50"
+      className="relative w-full pt-3 sm:pt-5 md:pt-8 pb-4 sm:pb-6 md:pb-8 bg-sanchari-bg overflow-hidden"
       aria-label="Featured Homepage Expeditions"
     >
-      <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Subtle Editorial Bridge */}
-        <ScrollReveal direction="up" distance={15} duration={0.6}>
-          <div className="max-w-3xl mx-auto text-center mb-8 sm:mb-12">
-            <span className="text-sanchari-gold font-bold text-xs uppercase tracking-[0.28em] block mb-2 font-serif">
-              THE SANCHARI PHILOSOPHY
-            </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-black text-[#0F3D2E] tracking-tight mb-3">
-              Journeys Crafted for the Curious Soul
-            </h2>
-            <p className="text-xs sm:text-sm text-gray-500 max-w-lg mx-auto leading-relaxed">
-              We curate real connections, secluded trails, and immersive travel moments that stay etched in memory long after you return.
-            </p>
-          </div>
-        </ScrollReveal>
-
+      <div className="w-full max-w-[1720px] mx-auto px-2 sm:px-4 md:px-6 lg:px-8">
         {/* Automatic Banner Slider Container */}
-        <ScrollReveal direction="up" distance={20} duration={0.6}>
+        <ScrollReveal direction="up" distance={15} duration={0.5}>
           <div
-            className="group relative w-full overflow-hidden rounded-2xl md:rounded-3xl border border-sanchari-gold/25 shadow-lg transition-all duration-500 hover:shadow-2xl hover:border-sanchari-gold focus:outline-none focus:ring-2 focus:ring-sanchari-gold/50"
+            className="group relative w-full overflow-hidden rounded-xl sm:rounded-2xl md:rounded-3xl border border-sanchari-gold/25 shadow-md md:shadow-xl transition-all duration-500 hover:shadow-2xl hover:border-sanchari-gold focus:outline-none focus:ring-2 focus:ring-sanchari-gold/50"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onFocus={() => setIsPaused(true)}
@@ -158,14 +143,19 @@ export default function Hero({
             aria-roledescription="carousel"
             aria-label="Homepage Featured Banners Slider"
           >
-            {/* Stable Aspect Ratio Wrapper (Zero Layout Shift) */}
-            <div className="relative w-full overflow-hidden bg-[#0A261D] aspect-[16/9] sm:aspect-[18/9] lg:aspect-[2.1/1]">
+            {/* Stable Responsive Aspect Ratio Wrapper (Zero Layout Shift & Proportional Dimensions) */}
+            <div className="relative w-full overflow-hidden aspect-[16/9] sm:aspect-[2/1] lg:aspect-[2.25/1]">
               {activeSlides.map((slide, idx) => {
                 const isActive = idx === currentIndex;
+                const isBanner3 = slide.src.includes("banner3") || slide.src.includes("banner-3");
+                const slideBgClass = isBanner3
+                  ? "bg-gradient-to-b from-[#E8E4DB] via-[#D8D2C6] to-[#0F3D2E]"
+                  : "bg-[#F6F5F0]";
+
                 return (
                   <div
                     key={slide.id || `slide-${idx}`}
-                    className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out ${
+                    className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out ${slideBgClass} ${
                       isActive
                         ? "opacity-100 z-10 pointer-events-auto"
                         : "opacity-0 z-0 pointer-events-none"
@@ -185,7 +175,7 @@ export default function Hero({
                         src={slide.src}
                         alt={slide.alt}
                         fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 96vw, (max-width: 1720px) 94vw, 1720px"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 96vw, (max-width: 1720px) 96vw, 1720px"
                         priority={idx === 0}
                         loading={idx === 0 ? "eager" : "lazy"}
                         className="object-contain w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.01]"

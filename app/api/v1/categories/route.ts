@@ -20,10 +20,11 @@ export async function GET() {
 
     if (categories.length === 0) {
       categories = [
-        { id: "cat-1", name: "One Day Trips", slug: "one-day", tripCount: 8 },
-        { id: "cat-2", name: "Two Day Trips", slug: "two-day", tripCount: 5 },
-        { id: "cat-3", name: "Sunrise Treks", slug: "sunrise-trek", tripCount: 4 },
-        { id: "cat-4", name: "Waterfalls & Camping", slug: "waterfalls", tripCount: 3 },
+        { id: "one-day", name: "One Day Trips", slug: "one-day", tripCount: 5 },
+        { id: "spiritual-one-day", name: "Spiritual One Day Trips", slug: "spiritual-one-day", tripCount: 3 },
+        { id: "two-day", name: "Two Day Trips", slug: "two-day", tripCount: 8 },
+        { id: "three-day", name: "Three Day Trips", slug: "three-day", tripCount: 2 },
+        { id: "sunrise", name: "Sunrise Treks", slug: "sunrise", tripCount: 5 },
       ];
     }
 

@@ -27,7 +27,10 @@ export default function FeaturedSunriseTreks({ trips }: FeaturedSunriseTreksProp
   };
 
   return (
-    <section className="py-14 sm:py-20 md:py-28 bg-sanchari-bg relative overflow-hidden border-t border-gray-200/60">
+    <section
+      id="sunrise-treks"
+      className="py-14 sm:py-20 md:py-28 bg-sanchari-bg relative overflow-hidden border-t border-gray-200/60 scroll-mt-24"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Editorial Section Header */}
@@ -80,6 +83,7 @@ export default function FeaturedSunriseTreks({ trips }: FeaturedSunriseTreksProp
             {displayTrips.map((trip) => (
               <div
                 key={trip.id}
+                data-testid="sunrise-package-card"
                 className="w-[43vw] min-w-[145px] max-w-[200px] xs:w-[43.5vw] sm:min-w-0 sm:max-w-none sm:w-[calc(50%-12px)] md:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start flex flex-col"
               >
                 <TripCard trip={trip} />

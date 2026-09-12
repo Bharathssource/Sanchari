@@ -3,6 +3,7 @@ import Hero from "@/components/home/Hero";
 import CategoryCards from "@/components/home/CategoryCards";
 import FeaturedUpcomingDepartures from "@/components/home/FeaturedUpcomingDepartures";
 import FeaturedSpiritualTrips from "@/components/home/FeaturedSpiritualTrips";
+import FeaturedSunriseTreks from "@/components/home/FeaturedSunriseTreks";
 import FeaturedOneDayTrips from "@/components/home/FeaturedOneDayTrips";
 import FeaturedTwoDayTrips from "@/components/home/FeaturedTwoDayTrips";
 import FeaturedThreeDayTrips from "@/components/home/FeaturedThreeDayTrips";
@@ -15,6 +16,7 @@ import PromotionalNoticeBar from "@/components/home/PromotionalNoticeBar";
 import {
   getUpcomingDepartures,
   getSpiritualTrips,
+  getSunriseTrips,
   getOneDayTrips,
   getTwoDayTrips,
   getThreeDayTrips,
@@ -33,6 +35,7 @@ export default async function Home() {
   const [
     upcomingTrips,
     spiritualTrips,
+    sunriseTrips,
     oneDayTrips,
     twoDayTrips,
     threeDayTrips,
@@ -44,6 +47,7 @@ export default async function Home() {
   ] = await Promise.all([
     getUpcomingDepartures(),
     getSpiritualTrips(),
+    getSunriseTrips(),
     getOneDayTrips(),
     getTwoDayTrips(),
     getThreeDayTrips(),
@@ -65,6 +69,8 @@ export default async function Home() {
     (s) =>
       s.id === "upcoming" ||
       s.id === "spiritual_one_day" ||
+      s.id === "sunrise" ||
+      s.id === "sunrise_treks" ||
       s.id === "one_day" ||
       s.id === "two_day" ||
       s.id === "three_day"
@@ -110,6 +116,7 @@ export default async function Home() {
                   <>
                     <FeaturedUpcomingDepartures trips={upcomingTrips} />
                     <FeaturedSpiritualTrips trips={spiritualTrips} />
+                    <FeaturedSunriseTreks trips={sunriseTrips} />
                     <FeaturedOneDayTrips trips={oneDayTrips} />
                     <FeaturedTwoDayTrips trips={twoDayTrips} />
                     <FeaturedThreeDayTrips trips={threeDayTrips} />
@@ -126,6 +133,12 @@ export default async function Home() {
           case "spiritual_one_day":
             return (
               <FeaturedSpiritualTrips key={section.id} trips={spiritualTrips} />
+            );
+
+          case "sunrise":
+          case "sunrise_treks":
+            return (
+              <FeaturedSunriseTreks key={section.id} trips={sunriseTrips} />
             );
 
           case "one_day":
