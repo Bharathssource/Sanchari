@@ -10,7 +10,7 @@ test.describe("Gokarna and Dandeli Package Details Page Audit", () => {
 
   test("Desktop: verifies package details, pricing, duration, no reviews, coverage and features", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    const response = await page.goto("/three-day-trips/gokarna-and-dandeli-3day", { waitUntil: "networkidle" });
+    const response = await page.goto("/three-day-trips/gokarna-and-dandeli-3day", { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
 
     // 1. Title verification
@@ -124,7 +124,7 @@ test.describe("Gokarna and Dandeli Package Details Page Audit", () => {
 
   test("Mobile: verifies mobile layout, sticky booking bar, and responsive rendering", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const response = await page.goto("/three-day-trips/gokarna-and-dandeli-3day", { waitUntil: "networkidle" });
+    const response = await page.goto("/three-day-trips/gokarna-and-dandeli-3day", { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
 
     const titleLocator = page.locator("h1");

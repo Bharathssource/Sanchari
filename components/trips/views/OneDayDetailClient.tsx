@@ -273,14 +273,14 @@ export default function OneDayDetailClient({ trip, initialRelatedTrips }: OneDay
                   <span>{trip.id === "melukote-mysore-one-day" ? "Melukote Mysore Trip: Highlights" : trip.id === "adiyogi-lepakshi-temple" ? "Adiyogi and Lepakshi Temple Trip: Highlights" : trip.title.includes("Adiyogi") ? "Adiyogi Trip: Highlights" : trip.title.includes("Hogenakkal") ? "Hogenakkal Trip: Highlights" : trip.title.includes("Shivanasamudra") ? "Shivanasamudra Trip: Highlights" : trip.title.includes("Mysore") ? "Mysore One Day Trip: Highlights" : trip.title.includes("Mekedatu") ? "Mekedatu Trip: Highlights" : trip.title.includes("Kotilingeshwara") ? "Kotilingeshwara Trip: Highlights" : "Trip Highlights"}</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {(isHighlightsExpanded ? trip.highlights : trip.highlights.slice(0, ((trip.id === "mekedatu-one-day" || trip.id === "kotilingeshwara-temple" || trip.id === "adiyogi-lepakshi-temple" || trip.id === "melukote-mysore-one-day") ? 4 : 6))).map((highlight, index) => (
+                  {(isHighlightsExpanded ? trip.highlights : trip.highlights.slice(0, ((trip.id === "mekedatu-one-day" || trip.id === "adiyogi-lepakshi-temple" || trip.id === "melukote-mysore-one-day") ? 4 : 6))).map((highlight, index) => (
                     <div key={index} className="flex items-start gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
                       <CheckCircle size={18} className="text-sanchari-gold shrink-0 mt-0.5" />
                       <span className="text-xs md:text-sm font-medium text-gray-700 leading-snug">{highlight}</span>
                     </div>
                   ))}
                 </div>
-                {trip.highlights.length > ((trip.id === "mekedatu-one-day" || trip.id === "kotilingeshwara-temple" || trip.id === "adiyogi-lepakshi-temple" || trip.id === "melukote-mysore-one-day") ? 4 : 6) && (
+                {trip.highlights.length > ((trip.id === "mekedatu-one-day" || trip.id === "adiyogi-lepakshi-temple" || trip.id === "melukote-mysore-one-day") ? 4 : 6) && (
                   <div className="pt-4 border-t border-gray-100 flex justify-center sm:justify-start">
                     <button
                       type="button"
