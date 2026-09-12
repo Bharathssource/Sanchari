@@ -40,7 +40,7 @@ test.describe('Hampi Tour Package — Master God-Level Test Suite', () => {
     await expect(bookingCard).toContainText('(Inclusive of all taxes)');
 
     // Ensure external reference pricing is absent from package pricing areas
-    const bodyText = await page.textContent('body');
+    const bodyText = await page.innerText('body');
     expect(bodyText).not.toContain('escape2explore');
     expect(bodyText).not.toContain('Escape2Explore');
 

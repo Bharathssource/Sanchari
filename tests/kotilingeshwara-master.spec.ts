@@ -29,7 +29,7 @@ test.describe('Kotilingeshwara Temple One Day Trip — Master God-Level Test Sui
     await expect(page.locator('text=(Inclusive of all taxes)').first()).toBeVisible();
 
     // Ensure external reference pricing is NEVER present
-    const bodyText = await page.textContent('body');
+    const bodyText = await page.innerText('body');
     expect(bodyText).not.toContain('1499');
     expect(bodyText).not.toContain('2114');
     expect(bodyText).not.toContain('INR 1499');

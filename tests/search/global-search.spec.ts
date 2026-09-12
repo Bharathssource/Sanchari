@@ -47,6 +47,7 @@ test.describe("SANCHARI Global Production Search System", () => {
     await page.goto("/search?q=Trek");
 
     const tripCards = page.locator("main div.group, main article");
+    await expect(tripCards.first()).toBeVisible({ timeout: 10000 });
     const count = await tripCards.count();
     expect(count).toBeGreaterThan(0);
   });

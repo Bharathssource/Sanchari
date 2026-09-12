@@ -40,7 +40,7 @@ test.describe('Melukote and Mysore One Day Trip — Master God-Level Test Suite'
     await expect(bookingCard).toContainText('(Inclusive of all taxes)');
 
     // Ensure external reference pricing is NEVER present
-    const bodyText = await page.textContent('body');
+    const bodyText = await page.innerText('body');
     expect(bodyText).not.toContain('₹1,999');
     expect(bodyText).not.toContain('₹2,713');
     expect(bodyText).not.toContain('2713');

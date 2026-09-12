@@ -47,10 +47,8 @@ export default async function Home() {
 
   return (
     <main className="relative min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased overflow-x-hidden">
-      {/* Dynamic Announcement Notice Banner */}
-      <PromotionalNoticeBar banners={activeBanners} />
-
-      <Navbar />
+      {/* Dynamic Header with Integrated Promotional Announcement Notice Banner */}
+      <Navbar noticeBar={<PromotionalNoticeBar banners={activeBanners} />} />
 
       {/* Dynamic Homepage Sections */}
       {sections.map((section) => {

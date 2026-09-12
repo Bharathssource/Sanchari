@@ -24,10 +24,9 @@ test.describe("SANCHARI Authentication & User Session Suite", () => {
     await passwordInput.fill("Sanchari2026!");
 
     await submitBtn.click();
-    await page.waitForTimeout(500);
 
-    // Redirect to homepage or bookings
-    await expect(page).toHaveURL(/.*(\/|\/bookings)/);
+    // Redirect to homepage or bookings after successful login
+    await page.waitForURL((url) => url.pathname === "/" || url.pathname === "/bookings", { timeout: 10000 });
 
     // Check user avatar / name indicator in header
     if (!isMobile) {

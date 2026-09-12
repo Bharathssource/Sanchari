@@ -48,7 +48,7 @@ test.describe('Netravati Trek & Coorg — Master Two-Day Trips Test Suite', () =
       await expect(bookingCard).not.toContainText('₹4,199');
       await expect(bookingCard).not.toContainText('₹5,599');
       await expect(bookingCard).not.toContainText('25% OFF');
-      const bodyText = await page.textContent('body');
+      const bodyText = await page.innerText('body');
       expect(bodyText).not.toContain('escape2explore');
       expect(bodyText).not.toContain('Escape2Explore');
 
@@ -196,7 +196,7 @@ test.describe('Netravati Trek & Coorg — Master Two-Day Trips Test Suite', () =
       await expect(bookingCard).toContainText('(Inclusive of all taxes)');
 
       // Ensure forbidden reference pricing is absent
-      const bodyText = await page.textContent('body');
+      const bodyText = await page.innerText('body');
       expect(bodyText).not.toContain('₹3,799');
       expect(bodyText).not.toContain('₹5,427');
       expect(bodyText).not.toContain('5427');

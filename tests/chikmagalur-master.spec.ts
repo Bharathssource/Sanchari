@@ -45,7 +45,7 @@ test.describe('Chikmagalur Tour Package — Master God-Level Test Suite', () => 
     await expect(bookingCard).not.toContainText('₹4,199');
     await expect(bookingCard).not.toContainText('₹5,599');
     await expect(bookingCard).not.toContainText('25% OFF');
-    const bodyText = await page.textContent('body');
+    const bodyText = await page.innerText('body');
     expect(bodyText).not.toContain('escape2explore');
     expect(bodyText).not.toContain('Escape2Explore');
 

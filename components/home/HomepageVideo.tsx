@@ -92,7 +92,7 @@ export default function HomepageVideo() {
 
   return (
     <section 
-      className="relative w-full h-[100dvh] min-h-[100dvh] flex flex-col justify-between overflow-x-clip bg-[#09261D]"
+      className="relative w-full min-h-[100dvh] min-h-[100svh] h-auto flex flex-col justify-between overflow-x-clip bg-[#09261D]"
       aria-label="Sanchari Immersive Opening"
     >
       {/* Background Cinematic Moving Hero (Edge-to-Edge Full Viewport, Single Video Mount, No Player UI) */}
@@ -128,15 +128,15 @@ export default function HomepageVideo() {
         }`} 
       />
 
-      {/* Top clearance for Fixed Navbar */}
+      {/* Top clearance for Fixed Master Header */}
       <div className="pt-20 sm:pt-24 lg:pt-28 shrink-0 pointer-events-none" />
 
       {/* Center Editorial Typography & Floating Search Bar */}
-      <div className="relative z-30 w-full max-w-5xl mx-auto text-center flex flex-col items-center justify-center my-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-4">
+      <div className="relative z-30 w-full max-w-5xl mx-auto text-center flex flex-col items-center justify-center my-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-3">
         
         {/* Stage 1+ (2s+): Sanchari Brand Identifier */}
         <div 
-          className={`transition-all duration-700 ease-out mb-2 sm:mb-3 ${
+          className={`transition-all duration-700 ease-out mb-2 sm:mb-2.5 ${
             stage >= 1 
               ? "opacity-100 translate-y-0" 
               : "opacity-0 translate-y-3 pointer-events-none"
@@ -149,17 +149,17 @@ export default function HomepageVideo() {
 
         {/* Stage 2+ (3.5s+): Main Editorial Display Headline: COUNT MEMORIES NOT YEARS */}
         <div 
-          className={`transition-all duration-800 ease-out mb-3 sm:mb-5 ${
+          className={`transition-all duration-800 ease-out mb-2.5 sm:mb-4 ${
             stage >= 2 
               ? "opacity-100 translate-y-0" 
               : "opacity-0 translate-y-4 pointer-events-none"
           }`}
         >
-          <h1 className="font-serif font-black text-2xl xs:text-3xl sm:text-5xl md:text-6xl lg:text-[76px] xl:text-[84px] leading-[1.08] sm:leading-[1.1] uppercase select-none max-w-5xl mx-auto tracking-tight">
+          <h1 className="font-serif font-black text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-[78px] leading-[1.08] sm:leading-[1.1] uppercase select-none max-w-5xl mx-auto tracking-tight">
             <span className="block text-[#F6F5F0] drop-shadow-[0_2px_14px_rgba(9,38,29,0.85)]">
               COUNT MEMORIES
             </span>
-            <span className="block text-sanchari-gold mt-0.5 sm:mt-2 drop-shadow-[0_2px_14px_rgba(9,38,29,0.85)]">
+            <span className="block text-sanchari-gold mt-0.5 sm:mt-1.5 drop-shadow-[0_2px_14px_rgba(9,38,29,0.85)]">
               NOT YEARS
             </span>
           </h1>
@@ -167,7 +167,7 @@ export default function HomepageVideo() {
 
         {/* Stage 3+ (6s+ or early interaction): Supporting Editorial Copy */}
         <p 
-          className={`text-[#F6F5F0]/90 text-xs sm:text-sm md:text-base font-normal max-w-xl mx-auto leading-relaxed text-center drop-shadow-[0_1px_4px_rgba(9,38,29,0.8)] mb-4 sm:mb-6 px-2 transition-all duration-700 ease-out ${
+          className={`text-[#F6F5F0]/90 text-xs sm:text-sm md:text-base font-normal max-w-xl mx-auto leading-relaxed text-center drop-shadow-[0_1px_4px_rgba(9,38,29,0.8)] mb-3 sm:mb-4 lg:mb-6 px-2 transition-all duration-700 ease-out ${
             stage >= 3 
               ? "opacity-100 translate-y-0" 
               : "opacity-0 translate-y-3 pointer-events-none"
@@ -195,8 +195,8 @@ export default function HomepageVideo() {
           stage >= 3 ? "opacity-100" : "opacity-0"
         }`}
       >
-        {/* Left: Scroll to Explore Indicator */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Left: Scroll to Explore Indicator (Tablet & Desktop, avoiding collision with mobile WhatsApp) */}
+        <div className="hidden sm:flex items-center gap-2.5 sm:gap-3">
           <div className="w-5 h-8 rounded-full border border-[#F6F5F0]/30 flex items-start justify-center p-1 backdrop-blur-sm bg-[#09261D]/40">
             <motion.div
               animate={{ y: [0, 8, 0] }}

@@ -44,7 +44,7 @@ test.describe('Gokarna Beach Trek with Camping — Master God-Level Test Suite',
     await expect(headerPricing).not.toContainText('₹5,499');
     await expect(bookingCard).not.toContainText('₹3,999');
     await expect(bookingCard).not.toContainText('₹5,499');
-    const bodyText = await page.textContent('body');
+    const bodyText = await page.innerText('body');
     expect(bodyText).not.toContain('escape2explore');
     expect(bodyText).not.toContain('Escape2Explore');
 

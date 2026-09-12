@@ -1,20 +1,29 @@
 import { test, expect } from "@playwright/test";
 
 const VIEWPORTS = [
-  { name: "320px Ultra-Compact Phone", width: 320, height: 568 },
-  { name: "360px Galaxy S-Series", width: 360, height: 800 },
-  { name: "375px iPhone SE / Mini", width: 375, height: 812 },
-  { name: "390px iPhone 12/13/14", width: 390, height: 844 },
-  { name: "393px Google Pixel 5", width: 393, height: 851 },
-  { name: "412px Pixel Pro / Galaxy+", width: 412, height: 915 },
-  { name: "430px iPhone Pro Max", width: 430, height: 932 },
-  { name: "768px iPad Mini / Portrait", width: 768, height: 1024 },
-  { name: "820px iPad Air Portrait", width: 820, height: 1180 },
-  { name: "1024px Small Laptop / iPad Pro", width: 1024, height: 768 },
-  { name: "1280px Touch Laptop (1280x950)", width: 1280, height: 950 },
-  { name: "1366px Mainstream Laptop", width: 1366, height: 768 },
-  { name: "1440px High-Res Laptop", width: 1440, height: 900 },
-  { name: "1920px Full HD Desktop", width: 1920, height: 1080 },
+  // MOBILE
+  { name: "320x568 Ultra-Compact Phone", width: 320, height: 568 },
+  { name: "360x800 Galaxy S-Series", width: 360, height: 800 },
+  { name: "375x667 iPhone SE / Mini", width: 375, height: 667 },
+  { name: "390x844 iPhone 12/13/14", width: 390, height: 844 },
+  { name: "393x851 Google Pixel 5/7", width: 393, height: 851 },
+  { name: "412x915 Pixel Pro / Galaxy+", width: 412, height: 915 },
+  { name: "430x932 iPhone Pro Max", width: 430, height: 932 },
+  // TABLET
+  { name: "768x1024 iPad Mini Portrait", width: 768, height: 1024 },
+  { name: "820x1180 iPad Air Portrait", width: 820, height: 1180 },
+  { name: "834x1194 iPad Pro 11 Portrait", width: 834, height: 1194 },
+  { name: "1024x1366 iPad Pro 12.9 Portrait", width: 1024, height: 1366 },
+  // LAPTOP
+  { name: "1280x720 Compact Laptop HD", width: 1280, height: 720 },
+  { name: "1280x800 MacBook Air 13 / Laptop", width: 1280, height: 800 },
+  { name: "1280x950 Touch Laptop", width: 1280, height: 950 },
+  { name: "1366x768 Mainstream Laptop", width: 1366, height: 768 },
+  // DESKTOP
+  { name: "1440x900 High-Res Laptop / Desktop", width: 1440, height: 900 },
+  { name: "1536x864 Full Scaling Desktop", width: 1536, height: 864 },
+  { name: "1600x900 Widescreen Desktop", width: 1600, height: 900 },
+  { name: "1920x1080 Full HD Desktop", width: 1920, height: 1080 },
 ];
 
 const ROUTES = [

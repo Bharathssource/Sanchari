@@ -29,7 +29,7 @@ test.describe('Adiyogi and Lepakshi Temple One Day — Master God-Level Test Sui
     await expect(page.locator('text=(Inclusive of all taxes)').first()).toBeVisible();
 
     // Ensure external reference pricing is NEVER present
-    const bodyText = await page.textContent('body');
+    const bodyText = await page.innerText('body');
     expect(bodyText).not.toContain('1799');
     expect(bodyText).not.toContain('2284');
     expect(bodyText).not.toContain('2427');

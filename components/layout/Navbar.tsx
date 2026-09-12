@@ -12,7 +12,7 @@ import { useCart } from "@/lib/cart-context";
 import { siteConfig } from "@/data/site-config";
 import { mediaConfig } from "@/data/media-config";
 
-export default function Navbar() {
+export default function Navbar({ noticeBar }: { noticeBar?: React.ReactNode } = {}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -65,15 +65,30 @@ export default function Navbar() {
         initial={{ y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          !isHomepage
-            ? "bg-[#09261D] shadow-xl border-b border-white/10 py-3.5 md:py-4"
-            : isScrolled
-            ? "bg-[#09261D]/95 backdrop-blur-md shadow-2xl py-3 md:py-4 border-b border-white/10"
-            : "bg-gradient-to-b from-[#09261D]/60 via-[#09261D]/20 to-transparent py-4 md:py-5 border-b border-white/5"
-        }`}
+        className="fixed top-0 left-0 right-0 z-50 pointer-events-auto"
       >
-        <div className="max-w-[1536px] mx-auto px-3 sm:px-4 lg:px-3.5 xl:px-8 flex items-center justify-between gap-1.5 lg:gap-2 xl:gap-4">
+        {/* Integrated Promotional Announcement Notice Bar */}
+        {noticeBar && (
+          <div
+            className={`w-full transition-all duration-300 overflow-hidden ${
+              isScrolled ? "max-h-0 opacity-0 pointer-events-none" : "max-h-24 opacity-100"
+            }`}
+          >
+            {noticeBar}
+          </div>
+        )}
+
+        {/* Main Navigation Bar Container */}
+        <div
+          className={`w-full transition-all duration-300 ${
+            !isHomepage
+              ? "bg-[#09261D] shadow-xl border-b border-white/10 py-3 md:py-3.5"
+              : isScrolled
+              ? "bg-[#09261D]/95 backdrop-blur-md shadow-2xl py-2.5 md:py-3 border-b border-white/10"
+              : "bg-gradient-to-b from-[#09261D]/60 via-[#09261D]/20 to-transparent py-2.5 sm:py-3 lg:py-3.5 border-b border-white/5"
+          }`}
+        >
+          <div className="max-w-[1536px] mx-auto px-3 sm:px-4 lg:px-3.5 xl:px-8 flex items-center justify-between gap-1.5 lg:gap-2 xl:gap-4">
           
           {/* Prominent Official Brand Logo with Ivory Container Badge */}
           <Link href="/" className="flex items-center gap-2 lg:gap-2.5 xl:gap-4 group shrink-0 min-w-0">
@@ -258,6 +273,7 @@ export default function Navbar() {
             </button>
           </div>
 
+        </div>
         </div>
       </motion.header>
 
