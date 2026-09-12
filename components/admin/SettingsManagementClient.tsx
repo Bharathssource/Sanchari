@@ -30,7 +30,7 @@ export default function SettingsManagementClient() {
     contactEmail: siteConfig.contact.email.general,
     instagramUrl:
       siteConfig.socialLinks.find((s) => s.code === "Instagram")?.url ||
-      "https://www.instagram.com/sancharix.in?stkn=dHJuZWlydHJnZDhm",
+      "https://www.instagram.com/sancharix.in/",
     youtubeUrl: "",
     facebookUrl: "",
   });

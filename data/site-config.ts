@@ -80,7 +80,7 @@ export const siteConfig: SiteConfig = {
     hours: "Mon - Sun: 8:00 AM - 10:00 PM",
   },
   socialLinks: [
-    { name: "Instagram", code: "Instagram", url: "https://www.instagram.com/sancharix.in?stkn=dHJuZWlydHJnZDhm", ariaLabel: "Follow @sancharix.in on Instagram" },
+    { name: "Instagram", code: "Instagram", url: "https://www.instagram.com/sancharix.in/", ariaLabel: "Follow @sancharix.in on Instagram" },
     { name: "WhatsApp", code: "WhatsApp", url: "https://wa.me/919986425593", ariaLabel: "Connect with Sanchari on WhatsApp" },
   ],
 };

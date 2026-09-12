@@ -28,19 +28,19 @@ export default function Hero() {
         <ScrollReveal direction="up" distance={20} duration={0.6}>
           <Link
             href="/upcoming"
-            aria-label="Solo, Couple or Friends - Every Journey, Perfectly Yours - Sanchari Count Memories Not Years. Explore Trips."
+            aria-label="Journeys That Stay With You Forever - Sanchari Wander. Discover. Connect. Explore Trips."
             className="group relative block w-full overflow-hidden rounded-2xl md:rounded-3xl border border-sanchari-gold/25 shadow-lg transition-all duration-500 hover:shadow-2xl hover:border-sanchari-gold focus:outline-none focus:ring-2 focus:ring-sanchari-gold/50 cursor-pointer"
           >
             <GlareHover glareColor="rgba(255, 255, 255, 0.1)" maxOpacity={0.12}>
               <div 
                 className="relative w-full overflow-hidden bg-[#0A261D]"
-                style={{ aspectRatio: "1600 / 677" }}
+                style={{ aspectRatio: "1365 / 768" }}
               >
                 <Image
                   src={mediaConfig.hero.banner}
-                  alt="Solo, Couple or Friends - Every Journey, Perfectly Yours - Sanchari Count Memories Not Years"
-                  width={1600}
-                  height={677}
+                  alt="Journeys That Stay With You Forever - Sanchari Wander. Discover. Connect."
+                  width={1365}
+                  height={768}
                   priority
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 96vw, (max-width: 1720px) 94vw, 1720px"
                   className="w-full h-auto block object-contain transition-transform duration-700 ease-out group-hover:scale-[1.01]"

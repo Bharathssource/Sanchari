@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       contactPhone: siteConfig.contact.phone.display,
       contactWhatsapp: siteConfig.contact.phone.display,
       contactEmail: siteConfig.contact.email.general,
-      instagramUrl: siteConfig.socialLinks.find((s) => s.code === "Instagram")?.url || "https://www.instagram.com/sancharix.in?stkn=dHJuZWlydHJnZDhm",
+      instagramUrl: siteConfig.socialLinks.find((s) => s.code === "Instagram")?.url || "https://www.instagram.com/sancharix.in/",
       youtubeUrl: "",
       facebookUrl: "",
     };

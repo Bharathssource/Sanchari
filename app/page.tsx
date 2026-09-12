@@ -67,6 +67,9 @@ export default async function Home() {
             return (
               <div key={section.id}>
                 <CategoryCards />
+                {sections.find((s) => s.id === "upcoming")?.isVisible !== false && (
+                  <FeaturedUpcomingDepartures trips={upcomingTrips} />
+                )}
                 <FeaturedSunriseTreks trips={sunriseTrips} />
                 <FeaturedOneDayTrips trips={oneDayTrips} />
                 <FeaturedTwoDayTrips trips={twoDayTrips} />
@@ -75,11 +78,8 @@ export default async function Home() {
             );
 
           case "upcoming":
-            return (
-              <div key={section.id}>
-                <FeaturedUpcomingDepartures trips={upcomingTrips} />
-              </div>
-            );
+            // Positioned directly after Explore by Travel Style and before Sunrise Treks
+            return null;
 
           case "promo_banner":
             return (

@@ -1,7 +1,31 @@
 import { chromium } from "@playwright/test";
 import path from "path";
+import fs from "fs";
 
-const ARTIFACTS_DIR = "/home/bharathah/.gemini/antigravity-cli/brain/da1b1419-9862-4f70-a3ce-2b27df1a5318";
+// Load .env and .env.local before execution
+for (const envFile of [".env", ".env.local"]) {
+  const envPath = path.resolve(process.cwd(), envFile);
+  if (fs.existsSync(envPath)) {
+    const lines = fs.readFileSync(envPath, "utf-8").split("\n");
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIdx = trimmed.indexOf("=");
+      if (eqIdx !== -1) {
+        const key = trimmed.substring(0, eqIdx).trim();
+        let val = trimmed.substring(eqIdx + 1).trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
+        if (!process.env[key]) {
+          process.env[key] = val;
+        }
+      }
+    }
+  }
+}
+
+const ARTIFACTS_DIR = process.env.ARTIFACTS_DIR || "/home/bharathah/.gemini/antigravity-cli/brain/2feb2017-a346-43bd-9531-d88f3769861f";
 
 const viewports = [
   { width: 320, height: 568, name: "320px_mobile" },

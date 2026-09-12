@@ -178,7 +178,7 @@ async function main() {
     { key: "support_email", value: siteConfig.contact.email.general, description: "Support & booking email address", category: "contact" },
     { key: "phone_display", value: siteConfig.contact.phone.display, description: "Customer care display phone number", category: "contact" },
     { key: "operating_hours", value: siteConfig.contact.hours, description: "Customer care operational timings", category: "contact" },
-    { key: "instagram_url", value: siteConfig.socialLinks.find(s => s.name === "Instagram")?.url || "https://www.instagram.com/sancharix.in?stkn=dHJuZWlydHJnZDhm", description: "Official Instagram profile", category: "social" },
+    { key: "instagram_url", value: siteConfig.socialLinks.find(s => s.name === "Instagram")?.url || "https://www.instagram.com/sancharix.in/", description: "Official Instagram profile", category: "social" },
     { key: "site_name", value: siteConfig.brand.name, description: "Brand name", category: "general" },
     { key: "brand_tagline", value: siteConfig.brand.tagline, description: "Brand tagline", category: "general" },
     { key: "hero_video_desktop", value: "/videos/homepage-video.mp4", description: "Desktop hero video asset path", category: "media" },

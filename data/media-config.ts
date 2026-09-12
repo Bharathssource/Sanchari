@@ -64,7 +64,7 @@ export const mediaConfig: MediaConfig = {
   },
   hero: {
     primary: "/images/hero/hero-expedition-8k.jpg",
-    banner: "/images/banners/banner2.jpeg",
+    banner: "/images/banners/banner1.jpeg",
     bannerGroup: "/images/banners/banner2.jpeg",
     sunrise: "/images/hero/hero-sunrise.jpg",
     bg: "/images/hero/hero-bg.jpg",
