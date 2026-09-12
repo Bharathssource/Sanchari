@@ -48,8 +48,8 @@ export async function GET(request: Request) {
     const pages = setting?.value ? JSON.parse(setting.value) : DEFAULT_PAGES;
     return NextResponse.json({ pages }, { status: 200 });
   } catch (err: unknown) {
-    console.error("[ADMIN PAGES GET ERROR]:", err);
-    return NextResponse.json({ error: "Failed to load pages." }, { status: 500 });
+    console.warn("[ADMIN PAGES GET DB FALLBACK]: Returning DEFAULT_PAGES:", err);
+    return NextResponse.json({ pages: DEFAULT_PAGES }, { status: 200 });
   }
 }
 

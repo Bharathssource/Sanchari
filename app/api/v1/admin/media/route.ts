@@ -20,12 +20,22 @@ export async function GET(request: Request) {
     }
 
     // Query database to find which trips/destinations use which images
-    const trips = await prisma.trip.findMany({
-      select: { title: true, images: { select: { imageUrl: true } } },
-    });
-    const destinations = await prisma.destination.findMany({
-      select: { title: true, heroImage: true },
-    });
+    let trips: { title: string; images: { imageUrl: string }[] }[] = [];
+    let destinations: { title: string; heroImage: string | null }[] = [];
+    try {
+      trips = await prisma.trip.findMany({
+        select: { title: true, images: { select: { imageUrl: true } } },
+      });
+      destinations = await prisma.destination.findMany({
+        select: { title: true, heroImage: true },
+      });
+    } catch {
+      const { allTrips } = await import("@/data/trips");
+      trips = allTrips.map((t) => ({
+        title: t.title,
+        images: [{ imageUrl: t.image }, ...(t.gallery || []).map((g) => ({ imageUrl: g }))],
+      }));
+    }
 
     // Build usage map
     const usageMap: Record<string, string[]> = {};
@@ -73,7 +83,7 @@ export async function GET(request: Request) {
       }
     }
 
-    return NextResponse.json({ assets }, { status: 200 });
+    return NextResponse.json({ assets, media: assets }, { status: 200 });
   } catch (err: unknown) {
     console.error("[ADMIN MEDIA LIST ERROR]:", err);
     return NextResponse.json({ error: "Failed to load media assets." }, { status: 500 });

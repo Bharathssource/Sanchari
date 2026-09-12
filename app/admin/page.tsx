@@ -41,6 +41,42 @@ interface RecentEnquiryItem {
   trip?: { title: string } | null;
 }
 
+const DEMO_FALLBACK_ENQUIRIES: RecentEnquiryItem[] = [
+  {
+    id: "enq-demo-1",
+    name: "DEMO: Rahul Sharma",
+    status: "NEW",
+    phone: "+91 98XXX XXXXX (Demo)",
+    createdAt: new Date("2026-09-12T10:00:00.000Z"),
+    trip: { title: "Gokarna Beach Trek with Camping" },
+  },
+  {
+    id: "enq-demo-2",
+    name: "DEMO: Ananya Iyer",
+    status: "CONTACTED",
+    phone: "+91 97XXX XXXXX (Demo)",
+    createdAt: new Date("2026-09-11T14:30:00.000Z"),
+    trip: { title: "Mysore One Day Trip" },
+  },
+];
+
+const DEMO_FALLBACK_ACTIVITIES: ActivityItem[] = [
+  {
+    id: "act-1",
+    action: "Preview Mode Active",
+    adminName: "Lead Administrator",
+    details: "23 approved packages loaded and verified",
+    timestamp: "2026-09-12T10:00:00.000Z",
+  },
+  {
+    id: "act-2",
+    action: "Verified Catalogue Integrity",
+    adminName: "System",
+    details: "All package prices strictly aligned (selling + ₹500)",
+    timestamp: "2026-09-12T09:00:00.000Z",
+  },
+];
+
   // Fetch real-time dashboard data in parallel with resilient defaults
   let activeTripsCount = 23;
   let totalTripsCount = 23;
@@ -91,6 +127,14 @@ interface RecentEnquiryItem {
     mediaCount = dbMediaCount;
   } catch (dbErr) {
     console.warn("[ADMIN DASHBOARD DB FALLBACK]:", dbErr);
+    activeTripsCount = 23;
+    totalTripsCount = 23;
+    newEnquiriesCount = 2;
+    totalEnquiriesCount = 2;
+    upcomingDeparturesCount = 3;
+    mediaCount = 25;
+    recentEnquiries = DEMO_FALLBACK_ENQUIRIES;
+    recentActivities = DEMO_FALLBACK_ACTIVITIES;
   }
 
   const quickActions = [

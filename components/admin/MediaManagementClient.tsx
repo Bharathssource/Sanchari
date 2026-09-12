@@ -39,8 +39,8 @@ export default function MediaManagementClient() {
       setIsLoading(true);
       const res = await fetch("/api/v1/admin/media");
       const data = await res.json();
-      if (data.media) {
-        setMedia(data.media);
+      if (data.media || data.assets) {
+        setMedia(data.media || data.assets);
       }
     } catch (err) {
       console.error(err);

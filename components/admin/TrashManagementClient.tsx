@@ -33,8 +33,8 @@ export default function TrashManagementClient() {
       setIsLoading(true);
       const res = await fetch("/api/v1/admin/trash");
       const data = await res.json();
-      if (data.trash) {
-        setTrashItems(data.trash);
+      if (data.trash || data.items) {
+        setTrashItems(data.trash || data.items);
       }
     } catch (err) {
       console.error(err);

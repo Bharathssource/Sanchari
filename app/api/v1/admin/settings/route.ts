@@ -21,8 +21,19 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ settings: settingsMap, raw: rawSettings }, { status: 200 });
   } catch (err: unknown) {
-    console.error("[ADMIN SETTINGS GET ERROR]:", err);
-    return NextResponse.json({ error: "Failed to load site settings." }, { status: 500 });
+    console.warn("[ADMIN SETTINGS GET DB FALLBACK]: Returning siteConfig defaults:", err);
+    const { siteConfig } = await import("@/data/site-config");
+    const settingsMap: Record<string, string> = {
+      siteName: siteConfig.brand.name,
+      siteTagline: siteConfig.brand.tagline,
+      contactPhone: siteConfig.contact.phone.display,
+      contactWhatsapp: siteConfig.contact.phone.display,
+      contactEmail: siteConfig.contact.email.general,
+      instagramUrl: siteConfig.socialLinks.find((s) => s.code === "Instagram")?.url || "https://www.instagram.com/sancharix.in?stkn=dHJuZWlydHJnZDhm",
+      youtubeUrl: "",
+      facebookUrl: "",
+    };
+    return NextResponse.json({ settings: settingsMap, raw: [] }, { status: 200 });
   }
 }
 

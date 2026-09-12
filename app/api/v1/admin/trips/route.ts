@@ -65,11 +65,36 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ trips }, { status: 200 });
   } catch (err: unknown) {
-    console.error("[ADMIN TRIPS LIST ERROR]:", err);
-    return NextResponse.json(
-      { error: "Could not retrieve packages." },
-      { status: 500 }
-    );
+    console.warn("[ADMIN TRIPS LIST DB FALLBACK]: Falling back to static catalogue:", err);
+    const { allTrips } = await import("@/data/trips");
+    let fallbackTrips = allTrips.map((t, idx) => ({
+      id: t.id,
+      title: t.title,
+      slug: t.slug,
+      duration: t.duration,
+      price: t.price,
+      originalPrice: t.originalPrice,
+      isPublished: true,
+      isActive: true,
+      categoryId: t.category,
+      category: { id: t.category, title: t.category, name: t.category },
+      images: [{ id: `img-${t.id}`, imageUrl: t.image, isHero: true, sortOrder: 0 }],
+      _count: { departures: 4, enquiries: 0, wishlists: 0 },
+      sortOrder: idx + 1,
+    }));
+
+    const url = new URL(request.url);
+    const search = url.searchParams.get("search")?.toLowerCase().trim();
+    const category = url.searchParams.get("category");
+
+    if (category && category !== "all") {
+      fallbackTrips = fallbackTrips.filter((t) => t.categoryId === category);
+    }
+    if (search) {
+      fallbackTrips = fallbackTrips.filter((t) => t.title.toLowerCase().includes(search));
+    }
+
+    return NextResponse.json({ trips: fallbackTrips }, { status: 200 });
   }
 }
 

@@ -54,7 +54,7 @@ export default function CustomersManagementClient() {
   const filtered = customers.filter(
     (c) =>
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.phone.includes(searchQuery) ||
+      Boolean(c.phone && c.phone.includes(searchQuery)) ||
       c.email.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
