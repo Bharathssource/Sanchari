@@ -3,7 +3,7 @@
 > **Official Handover Checklist for SANCHARI**  
 > **Business Entity**: SANCHARI (*"Count Memories, Not Years"*)  
 > **Official Business Email**: `sancharitrips2.0@gmail.com`  
-> **Official Business WhatsApp / Phone**: `+91 96112 59090`  
+> **Official Business WhatsApp / Phone**: `+91 99864 25593`  
 > **Security Notice**: This document tracks account ownership, handover statuses, and access credentials. **Zero secret passwords, API keys, or private tokens are stored in this document.**
 
 ---
@@ -27,7 +27,7 @@
 | **13. Homepage CMS & Banners** | **Fully Operational** | 🧑‍💼 Client | Section ordering, visibility toggles, and top announcement banner controlled in `/admin/homepage`. | Database (`site_settings`) | Managed via Admin Panel | ✅ Tested & Working |
 | **14. Media Library & Storage** | **Local Uploads Ready** | 🧑‍💼 Client | Uploads functional in `public/uploads/`; Cloudflare R2 / AWS S3 ready for production scaling. | Local disk / Cloudflare R2 | Managed via Admin Panel | ✅ Uploads Verified |
 | **15. Legal Policies** | **100% Approved** | 🧑‍💼 Client | Terms & Conditions, Privacy Policy, and Cancellation & Refund Policy published. | `app/terms-and-conditions`, etc. | Managed via Admin Pages | ✅ Verified (200 OK) |
-| **16. Business Brand & Contact Info** | **100% Configured** | 🧑‍💼 Client | WhatsApp (`+91 96112 59090`), email (`sancharitrips2.0@gmail.com`), and Bangalore branding set. | `data/site-config.ts` & Admin Settings | Managed via Admin Settings | ✅ Verified |
+| **16. Business Brand & Contact Info** | **100% Configured** | 🧑‍💼 Client | WhatsApp (`+91 99864 25593`), email (`sancharitrips2.0@gmail.com`), and Bangalore branding set. | `data/site-config.ts` & Admin Settings | Managed via Admin Settings | ✅ Verified |
 | **17. Automated Test Suites** | **100% Passed** | 💻 Engineering | 490 package master tests, 181 core tests, and 38 multi-viewport tests all passing. | `tests/` | Developer Execution | ✅ 100% Pass Rate |
 | **18. Documentation Suite** | **100% Complete** | 🧑‍💼 Client & Team | Complete non-technical manual, architecture specification, operations guide, and checklists. | `docs/` & `README.md` | Full Access | ✅ Completed |
 
@@ -69,7 +69,7 @@ Follow these five chronological milestones to transition SANCHARI from developme
 1. Test homepage on mobile (Pixel / iPhone) and desktop: check header, announcement banner, and hero video.
 2. Test global search autocomplete: search for *"Trek"*, *"Gokarna"*, *"Hampi"*.
 3. Test a package detail page: check pricing, inclusions, itinerary accordion, and pickup points.
-4. Test WhatsApp booking button: verify it opens WhatsApp with the correct phone number (`+91 96112 59090`).
+4. Test WhatsApp booking button: verify it opens WhatsApp with the correct phone number (`+91 99864 25593`).
 5. Test Admin Portal: log into `/admin`, verify stat cards, edit a test price, and verify the live change.
 
 ---

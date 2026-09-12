@@ -89,7 +89,7 @@
   1. Open `/admin` → **Settings**.
   2. Look at the **WhatsApp Number** field.
 - **Likely Cause**: The number was edited with incorrect country code or missing digits.
-- **Safe Fix**: Enter `+91 96112 59090` (with Indian country code `+91`) and click **"Save All Settings"**.
+- **Safe Fix**: Enter `+91 99864 25593` (with Indian country code `+91`) and click **"Save All Settings"**.
 
 ---
 
@@ -99,7 +99,7 @@
   1. Refresh the `/admin/enquiries` page.
   2. Check if the status filter is set to *"All"* rather than only *"New"*.
 - **Likely Cause**: The customer closed the browser window before pressing the submit button.
-- **Safe Fix**: Ask the traveler to send a quick WhatsApp message directly to `+91 96112 59090`.
+- **Safe Fix**: Ask the traveler to send a quick WhatsApp message directly to `+91 99864 25593`.
 
 ---
 

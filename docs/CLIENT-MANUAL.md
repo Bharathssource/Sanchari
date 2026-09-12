@@ -377,8 +377,8 @@ Controls your company contact information, WhatsApp link, and social media handl
 ### How to Update Settings
 1. In the left menu, click **"Settings"**.
 2. Update any of the following:
-   - **WhatsApp Number**: e.g. `+91 96112 59090`
-   - **Customer Care Phone**: e.g. `+91 96112 59090`
+   - **WhatsApp Number**: e.g. `+91 99864 25593`
+   - **Customer Care Phone**: e.g. `+91 99864 25593`
    - **Official Email**: e.g. `sancharitrips2.0@gmail.com`
    - **Instagram Link**: e.g. `https://instagram.com/sancharitrips`
    - **Office Address / Bengaluru Location**

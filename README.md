@@ -177,5 +177,5 @@ To protect the integrity of the business, future developers **must** adhere to t
 
 - **Platform Name**: SANCHARI (Count Memories, Not Years)
 - **Official Email**: `sancharitrips2.0@gmail.com`
-- **Official WhatsApp / Phone**: `+91 96112 59090`
+- **Official WhatsApp / Phone**: `+91 99864 25593`
 - **Location**: Bengaluru, Karnataka, India

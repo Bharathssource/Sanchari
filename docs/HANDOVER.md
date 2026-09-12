@@ -3,7 +3,7 @@
 > **Official Project Custody, Account Ownership & Governance Document**  
 > **Project**: SANCHARI — *"Count Memories, Not Years"*  
 > **Official Business Email**: `sancharitrips2.0@gmail.com`  
-> **Official Business Phone / WhatsApp**: `+91 96112 59090`  
+> **Official Business Phone / WhatsApp**: `+91 99864 25593`  
 > **Primary GitHub Repository**: `https://github.com/Bharathssource/Sanchari.git`  
 
 ---
