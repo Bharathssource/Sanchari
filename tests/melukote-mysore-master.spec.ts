@@ -16,14 +16,14 @@ test.describe('Melukote and Mysore One Day Trip — Master God-Level Test Suite'
 
     // 1. Package Identity & Header Container
     const title = page.locator('h1');
-    await expect(title).toContainText('Melukote And Mysore One Day Trip From Bangalore');
+    await expect(title).toContainText('Melukote and Mysore One Day');
     await expect(page.locator('text=Mandya, Karnataka').first()).toBeVisible();
     await expect(page.locator('text=1 Day').first()).toBeVisible();
     await expect(page.locator('text=Age: 5+')).toBeVisible();
     await expect(page.locator('text=Tax: No Hidden Charges')).toBeVisible();
 
     // 2. Single Primary Image (no gallery, no second hero image)
-    const featuredImages = page.locator('img[alt="Melukote And Mysore One Day Trip From Bangalore"]');
+    const featuredImages = page.locator('img[alt="Melukote and Mysore One Day"]');
     await expect(featuredImages).toHaveCount(1);
 
     // 3. Right-side Price Card & Authoritative Pricing (₹1,299 / ₹1,799 / 28% OFF)

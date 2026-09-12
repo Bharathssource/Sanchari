@@ -7,14 +7,14 @@ test.describe("Mysore and Mekedatu One Day Trips Verification", () => {
     });
   });
 
-  test("Desktop: verifies Mysore One Day Trip From Bangalore", async ({ page }) => {
+  test("Desktop: verifies Mysore One Day Trip", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const response = await page.goto("/one-day-trips/mysore-one-day-trip", { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
 
     // 1. Title
     const title = page.locator("h1");
-    await expect(title).toContainText("Mysore One Day Trip From Bangalore");
+    await expect(title).toContainText("Mysore One Day Trip");
 
     // 2. Pricing: ₹1,799 struck, ₹1,299 selling
     const headerPricing = page.locator("div.mt-4");
@@ -206,7 +206,7 @@ test.describe("Mysore and Mekedatu One Day Trips Verification", () => {
     await page.setViewportSize({ width: 375, height: 812 });
 
     await page.goto("/one-day-trips/mysore-one-day-trip", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("h1")).toContainText("Mysore One Day Trip From Bangalore");
+    await expect(page.locator("h1")).toContainText("Mysore One Day Trip");
     await expect(page.locator("text=₹1,299").first()).toBeVisible();
     await page.screenshot({ path: "/home/bharathah/.gemini/antigravity-cli/brain/b813dab7-30d9-41a0-b770-3a912ecfd43a/screenshots/mysore_mobile_full.png", fullPage: true });
 

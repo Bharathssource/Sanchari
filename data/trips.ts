@@ -419,7 +419,7 @@ export const oneDayTrips: Trip[] = [
   packageTrip({
     id: "mysore-one-day",
     slug: "mysore-one-day-trip",
-    title: "Mysore One Day Trip From Bangalore",
+    title: "Mysore One Day Trip",
     category: "one-day",
     location: "Mysore",
     region: "Mysuru",
@@ -920,7 +920,7 @@ export const spiritualTrips: Trip[] = [
   packageTrip({
     id: "melukote-mysore-one-day",
     slug: "melukote-mysore-one-day",
-    title: "Melukote And Mysore One Day Trip From Bangalore",
+    title: "Melukote and Mysore One Day",
     category: "one-day",
     subCategory: "spiritual",
     isSpiritual: true,
