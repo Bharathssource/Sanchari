@@ -66,11 +66,37 @@ test.describe("SANCHARI — Logo Preview & Comparison Suite", () => {
     const defaultSrc = await navLogoImg.getAttribute("src");
     expect(defaultSrc).toContain("official-logo.png");
 
-    // Visit with preview query param
+    // Visit with preview query param 1
     await page.goto("/?preview_logo=1");
     const previewNavLogo = page.locator('header img[alt*="Official Logo"]').first();
     await expect(previewNavLogo).toBeVisible();
     const previewSrc = await previewNavLogo.getAttribute("src");
     expect(previewSrc).toContain("logo-option-1.png");
+  });
+
+  test("Homepage Preview query param: ?preview_logo=2 loads Logo Option 2 correctly", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("sanchari_intro_played", "true");
+      window.sessionStorage.setItem("sanchari_hero_intro_seen", "true");
+    });
+
+    await page.goto("/?preview_logo=2");
+    const previewNavLogo = page.locator('header img[alt*="Official Logo"]').first();
+    await expect(previewNavLogo).toBeVisible();
+    const previewSrc = await previewNavLogo.getAttribute("src");
+    expect(previewSrc).toContain("logo-option-2.png");
+  });
+
+  test("Homepage Preview query param: ?preview_logo=3 loads Logo Option 3 correctly", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem("sanchari_intro_played", "true");
+      window.sessionStorage.setItem("sanchari_hero_intro_seen", "true");
+    });
+
+    await page.goto("/?preview_logo=3");
+    const previewNavLogo = page.locator('header img[alt*="Official Logo"]').first();
+    await expect(previewNavLogo).toBeVisible();
+    const previewSrc = await previewNavLogo.getAttribute("src");
+    expect(previewSrc).toContain("logo-option-3.png");
   });
 });
