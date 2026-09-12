@@ -31,7 +31,18 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+export default async function Home(props?: {
+  searchParams?: Promise<{ preview_logo?: string }>;
+}) {
+  const resolvedSearchParams = props?.searchParams ? await props.searchParams : undefined;
+  let activePreviewLogo: string | undefined = undefined;
+  if (resolvedSearchParams?.preview_logo === "2") {
+    activePreviewLogo = "/logo-preview/logo-option-2.png";
+  } else if (resolvedSearchParams?.preview_logo === "3") {
+    activePreviewLogo = "/logo-preview/logo-option-3.png";
+  } else if (resolvedSearchParams?.preview_logo === "1") {
+    activePreviewLogo = "/logo-preview/logo-option-1.png";
+  }
   const [
     upcomingTrips,
     spiritualTrips,
@@ -81,7 +92,7 @@ export default async function Home() {
       {/* Dynamic Header with Integrated Promotional Announcement Notice Banner & Dynamic Logo */}
       <Navbar
         noticeBar={<PromotionalNoticeBar banners={activeBanners} />}
-        logoSrc={siteLogo}
+        logoSrc={activePreviewLogo || siteLogo}
       />
 
       {/* Dynamic Homepage Sections */}
@@ -194,7 +205,7 @@ export default async function Home() {
         }
       })}
 
-      <Footer />
+      <Footer logoSrc={activePreviewLogo || siteLogo} />
       <FloatingWidgets />
     </main>
   );

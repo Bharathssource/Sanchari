@@ -306,7 +306,7 @@ export default function Navbar({
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-md shrink-0">
                   <div className="relative w-10 h-10">
                     <Image 
-                      src={mediaConfig.logos.official} 
+                      src={logoSrc || mediaConfig.logos.official} 
                       alt={`${siteConfig.brand.name} Logo`} 
                       fill 
                       sizes="40px"

@@ -20,7 +20,7 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
 };
 
-export default function Footer() {
+export default function Footer({ logoSrc }: { logoSrc?: string } = {}) {
   const [contactInfo, setContactInfo] = useState({
     phoneDisplay: siteConfig.contact.phone.display,
     email: siteConfig.contact.email.general,
@@ -57,7 +57,7 @@ export default function Footer() {
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-sm shrink-0">
                   <div className="relative w-11 h-11 md:w-13 md:h-13">
                     <Image 
-                      src={mediaConfig.logos.official} 
+                      src={logoSrc || mediaConfig.logos.official} 
                       alt={`${siteConfig.brand.name} Official Logo`} 
                       fill 
                       sizes="(max-width: 768px) 44px, 52px"
