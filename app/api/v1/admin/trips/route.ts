@@ -67,21 +67,37 @@ export async function GET(request: Request) {
   } catch (err: unknown) {
     console.warn("[ADMIN TRIPS LIST DB FALLBACK]: Falling back to static catalogue:", err);
     const { allTrips } = await import("@/data/trips");
-    let fallbackTrips = allTrips.map((t, idx) => ({
-      id: t.id,
-      title: t.title,
-      slug: t.slug,
-      duration: t.duration,
-      price: t.price,
-      originalPrice: t.originalPrice,
-      isPublished: true,
-      isActive: true,
-      categoryId: t.category,
-      category: { id: t.category, title: t.category, name: t.category },
-      images: [{ id: `img-${t.id}`, imageUrl: t.image, isHero: true, sortOrder: 0 }],
-      _count: { departures: 4, enquiries: 0, wishlists: 0 },
-      sortOrder: idx + 1,
-    }));
+    let fallbackTrips = allTrips.map((t, idx) => {
+      const isSpiritual = Boolean(t.isSpiritual || t.subCategory === "spiritual");
+      const categoryId = isSpiritual ? "spiritual-one-day" : t.category;
+      const categoryTitle = isSpiritual
+        ? "Spiritual One Day Trips"
+        : t.category === "one-day"
+        ? "One Day Trips"
+        : t.category === "two-day"
+        ? "Two Day Trips"
+        : t.category === "three-day"
+        ? "Three Day Trips"
+        : t.category === "sunrise"
+        ? "Sunrise Treks"
+        : t.category;
+
+      return {
+        id: t.id,
+        title: t.title,
+        slug: t.slug,
+        duration: t.duration,
+        price: t.price,
+        originalPrice: t.originalPrice,
+        isPublished: true,
+        isActive: true,
+        categoryId,
+        category: { id: categoryId, title: categoryTitle, name: categoryTitle },
+        images: [{ id: `img-${t.id}`, imageUrl: t.image, isHero: true, sortOrder: 0 }],
+        _count: { departures: 4, enquiries: 0, wishlists: 0 },
+        sortOrder: idx + 1,
+      };
+    });
 
     const url = new URL(request.url);
     const search = url.searchParams.get("search")?.toLowerCase().trim();

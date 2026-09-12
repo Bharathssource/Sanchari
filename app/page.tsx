@@ -2,7 +2,7 @@ import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/home/Hero";
 import CategoryCards from "@/components/home/CategoryCards";
 import FeaturedUpcomingDepartures from "@/components/home/FeaturedUpcomingDepartures";
-import FeaturedSunriseTreks from "@/components/home/FeaturedSunriseTreks";
+import FeaturedSpiritualTrips from "@/components/home/FeaturedSpiritualTrips";
 import FeaturedOneDayTrips from "@/components/home/FeaturedOneDayTrips";
 import FeaturedTwoDayTrips from "@/components/home/FeaturedTwoDayTrips";
 import FeaturedThreeDayTrips from "@/components/home/FeaturedThreeDayTrips";
@@ -14,41 +14,69 @@ import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import PromotionalNoticeBar from "@/components/home/PromotionalNoticeBar";
 import {
   getUpcomingDepartures,
-  getSunriseTrips,
+  getSpiritualTrips,
   getOneDayTrips,
   getTwoDayTrips,
   getThreeDayTrips,
 } from "@/lib/packages";
-import { getHomepageSections, getPromotionalBanners } from "@/lib/admin-cms";
+import {
+  getHomepageSections,
+  getHomepageHeroBanners,
+  getHomepageBannerSettings,
+  getPromotionalBanners,
+  getSiteLogo,
+} from "@/lib/admin-cms";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const [
     upcomingTrips,
-    sunriseTrips,
+    spiritualTrips,
     oneDayTrips,
     twoDayTrips,
     threeDayTrips,
     rawSections,
+    heroBanners,
+    bannerSettings,
     banners,
+    siteLogo,
   ] = await Promise.all([
     getUpcomingDepartures(),
-    getSunriseTrips(),
+    getSpiritualTrips(),
     getOneDayTrips(),
     getTwoDayTrips(),
     getThreeDayTrips(),
     getHomepageSections(),
+    getHomepageHeroBanners(),
+    getHomepageBannerSettings(),
     getPromotionalBanners(),
+    getSiteLogo(),
   ]);
 
   const sections = [...rawSections].sort((a, b) => a.order - b.order);
+  const activeHeroSlides = heroBanners
+    .filter((b) => b.isActive !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const activeBanners = banners.filter((b) => b.isActive);
+
+  // Check if sections already contains individual package sections
+  const hasGranularSections = sections.some(
+    (s) =>
+      s.id === "upcoming" ||
+      s.id === "spiritual_one_day" ||
+      s.id === "one_day" ||
+      s.id === "two_day" ||
+      s.id === "three_day"
+  );
 
   return (
     <main className="relative min-h-screen bg-sanchari-bg text-sanchari-text font-sans antialiased overflow-x-hidden">
-      {/* Dynamic Header with Integrated Promotional Announcement Notice Banner */}
-      <Navbar noticeBar={<PromotionalNoticeBar banners={activeBanners} />} />
+      {/* Dynamic Header with Integrated Promotional Announcement Notice Banner & Dynamic Logo */}
+      <Navbar
+        noticeBar={<PromotionalNoticeBar banners={activeBanners} />}
+        logoSrc={siteLogo}
+      />
 
       {/* Dynamic Homepage Sections */}
       {sections.map((section) => {
@@ -59,27 +87,61 @@ export default async function Home() {
             return (
               <div key={section.id}>
                 <HomepageVideo />
-                <Hero />
+                <Hero
+                  slides={activeHeroSlides}
+                  autoSlideInterval={bannerSettings.autoSlideInterval}
+                />
+              </div>
+            );
+
+          case "categories":
+            return (
+              <div key={section.id}>
+                <CategoryCards />
               </div>
             );
 
           case "explore":
+            // Backward compatibility for legacy explore section
             return (
               <div key={section.id}>
                 <CategoryCards />
-                {sections.find((s) => s.id === "upcoming")?.isVisible !== false && (
-                  <FeaturedUpcomingDepartures trips={upcomingTrips} />
+                {!hasGranularSections && (
+                  <>
+                    <FeaturedUpcomingDepartures trips={upcomingTrips} />
+                    <FeaturedSpiritualTrips trips={spiritualTrips} />
+                    <FeaturedOneDayTrips trips={oneDayTrips} />
+                    <FeaturedTwoDayTrips trips={twoDayTrips} />
+                    <FeaturedThreeDayTrips trips={threeDayTrips} />
+                  </>
                 )}
-                <FeaturedSunriseTreks trips={sunriseTrips} />
-                <FeaturedOneDayTrips trips={oneDayTrips} />
-                <FeaturedTwoDayTrips trips={twoDayTrips} />
-                <FeaturedThreeDayTrips trips={threeDayTrips} />
               </div>
             );
 
           case "upcoming":
-            // Positioned directly after Explore by Travel Style and before Sunrise Treks
-            return null;
+            return (
+              <FeaturedUpcomingDepartures key={section.id} trips={upcomingTrips} />
+            );
+
+          case "spiritual_one_day":
+            return (
+              <FeaturedSpiritualTrips key={section.id} trips={spiritualTrips} />
+            );
+
+          case "one_day":
+            return (
+              <FeaturedOneDayTrips key={section.id} trips={oneDayTrips} />
+            );
+
+          case "two_day":
+            return (
+              <FeaturedTwoDayTrips key={section.id} trips={twoDayTrips} />
+            );
+
+          case "three_day":
+            return (
+              <FeaturedThreeDayTrips key={section.id} trips={threeDayTrips} />
+            );
 
           case "promo_banner":
             return (
@@ -90,7 +152,7 @@ export default async function Home() {
             );
 
           case "search":
-            // Integrated inside Hero by default
+            // Integrated inside Hero / SearchBar by default
             return null;
 
           default:

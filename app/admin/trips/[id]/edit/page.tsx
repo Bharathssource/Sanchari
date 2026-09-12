@@ -66,8 +66,12 @@ export default async function EditTripPage({ params }: EditTripPageProps) {
           ? staticTrip.pickupLocationsList.map((p, i: number) => ({ locationName: p.location, pickupTime: p.time, sortOrder: i }))
           : staticTrip.pickup?.map((p: string, i: number) => ({ locationName: p, pickupTime: "06:00 AM", sortOrder: i })) || [],
         notes: staticTrip.notes?.map((n: string, i: number) => ({ noteText: n, sortOrder: i })) || [],
-        category: { id: staticTrip.category, title: staticTrip.category, name: staticTrip.category },
-        categoryId: staticTrip.category,
+        category: {
+          id: (staticTrip.isSpiritual || staticTrip.subCategory === "spiritual") ? "spiritual-one-day" : staticTrip.category,
+          title: (staticTrip.isSpiritual || staticTrip.subCategory === "spiritual") ? "Spiritual One Day Trips" : staticTrip.category,
+          name: (staticTrip.isSpiritual || staticTrip.subCategory === "spiritual") ? "Spiritual One Day Trips" : staticTrip.category,
+        },
+        categoryId: (staticTrip.isSpiritual || staticTrip.subCategory === "spiritual") ? "spiritual-one-day" : staticTrip.category,
         isPublished: true,
         isActive: true,
       };

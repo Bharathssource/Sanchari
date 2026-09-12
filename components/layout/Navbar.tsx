@@ -12,7 +12,13 @@ import { useCart } from "@/lib/cart-context";
 import { siteConfig } from "@/data/site-config";
 import { mediaConfig } from "@/data/media-config";
 
-export default function Navbar({ noticeBar }: { noticeBar?: React.ReactNode } = {}) {
+export default function Navbar({
+  noticeBar,
+  logoSrc,
+}: {
+  noticeBar?: React.ReactNode;
+  logoSrc?: string;
+} = {}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -98,7 +104,7 @@ export default function Navbar({ noticeBar }: { noticeBar?: React.ReactNode } = 
             >
               <div className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-9 lg:w-9 xl:h-12 xl:w-12 2xl:h-[54px] 2xl:w-[54px]">
                 <Image 
-                  src={mediaConfig.logos.official} 
+                  src={logoSrc || mediaConfig.logos.official} 
                   alt={`${siteConfig.brand.name} Official Logo`} 
                   fill 
                   sizes="(max-width: 640px) 32px, (max-width: 1024px) 36px, (max-width: 1280px) 48px, 54px"

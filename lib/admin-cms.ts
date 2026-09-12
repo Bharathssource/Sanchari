@@ -116,78 +116,231 @@ export async function getAdminActivity(limit = 20): Promise<ActivityItem[]> {
 export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSection[] = [
   {
     id: "hero",
-    title: "Cinematic Hero & Brand Video",
-    type: "hero_video",
+    title: "Cinematic Hero & Banner Slider",
+    type: "hero_slider",
     isVisible: true,
     order: 1,
-    badge: "Core Header",
-    description: "Full-screen cinematic intro video with tagline and direct call to action.",
+    badge: "Hero Banner",
+    description: "Cinematic intro video and dual-banner automatic slider (Banner 1 & Banner 3).",
   },
   {
-    id: "search",
-    title: "Trip Search & Departure Date Selector",
-    type: "departure_selector",
+    id: "categories",
+    title: "Explore by Travel Style",
+    type: "category_cards",
     isVisible: true,
     order: 2,
-    badge: "Interactive Booking",
-    description: "Allows customers to filter and book by date, location, and category.",
-  },
-  {
-    id: "explore",
-    title: "Explore Trips by Duration & Theme",
-    type: "category_tabs",
-    isVisible: true,
-    order: 3,
-    badge: "Main Catalogue",
-    description: "Displays One-Day, Two-Day, Three-Day, and Sunrise trek cards.",
+    badge: "Travel Styles",
+    description: "Visual navigation cards for One Day, Two Day, Three Day, Sunrise, and Upcoming.",
   },
   {
     id: "upcoming",
-    title: "Upcoming Confirmed Departures",
+    title: "Upcoming Departures",
     type: "upcoming_departures",
     isVisible: true,
-    order: 4,
+    order: 3,
     badge: "Live Batches",
     description: "Curated upcoming departure batches with live seat availability.",
   },
   {
-    id: "promo_banner",
-    title: "Special Weekend Promotional Banner",
-    type: "promotional_banner",
+    id: "spiritual_one_day",
+    title: "Spiritual One Day Trips",
+    type: "spiritual_trips",
+    isVisible: true,
+    order: 4,
+    badge: "Sacred Heritage",
+    description: "Standalone showcase of 3 sacred temple and spiritual journeys from Bangalore.",
+  },
+  {
+    id: "one_day",
+    title: "One Day Trips",
+    type: "one_day_trips",
     isVisible: true,
     order: 5,
-    badge: "Special Offer",
-    description: "Highlight special seasonal trips, festival offers, or group discounts.",
+    badge: "Day Escapes",
+    description: "Standard day-long retreats and nature getaways.",
+  },
+  {
+    id: "two_day",
+    title: "Two Day Trips",
+    type: "two_day_trips",
+    isVisible: true,
+    order: 6,
+    badge: "Weekend Immersions",
+    description: "Weekend trekking and beach camping packages (2 Days / 1 Night).",
+  },
+  {
+    id: "three_day",
+    title: "Three Day Trips",
+    type: "three_day_trips",
+    isVisible: true,
+    order: 7,
+    badge: "Extended Expeditions",
+    description: "Comprehensive 3 Days / 2 Nights expeditions.",
+  },
+  {
+    id: "promo_banner",
+    title: "Customized Trips & Booking CTA",
+    type: "promotional_banner",
+    isVisible: true,
+    order: 8,
+    badge: "Custom Tours",
+    description: "Private group and corporate customized tour enquiry section.",
   },
 ];
+
+let inMemoryHomepageSections: HomepageSection[] = [...DEFAULT_HOMEPAGE_SECTIONS];
 
 export async function getHomepageSections(): Promise<HomepageSection[]> {
   try {
     const setting = await prisma.siteSetting.findUnique({
       where: { key: "homepage_sections" },
     });
-    if (!setting?.value) return DEFAULT_HOMEPAGE_SECTIONS;
-    return JSON.parse(setting.value);
+    if (setting?.value) {
+      const parsed = JSON.parse(setting.value);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        inMemoryHomepageSections = parsed;
+        return parsed;
+      }
+    }
   } catch {
-    return DEFAULT_HOMEPAGE_SECTIONS;
+    // Database offline or query error
   }
+  return inMemoryHomepageSections;
 }
 
 export async function saveHomepageSections(sections: HomepageSection[]): Promise<void> {
-  await prisma.siteSetting.upsert({
-    where: { key: "homepage_sections" },
-    update: { value: JSON.stringify(sections) },
-    create: {
-      key: "homepage_sections",
-      value: JSON.stringify(sections),
-      category: "content",
-      description: "Visual ordering and visibility of homepage sections",
-    },
-  });
+  inMemoryHomepageSections = sections;
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: "homepage_sections" },
+      update: { value: JSON.stringify(sections) },
+      create: {
+        key: "homepage_sections",
+        value: JSON.stringify(sections),
+        category: "content",
+        description: "Visual ordering and visibility of homepage sections",
+      },
+    });
+  } catch (err) {
+    console.warn("[ADMIN CMS] DB offline, saved homepage sections to memory cache:", err);
+  }
 }
 
 // -------------------------------------------------------------
-// 3. PROMOTIONAL BANNERS
+// 3. HOMEPAGE HERO BANNER SLIDER
+// -------------------------------------------------------------
+import { BannerSlide } from "@/data/media-config";
+
+export const DEFAULT_HERO_SLIDES: BannerSlide[] = [
+  {
+    id: "banner-1",
+    src: "/images/banners/banner1.jpeg",
+    alt: "Journeys That Stay With You Forever - Sanchari Wander. Discover. Connect.",
+    href: "/upcoming",
+    width: 1365,
+    height: 768,
+    isActive: true,
+    order: 1,
+  },
+  {
+    id: "banner-3",
+    src: "/images/banners/banner3.png",
+    alt: "Sanchari Expeditions — Explore Unseen Trails & Scenic Escapes",
+    href: "/upcoming",
+    width: 1920,
+    height: 819,
+    isActive: true,
+    order: 2,
+  },
+  {
+    id: "banner-2",
+    src: "/images/banners/banner2.jpeg",
+    alt: "Solo, Couple or Friends - Every Journey, Perfectly Yours - Sanchari Count Memories Not Years",
+    href: "/upcoming",
+    width: 1600,
+    height: 677,
+    isActive: false, // Banner 2 is disabled per client master change
+    order: 3,
+  },
+];
+
+let inMemoryHeroSlides: BannerSlide[] = [...DEFAULT_HERO_SLIDES];
+let inMemoryBannerSettings: { autoSlideInterval: number } = { autoSlideInterval: 5000 };
+
+export async function getHomepageHeroBanners(): Promise<BannerSlide[]> {
+  try {
+    const setting = await prisma.siteSetting.findUnique({
+      where: { key: "homepage_hero_banners" },
+    });
+    if (setting?.value) {
+      const parsed = JSON.parse(setting.value);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        inMemoryHeroSlides = parsed;
+        return parsed;
+      }
+    }
+  } catch {
+    // Database offline
+  }
+  return inMemoryHeroSlides;
+}
+
+export async function saveHomepageHeroBanners(slides: BannerSlide[]): Promise<void> {
+  inMemoryHeroSlides = slides;
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: "homepage_hero_banners" },
+      update: { value: JSON.stringify(slides) },
+      create: {
+        key: "homepage_hero_banners",
+        value: JSON.stringify(slides),
+        category: "content",
+        description: "Homepage dual-banner automatic slider configuration",
+      },
+    });
+  } catch (err) {
+    console.warn("[ADMIN CMS] DB offline, saved hero banners to memory cache:", err);
+  }
+}
+
+export async function getHomepageBannerSettings(): Promise<{ autoSlideInterval: number }> {
+  try {
+    const setting = await prisma.siteSetting.findUnique({
+      where: { key: "homepage_banner_settings" },
+    });
+    if (setting?.value) {
+      const parsed = JSON.parse(setting.value);
+      if (parsed && typeof parsed.autoSlideInterval === "number") {
+        inMemoryBannerSettings = parsed;
+        return parsed;
+      }
+    }
+  } catch {
+    // DB offline
+  }
+  return inMemoryBannerSettings;
+}
+
+export async function saveHomepageBannerSettings(settings: { autoSlideInterval: number }): Promise<void> {
+  inMemoryBannerSettings = settings;
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: "homepage_banner_settings" },
+      update: { value: JSON.stringify(settings) },
+      create: {
+        key: "homepage_banner_settings",
+        value: JSON.stringify(settings),
+        category: "content",
+        description: "Homepage banner slider interval and timing settings",
+      },
+    });
+  } catch (err) {
+    console.warn("[ADMIN CMS] DB offline, saved banner settings to memory cache:", err);
+  }
+}
+
+// -------------------------------------------------------------
+// 4. PROMOTIONAL NOTICE BANNERS (Header Notice Bar)
 // -------------------------------------------------------------
 export const DEFAULT_BANNERS: PromotionalBanner[] = [
   {
@@ -214,29 +367,42 @@ export const DEFAULT_BANNERS: PromotionalBanner[] = [
   },
 ];
 
+let inMemoryPromotionalBanners: PromotionalBanner[] = [...DEFAULT_BANNERS];
+
 export async function getPromotionalBanners(): Promise<PromotionalBanner[]> {
   try {
     const setting = await prisma.siteSetting.findUnique({
       where: { key: "promotional_banners" },
     });
-    if (!setting?.value) return DEFAULT_BANNERS;
-    return JSON.parse(setting.value);
+    if (setting?.value) {
+      const parsed = JSON.parse(setting.value);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        inMemoryPromotionalBanners = parsed;
+        return parsed;
+      }
+    }
   } catch {
-    return DEFAULT_BANNERS;
+    // Database offline
   }
+  return inMemoryPromotionalBanners;
 }
 
 export async function savePromotionalBanners(banners: PromotionalBanner[]): Promise<void> {
-  await prisma.siteSetting.upsert({
-    where: { key: "promotional_banners" },
-    update: { value: JSON.stringify(banners) },
-    create: {
-      key: "promotional_banners",
-      value: JSON.stringify(banners),
-      category: "marketing",
-      description: "Active website promotional banners and hero callouts",
-    },
-  });
+  inMemoryPromotionalBanners = banners;
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: "promotional_banners" },
+      update: { value: JSON.stringify(banners) },
+      create: {
+        key: "promotional_banners",
+        value: JSON.stringify(banners),
+        category: "marketing",
+        description: "Active website promotional banners and hero callouts",
+      },
+    });
+  } catch (err) {
+    console.warn("[ADMIN CMS] DB offline, saved promotional banners to memory cache:", err);
+  }
 }
 
 // -------------------------------------------------------------
@@ -276,20 +442,40 @@ export async function moveItemToTrash(item: Omit<TrashItem, "id" | "deletedAt">)
 }
 
 export async function removeItemFromTrash(trashId: string): Promise<TrashItem | null> {
-  const current = await getTrashItems();
-  const target = current.find((i) => i.id === trashId) || null;
-  const filtered = current.filter((i) => i.id !== trashId);
+  try {
+    const current = await getTrashItems();
+    const target = current.find((i) => i.id === trashId) || null;
+    const filtered = current.filter((i) => i.id !== trashId);
 
-  await prisma.siteSetting.upsert({
-    where: { key: "admin_trash_bin" },
-    update: { value: JSON.stringify(filtered) },
-    create: {
-      key: "admin_trash_bin",
-      value: JSON.stringify(filtered),
-      category: "admin",
-      description: "Safely soft-deleted items available for restore",
-    },
-  });
+    await prisma.siteSetting.upsert({
+      where: { key: "admin_trash_bin" },
+      update: { value: JSON.stringify(filtered) },
+      create: {
+        key: "admin_trash_bin",
+        value: JSON.stringify(filtered),
+        category: "admin",
+        description: "Safely soft-deleted items available for restore",
+      },
+    });
 
-  return target;
+    return target;
+  } catch {
+    return null;
+  }
 }
+
+// -------------------------------------------------------------
+// 5. BRANDING / SITE LOGO & FAVICON
+// -------------------------------------------------------------
+export async function getSiteLogo(): Promise<string> {
+  try {
+    const setting = await prisma.siteSetting.findUnique({
+      where: { key: "siteLogo" },
+    });
+    if (setting?.value) return setting.value;
+  } catch {
+    // Database offline
+  }
+  return "/logo/official-logo.png";
+}
+

@@ -3,6 +3,10 @@ import { requireAdmin } from "@/lib/admin-auth";
 import {
   getPromotionalBanners,
   savePromotionalBanners,
+  getHomepageHeroBanners,
+  saveHomepageHeroBanners,
+  getHomepageBannerSettings,
+  saveHomepageBannerSettings,
   logAdminActivity,
   PromotionalBanner,
 } from "@/lib/admin-cms";
@@ -14,8 +18,19 @@ export async function GET(request: Request) {
   }
 
   try {
-    const banners = await getPromotionalBanners();
-    return NextResponse.json({ banners }, { status: 200 });
+    const [banners, heroBanners, bannerSettings] = await Promise.all([
+      getPromotionalBanners(),
+      getHomepageHeroBanners(),
+      getHomepageBannerSettings(),
+    ]);
+    return NextResponse.json(
+      {
+        banners,
+        heroBanners,
+        autoSlideInterval: bannerSettings.autoSlideInterval,
+      },
+      { status: 200 }
+    );
   } catch (err: unknown) {
     console.error("[ADMIN BANNERS GET ERROR]:", err);
     return NextResponse.json({ error: "Failed to load banners." }, { status: 500 });
@@ -79,17 +94,34 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const { banners } = body;
+    const { banners, heroBanners, autoSlideInterval } = body;
 
-    if (!Array.isArray(banners)) {
-      return NextResponse.json({ error: "Banners must be an array." }, { status: 400 });
+    if (Array.isArray(banners)) {
+      await savePromotionalBanners(banners);
+    }
+    if (Array.isArray(heroBanners)) {
+      await saveHomepageHeroBanners(heroBanners);
+    }
+    if (typeof autoSlideInterval === "number") {
+      await saveHomepageBannerSettings({ autoSlideInterval });
     }
 
-    await savePromotionalBanners(banners);
-    await logAdminActivity("Updated Banners", auth.user.name);
+    await logAdminActivity("Updated Banners & Hero Slider", auth.user.name);
+
+    const [updatedBanners, updatedHeroBanners, updatedSettings] = await Promise.all([
+      getPromotionalBanners(),
+      getHomepageHeroBanners(),
+      getHomepageBannerSettings(),
+    ]);
 
     return NextResponse.json(
-      { success: true, message: "Banners updated successfully.", banners },
+      {
+        success: true,
+        message: "Banners updated successfully.",
+        banners: updatedBanners,
+        heroBanners: updatedHeroBanners,
+        autoSlideInterval: updatedSettings.autoSlideInterval,
+      },
       { status: 200 }
     );
   } catch (err: unknown) {

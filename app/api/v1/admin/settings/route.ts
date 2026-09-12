@@ -2,6 +2,23 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logAdminActivity } from "@/lib/admin-cms";
+import { siteConfig } from "@/data/site-config";
+import { mediaConfig } from "@/data/media-config";
+
+let inMemorySettings: Record<string, string> = {
+  siteName: siteConfig.brand.name,
+  siteTagline: siteConfig.brand.tagline,
+  siteLogo: mediaConfig.logos.official || "/logo/official-logo.png",
+  siteFavicon: "/favicon.ico",
+  contactPhone: siteConfig.contact.phone.display,
+  contactWhatsapp: siteConfig.contact.phone.display,
+  contactEmail: siteConfig.contact.email.general,
+  instagramUrl:
+    siteConfig.socialLinks.find((s) => s.code === "Instagram")?.url ||
+    "https://www.instagram.com/sancharix.in/",
+  youtubeUrl: "",
+  facebookUrl: "",
+};
 
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
@@ -14,26 +31,16 @@ export async function GET(request: Request) {
       orderBy: { key: "asc" },
     });
 
-    const settingsMap: Record<string, string> = {};
+    const settingsMap: Record<string, string> = { ...inMemorySettings };
     for (const s of rawSettings) {
       settingsMap[s.key] = s.value;
     }
 
+    inMemorySettings = settingsMap;
     return NextResponse.json({ settings: settingsMap, raw: rawSettings }, { status: 200 });
   } catch (err: unknown) {
-    console.warn("[ADMIN SETTINGS GET DB FALLBACK]: Returning siteConfig defaults:", err);
-    const { siteConfig } = await import("@/data/site-config");
-    const settingsMap: Record<string, string> = {
-      siteName: siteConfig.brand.name,
-      siteTagline: siteConfig.brand.tagline,
-      contactPhone: siteConfig.contact.phone.display,
-      contactWhatsapp: siteConfig.contact.phone.display,
-      contactEmail: siteConfig.contact.email.general,
-      instagramUrl: siteConfig.socialLinks.find((s) => s.code === "Instagram")?.url || "https://www.instagram.com/sancharix.in/",
-      youtubeUrl: "",
-      facebookUrl: "",
-    };
-    return NextResponse.json({ settings: settingsMap, raw: [] }, { status: 200 });
+    console.warn("[ADMIN SETTINGS GET DB FALLBACK]: Returning memory / siteConfig defaults:", err);
+    return NextResponse.json({ settings: inMemorySettings, raw: [] }, { status: 200 });
   }
 }
 
@@ -51,19 +58,31 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Settings object required." }, { status: 400 });
     }
 
-    // Upsert each key
-    for (const [key, val] of Object.entries(settings)) {
-      if (typeof val === "string") {
-        await prisma.siteSetting.upsert({
-          where: { key },
-          update: { value: val },
-          create: {
-            key,
-            value: val,
-            category: key.includes("whatsapp") || key.includes("phone") || key.includes("email") ? "contact" : "general",
-          },
-        });
+    // Merge into memory cache
+    inMemorySettings = { ...inMemorySettings, ...settings };
+
+    // Upsert each key to DB if reachable
+    try {
+      for (const [key, val] of Object.entries(settings)) {
+        if (typeof val === "string") {
+          await prisma.siteSetting.upsert({
+            where: { key },
+            update: { value: val },
+            create: {
+              key,
+              value: val,
+              category:
+                key.includes("whatsapp") || key.includes("phone") || key.includes("email")
+                  ? "contact"
+                  : key.includes("logo") || key.includes("icon") || key.includes("media")
+                  ? "media"
+                  : "general",
+            },
+          });
+        }
       }
+    } catch (dbErr) {
+      console.warn("[ADMIN SETTINGS PUT DB FALLBACK]: Saved to memory cache:", dbErr);
     }
 
     await logAdminActivity(
@@ -73,7 +92,7 @@ export async function PUT(request: Request) {
     );
 
     return NextResponse.json(
-      { success: true, message: "Website settings updated successfully." },
+      { success: true, message: "Website settings updated successfully.", settings: inMemorySettings },
       { status: 200 }
     );
   } catch (err: unknown) {

@@ -21,6 +21,8 @@ export interface BannerSlide {
   href: string;
   width: number;
   height: number;
+  isActive?: boolean;
+  order?: number;
 }
 
 export interface MediaConfig {
@@ -39,6 +41,7 @@ export interface MediaConfig {
   banners: {
     banner1: string;
     banner2: string;
+    banner3: string;
     slides: BannerSlide[];
   };
   promo: {
@@ -72,6 +75,7 @@ export const mediaConfig: MediaConfig = {
   banners: {
     banner1: "/images/banners/banner1.jpeg",
     banner2: "/images/banners/banner2.jpeg",
+    banner3: "/images/banners/banner3.png",
     slides: [
       {
         id: "banner-1",
@@ -80,14 +84,18 @@ export const mediaConfig: MediaConfig = {
         href: "/upcoming",
         width: 1365,
         height: 768,
+        isActive: true,
+        order: 1,
       },
       {
-        id: "banner-2",
-        src: "/images/banners/banner2.jpeg",
-        alt: "Solo, Couple or Friends - Every Journey, Perfectly Yours - Sanchari Count Memories Not Years",
+        id: "banner-3",
+        src: "/images/banners/banner3.png",
+        alt: "Sanchari Expeditions — Explore Unseen Trails & Scenic Escapes",
         href: "/upcoming",
-        width: 1600,
-        height: 677,
+        width: 1920,
+        height: 819,
+        isActive: true,
+        order: 2,
       },
     ],
   },
