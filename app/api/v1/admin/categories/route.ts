@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { logAdminActivity, globalForCms, AdminCategoryItem } from "@/lib/admin-cms";
+import { logAdminActivity, globalForCms, AdminCategoryItem, isProductionDatabaseEnforced } from "@/lib/admin-cms";
 
 type InMemoryCategory = AdminCategoryItem;
 
@@ -93,6 +93,10 @@ export async function POST(request: Request) {
 
       return NextResponse.json({ success: true, category }, { status: 201 });
     } catch (dbErr) {
+      if (isProductionDatabaseEnforced()) {
+        console.error("[ADMIN CATEGORY CREATE DB ERROR]:", dbErr);
+        throw dbErr;
+      }
       console.warn("[ADMIN CATEGORY CREATE DB FALLBACK]: Saving to in-memory categories cache:", dbErr);
       const store = getCategoriesStore();
       const existsInMemory = store.some((c) => c.slug === slug || c.id === slug);
@@ -175,6 +179,10 @@ export async function PUT(request: Request) {
 
       return NextResponse.json({ success: true, category: updated }, { status: 200 });
     } catch (dbErr) {
+      if (isProductionDatabaseEnforced()) {
+        console.error("[ADMIN CATEGORY UPDATE DB ERROR]:", dbErr);
+        throw dbErr;
+      }
       console.warn("[ADMIN CATEGORY UPDATE DB FALLBACK]: Updating in-memory categories cache:", dbErr);
       const store = getCategoriesStore();
       const catIndex = store.findIndex((c) => c.id === id);
@@ -247,6 +255,10 @@ export async function DELETE(request: Request) {
         { status: 200 }
       );
     } catch (dbErr) {
+      if (isProductionDatabaseEnforced()) {
+        console.error("[ADMIN CATEGORY DELETE DB ERROR]:", dbErr);
+        throw dbErr;
+      }
       console.warn("[ADMIN CATEGORY DELETE DB FALLBACK]: Deleting from in-memory categories cache:", dbErr);
       const store = getCategoriesStore();
       const cat = store.find((c) => c.id === id);

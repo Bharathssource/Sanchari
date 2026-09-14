@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { logAdminActivity, moveItemToTrash } from "@/lib/admin-cms";
+import { logAdminActivity, moveItemToTrash, isProductionDatabaseEnforced } from "@/lib/admin-cms";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -250,6 +250,10 @@ export async function PUT(request: Request, { params }: RouteParams) {
       { status: 200 }
     );
   } catch (err: unknown) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN TRIP UPDATE DB ERROR]:", err);
+      return NextResponse.json({ error: "Failed to update trip." }, { status: 500 });
+    }
     console.warn("[ADMIN TRIP UPDATE DB FALLBACK]: Simulating save in preview mode:", err);
     const { id } = await params;
     const body = await request.json().catch(() => ({}));

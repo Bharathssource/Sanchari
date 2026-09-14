@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { logAdminActivity, getMaintenanceSettings, saveMaintenanceSettings } from "@/lib/admin-cms";
+import { logAdminActivity, getMaintenanceSettings, saveMaintenanceSettings, isProductionDatabaseEnforced } from "@/lib/admin-cms";
 import { siteConfig } from "@/data/site-config";
 import { mediaConfig } from "@/data/media-config";
 
@@ -92,6 +92,10 @@ export async function PUT(request: Request) {
         }
       }
     } catch (dbErr) {
+      if (isProductionDatabaseEnforced()) {
+        console.error("[ADMIN SETTINGS PUT DB ERROR]:", dbErr);
+        throw dbErr;
+      }
       console.warn("[ADMIN SETTINGS PUT DB FALLBACK]: Saved to memory cache:", dbErr);
     }
 

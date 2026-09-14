@@ -1,6 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import { BannerSlide } from "@/data/media-config";
 
+/**
+ * Determines whether database persistence failures must re-throw in production.
+ * In live production deployments, database writes MUST never silently fall back
+ * to in-memory state. In development and Playwright test runs, in-memory fallback
+ * is preserved so tests and local preview functions remain fully operational without DB.
+ */
+export function isProductionDatabaseEnforced(): boolean {
+  return process.env.NODE_ENV === "production" && !process.env.PLAYWRIGHT_TEST;
+}
+
 
 // -------------------------------------------------------------
 // 1. DATA MODELS & INTERFACES
@@ -345,6 +355,10 @@ export async function saveHomepageSections(sections: HomepageSection[]): Promise
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for homepage sections:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, saved homepage sections to memory cache:", err);
   }
 }
@@ -430,6 +444,10 @@ export async function saveCustomPages(pages: CustomPage[]): Promise<void> {
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for custom pages:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, saved custom pages to memory cache:", err);
   }
 }
@@ -485,6 +503,10 @@ export async function saveNavigationItems(items: NavigationItem[]): Promise<void
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for navigation items:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, saved navigation items to disk cache:", err);
   }
 }
@@ -580,6 +602,10 @@ export async function saveHomepageHeroBanners(slides: ScheduledBannerSlide[]): P
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for hero banners:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, saved hero banners to memory cache:", err);
   }
 }
@@ -616,6 +642,10 @@ export async function saveHomepageBannerSettings(settings: { autoSlideInterval: 
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for banner settings:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, saved banner settings to memory cache:", err);
   }
 }
@@ -683,6 +713,10 @@ export async function savePromotionalBanners(banners: PromotionalBanner[]): Prom
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for promotional banners:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, saved promotional banners to memory cache:", err);
   }
 }
@@ -711,16 +745,24 @@ export async function moveItemToTrash(item: Omit<TrashItem, "id" | "deletedAt">)
   };
 
   const updated = [newTrashItem, ...current].slice(0, 100);
-  await prisma.siteSetting.upsert({
-    where: { key: "admin_trash_bin" },
-    update: { value: JSON.stringify(updated) },
-    create: {
-      key: "admin_trash_bin",
-      value: JSON.stringify(updated),
-      category: "admin",
-      description: "Safely soft-deleted items available for restore",
-    },
-  });
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: "admin_trash_bin" },
+      update: { value: JSON.stringify(updated) },
+      create: {
+        key: "admin_trash_bin",
+        value: JSON.stringify(updated),
+        category: "admin",
+        description: "Safely soft-deleted items available for restore",
+      },
+    });
+  } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for trash bin:", err);
+      throw err;
+    }
+    console.warn("[ADMIN CMS] DB offline, unable to persist trash bin item:", err);
+  }
 }
 
 export async function removeItemFromTrash(trashId: string): Promise<TrashItem | null> {
@@ -741,7 +783,12 @@ export async function removeItemFromTrash(trashId: string): Promise<TrashItem | 
     });
 
     return target;
-  } catch {
+  } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for trash bin remove:", err);
+      throw err;
+    }
+    console.warn("[ADMIN CMS] DB offline, unable to persist trash bin remove:", err);
     return null;
   }
 }
@@ -801,6 +848,10 @@ export async function saveMaintenanceSettings(settings: MaintenanceSettings): Pr
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for maintenance mode:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, unable to persist maintenance mode:", err);
   }
 }
@@ -862,6 +913,10 @@ export async function addCustomerNote(
       },
     });
   } catch (err) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN CMS CRITICAL] Database write failure in production for customer note:", err);
+      throw err;
+    }
     console.warn("[ADMIN CMS] DB offline, customer note saved in memory cache:", err);
   }
 

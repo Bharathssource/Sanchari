@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 
+process.env.PLAYWRIGHT_TEST = "true";
+
 // Load .env variables for tests if present
 try {
   const envPath = path.resolve(__dirname, ".env");
@@ -63,5 +65,8 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120 * 1000,
+    env: {
+      PLAYWRIGHT_TEST: "true",
+    },
   },
 });
