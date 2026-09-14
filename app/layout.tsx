@@ -21,12 +21,12 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sanchari.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sanchari.in"),
   title: "Sanchari | Count Memories, Not Years",
   description: "Curated premium travel experiences across Karnataka, Kerala and beyond. Count memories, not years.",
   icons: {
-    icon: "/logo/logo.svg",
-    apple: "/logo/logo.svg",
+    icon: "/favicon.ico",
+    apple: "/logo/official-logo.png",
   },
   openGraph: {
     title: "Sanchari | Count Memories, Not Years",
