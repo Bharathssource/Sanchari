@@ -181,8 +181,9 @@ export async function POST(request: Request) {
           shortDescription: shortDescription || null,
           badge: badge || null,
           isPublished: Boolean(isPublished),
+          isFeatured: Boolean(body.isFeatured),
           isActive: true,
-          sortOrder: 0,
+          sortOrder: Number(body.sortOrder) || 0,
         },
       });
 
@@ -253,6 +254,17 @@ export async function POST(request: Request) {
             locationName: typeof p === "string" ? p : p.locationName || p.name || "",
             pickupTime: typeof p === "string" ? "06:00 AM" : p.pickupTime || p.time || "06:00 AM",
             landmark: typeof p === "string" ? null : p.landmark || null,
+            sortOrder: idx,
+          })),
+        });
+      }
+
+      const droppingItems = (body.droppingPoints && Array.isArray(body.droppingPoints)) ? body.droppingPoints : [];
+      if (droppingItems.length > 0) {
+        await tx.tripDroppingPoint.createMany({
+          data: droppingItems.map((dp: string | { locationName?: string }, idx: number) => ({
+            tripId: trip.id,
+            locationName: typeof dp === "string" ? dp : dp.locationName || "",
             sortOrder: idx,
           })),
         });

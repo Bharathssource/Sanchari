@@ -12,14 +12,23 @@ import { useCart } from "@/lib/cart-context";
 import { siteConfig } from "@/data/site-config";
 import { mediaConfig } from "@/data/media-config";
 
+export interface NavItemProp {
+  name: string;
+  href: string;
+  isVisible?: boolean;
+  isExternal?: boolean;
+}
+
 export default function Navbar({
   noticeBar,
   logoSrc,
   logoHref,
+  navItems,
 }: {
   noticeBar?: React.ReactNode;
   logoSrc?: string;
   logoHref?: string;
+  navItems?: NavItemProp[];
 } = {}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -81,13 +90,18 @@ export default function Navbar({
     };
   }, [isMobileMenuOpen]);
 
-  const navLinks = [
+  const defaultNavLinks = [
     { name: "One Day Trips", href: "/one-day-trips" },
     { name: "Two Day Trips", href: "/two-day-trips" },
     { name: "Three Day Trips", href: "/three-day-trips" },
     { name: "Sunrise Treks", href: "/sunrise-treks" },
     { name: "Upcoming Departures", href: "/upcoming" },
   ];
+
+  const activeNavLinks =
+    navItems && navItems.length > 0
+      ? navItems.filter((item) => item.isVisible !== false)
+      : defaultNavLinks;
 
   const isHomepage = pathname === "/";
 
@@ -152,7 +166,7 @@ export default function Navbar({
 
           {/* Desktop Navigation Links with Generous Breathing Room */}
           <nav className="hidden lg:flex items-center gap-1 lg:gap-1.5 xl:gap-3 2xl:gap-5 ml-1 lg:ml-1.5 xl:ml-3">
-            {navLinks.map((link) => {
+            {activeNavLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link 
@@ -351,7 +365,7 @@ export default function Navbar({
               </Link>
 
               <div className="flex flex-col gap-4">
-                {navLinks.map((link) => (
+                {activeNavLinks.map((link) => (
                   <Link 
                     key={link.name} 
                     href={link.href}

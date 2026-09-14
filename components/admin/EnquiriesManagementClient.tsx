@@ -15,6 +15,7 @@ import {
   ArrowRight,
   Loader2,
   Filter,
+  Download,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
 
@@ -109,10 +110,66 @@ export default function EnquiriesManagementClient() {
     return matchesSearch && matchesStatus;
   });
 
+  const exportToCsv = () => {
+    if (filteredEnquiries.length === 0) {
+      showToast("No enquiries to export.", "info");
+      return;
+    }
+
+    const headers = [
+      "ID",
+      "Full Name",
+      "Phone Number",
+      "Email Address",
+      "Trip Package",
+      "Travel Date",
+      "Guests Count",
+      "Notes / Request",
+      "Pipeline Status",
+      "Submitted At",
+    ];
+
+    const escapeCell = (val: string | number | undefined | null) => {
+      if (val === undefined || val === null) return '""';
+      const str = String(val).replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
+    const rows = filteredEnquiries.map((e) => [
+      escapeCell(e.id),
+      escapeCell(e.name),
+      escapeCell(e.phone),
+      escapeCell(e.email),
+      escapeCell(e.trip?.title || "General Enquiry"),
+      escapeCell(e.preferredDate || "Not Specified"),
+      escapeCell(e.numGuests || 1),
+      escapeCell(e.message || ""),
+      escapeCell(e.status),
+      escapeCell(e.createdAt),
+    ]);
+
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute(
+      "download",
+      `sanchari-enquiries-${new Date().toISOString().split("T")[0]}.csv`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showToast("Enquiries exported to CSV successfully! 📥", "success");
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-3xl p-6 border border-[#0F3D2E]/10 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold tracking-widest text-[#D4AF37] uppercase">
@@ -122,13 +179,22 @@ export default function EnquiriesManagementClient() {
               {enquiries.length} Total
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-black text-[#0F3D2E] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-serif font-black text-[#0F3D2E] tracking-tight mt-1">
             Customer Inquiries & Leads
           </h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
             Tap the WhatsApp button on any customer to start a chat on your phone instantly.
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={exportToCsv}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#0F3D2E] hover:bg-gray-50 shadow-xs transition-colors cursor-pointer shrink-0"
+        >
+          <Download size={14} className="text-[#D4AF37]" />
+          <span>Export to CSV</span>
+        </button>
       </div>
 
       {/* Tabs / Filters */}

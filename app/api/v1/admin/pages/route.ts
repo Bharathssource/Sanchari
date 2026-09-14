@@ -1,37 +1,40 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { logAdminActivity } from "@/lib/admin-cms";
+import {
+  logAdminActivity,
+  moveItemToTrash,
+  CustomPage,
+  getCustomPages,
+  saveCustomPages,
+} from "@/lib/admin-cms";
 
-export const DEFAULT_PAGES = [
-  {
-    id: "terms",
-    title: "Terms & Conditions",
-    slug: "terms-and-conditions",
-    lastUpdated: "2026-08-15",
-    isPublished: true,
-  },
-  {
-    id: "privacy",
-    title: "Privacy Policy",
-    slug: "privacy-policy",
-    lastUpdated: "2026-08-15",
-    isPublished: true,
-  },
-  {
-    id: "cancellation",
-    title: "Cancellation & Refund Policy",
-    slug: "cancellation-refund",
-    lastUpdated: "2026-08-15",
-    isPublished: true,
-  },
-  {
-    id: "contact",
-    title: "Contact Us",
-    slug: "contact",
-    lastUpdated: "2026-08-15",
-    isPublished: true,
-  },
+const RESERVED_SLUGS = [
+  "admin",
+  "api",
+  "auth",
+  "login",
+  "signup",
+  "search",
+  "upcoming",
+  "one-day-trips",
+  "two-day-trips",
+  "three-day-trips",
+  "sunrise-treks",
+  "destinations",
+  "cart",
+  "wishlist",
+  "bookings",
+  "contact",
+  "cancellation-refund",
+  "cancellation-policy",
+  "privacy",
+  "privacy-policy",
+  "terms",
+  "terms-and-conditions",
+  "reviews",
+  "forgot-password",
+  "package",
+  "logo-preview",
 ];
 
 export async function GET(request: Request) {
@@ -41,15 +44,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const setting = await prisma.siteSetting.findUnique({
-      where: { key: "custom_website_pages" },
-    });
-
-    const pages = setting?.value ? JSON.parse(setting.value) : DEFAULT_PAGES;
+    const pages = await getCustomPages();
     return NextResponse.json({ pages }, { status: 200 });
   } catch (err: unknown) {
-    console.warn("[ADMIN PAGES GET DB FALLBACK]: Returning DEFAULT_PAGES:", err);
-    return NextResponse.json({ pages: DEFAULT_PAGES }, { status: 200 });
+    console.warn("[ADMIN PAGES GET ERROR]:", err);
+    return NextResponse.json({ pages: [] }, { status: 200 });
   }
 }
 
@@ -61,46 +60,123 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { title, content } = body;
+    const { title, slug: inputSlug, content, seoTitle, metaDescription, ogImage } = body;
 
-    if (!title) {
+    if (!title || !title.trim()) {
       return NextResponse.json({ error: "Page title is required." }, { status: 400 });
     }
 
-    const slug = title.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-").trim();
+    const cleanSlug = (inputSlug || title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .trim();
 
-    const setting = await prisma.siteSetting.findUnique({
-      where: { key: "custom_website_pages" },
-    });
-    const pages = setting?.value ? JSON.parse(setting.value) : DEFAULT_PAGES;
+    if (!cleanSlug) {
+      return NextResponse.json({ error: "A valid URL slug is required." }, { status: 400 });
+    }
 
-    const newPage = {
+    if (RESERVED_SLUGS.includes(cleanSlug)) {
+      return NextResponse.json(
+        { error: `The slug "${cleanSlug}" is reserved by the system and cannot be used.` },
+        { status: 400 }
+      );
+    }
+
+    const pages = await getCustomPages();
+
+    if (pages.some((p) => p.slug === cleanSlug)) {
+      return NextResponse.json(
+        { error: `A page with the slug "${cleanSlug}" already exists. Please choose a unique slug.` },
+        { status: 400 }
+      );
+    }
+
+    const newPage: CustomPage = {
       id: `page_${Date.now()}`,
       title: title.trim(),
-      slug,
+      slug: cleanSlug,
       content: content || "",
+      seoTitle: seoTitle?.trim() || `${title.trim()} | Sanchari`,
+      metaDescription: metaDescription?.trim() || `Explore ${title.trim()} with Sanchari.`,
+      ogImage: ogImage?.trim() || "/images/hero/hero-sunrise.jpg",
+      sections: [],
       lastUpdated: new Date().toISOString().split("T")[0],
       isPublished: true,
     };
 
     const updated = [...pages, newPage];
-    await prisma.siteSetting.upsert({
-      where: { key: "custom_website_pages" },
-      update: { value: JSON.stringify(updated) },
-      create: {
-        key: "custom_website_pages",
-        value: JSON.stringify(updated),
-        category: "content",
-        description: "Custom website pages managed by client",
-      },
-    });
+    await saveCustomPages(updated);
 
-    await logAdminActivity(`Created new page: "${newPage.title}"`, auth.user.name);
+    await logAdminActivity(`Created new page: "${newPage.title}" (/${newPage.slug})`, auth.user.name);
 
     return NextResponse.json({ success: true, page: newPage }, { status: 201 });
   } catch (err: unknown) {
     console.error("[ADMIN PAGE CREATE ERROR]:", err);
     return NextResponse.json({ error: "Failed to create page." }, { status: 500 });
+  }
+}
+
+export async function PUT(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.authorized) {
+    return auth.response;
+  }
+
+  try {
+    const body = await request.json();
+    const { page } = body;
+
+    if (!page || !page.id) {
+      return NextResponse.json({ error: "Valid page object required." }, { status: 400 });
+    }
+
+    const pages = await getCustomPages();
+
+    const existingIndex = pages.findIndex((p) => p.id === page.id);
+    if (existingIndex === -1) {
+      return NextResponse.json({ error: "Page not found." }, { status: 404 });
+    }
+
+    // Slug collision validation if slug changed
+    const targetSlug = page.slug
+      ? page.slug.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").trim()
+      : pages[existingIndex].slug;
+
+    if (RESERVED_SLUGS.includes(targetSlug)) {
+      return NextResponse.json(
+        { error: `The slug "${targetSlug}" is reserved by the system.` },
+        { status: 400 }
+      );
+    }
+
+    const collision = pages.find((p) => p.slug === targetSlug && p.id !== page.id);
+    if (collision) {
+      return NextResponse.json(
+        { error: `The slug "${targetSlug}" is already in use by page "${collision.title}".` },
+        { status: 400 }
+      );
+    }
+
+    const updatedPage: CustomPage = {
+      ...pages[existingIndex],
+      ...page,
+      slug: targetSlug,
+      lastUpdated: new Date().toISOString().split("T")[0],
+    };
+
+    const updatedList = [...pages];
+    updatedList[existingIndex] = updatedPage;
+
+    await saveCustomPages(updatedList);
+
+    await logAdminActivity(`Updated page: "${updatedPage.title}" (/${updatedPage.slug})`, auth.user.name);
+
+    return NextResponse.json({ success: true, page: updatedPage }, { status: 200 });
+  } catch (err: unknown) {
+    console.error("[ADMIN PAGE UPDATE ERROR]:", err);
+    return NextResponse.json({ error: "Failed to update page." }, { status: 500 });
   }
 }
 
@@ -119,29 +195,31 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Page id or slug required." }, { status: 400 });
     }
 
-    const setting = await prisma.siteSetting.findUnique({
-      where: { key: "custom_website_pages" },
-    });
-    const pages = setting?.value ? JSON.parse(setting.value) : DEFAULT_PAGES;
+    const pages = await getCustomPages();
 
-    const filtered = pages.filter(
-      (p: { id: string; slug: string }) => (id ? p.id !== id : true) && (slug ? p.slug !== slug : true)
+    const targetPage = pages.find((p) => (id ? p.id === id : p.slug === slug));
+    if (!targetPage) {
+      return NextResponse.json({ error: "Page not found." }, { status: 404 });
+    }
+
+    // Soft-delete to Trash Bin
+    await moveItemToTrash({
+      originalId: targetPage.id,
+      type: "page",
+      title: targetPage.title,
+      data: targetPage as unknown as Record<string, unknown>,
+    });
+
+    const filtered = pages.filter((p) => p.id !== targetPage.id);
+
+    await saveCustomPages(filtered);
+
+    await logAdminActivity(`Moved page "${targetPage.title}" to Trash Bin`, auth.user.name);
+
+    return NextResponse.json(
+      { success: true, message: "Page moved to Trash Bin successfully." },
+      { status: 200 }
     );
-
-    await prisma.siteSetting.upsert({
-      where: { key: "custom_website_pages" },
-      update: { value: JSON.stringify(filtered) },
-      create: {
-        key: "custom_website_pages",
-        value: JSON.stringify(filtered),
-        category: "content",
-        description: "Custom website pages managed by client",
-      },
-    });
-
-    await logAdminActivity(`Deleted page ${id || slug}`, auth.user.name);
-
-    return NextResponse.json({ success: true, message: "Page deleted successfully." }, { status: 200 });
   } catch (err: unknown) {
     console.error("[ADMIN PAGE DELETE ERROR]:", err);
     return NextResponse.json({ error: "Failed to delete page." }, { status: 500 });

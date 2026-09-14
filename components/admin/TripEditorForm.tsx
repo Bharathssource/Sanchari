@@ -22,11 +22,13 @@ import {
   IndianRupee,
   CheckCircle2,
   Info,
+  Search,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
 
 interface TripFormData {
   title: string;
+  slug: string;
   subtitle: string;
   categoryId: string;
   categoryName: string;
@@ -48,7 +50,12 @@ interface TripFormData {
   exclusions: string[];
   carryItems: string[];
   pickupPoints: Array<{ locationName: string; pickupTime: string }>;
+  droppingPoints: Array<{ locationName: string }>;
   importantNotes: string[];
+  metaTitle: string;
+  metaDescription: string;
+  isFeatured: boolean;
+  sortOrder: number;
   isPublished: boolean;
 }
 
@@ -68,6 +75,7 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
   // Form State
   const [formData, setFormData] = useState<TripFormData>({
     title: initialTrip?.title || "",
+    slug: initialTrip?.slug || "",
     subtitle: initialTrip?.subtitle || "",
     categoryId: initialTrip?.categoryId || initialTrip?.category?.id || "one-day",
     categoryName: initialTrip?.category?.title || initialTrip?.category?.name || "One Day Trips",
@@ -134,10 +142,21 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
       { locationName: "Indiranagar KFC", pickupTime: "10:45 PM" },
       { locationName: "Silk Board Junction", pickupTime: "11:30 PM" },
     ],
+    droppingPoints: initialTrip?.droppingPoints?.map((d: any) => ({
+      locationName: d.locationName || d,
+    })) || [
+      { locationName: "Silk Board Junction" },
+      { locationName: "Indiranagar Metro" },
+      { locationName: "Majestic Bus Stand" },
+    ],
     importantNotes: initialTrip?.notes?.map((n: any) => n.noteText) || [
       "Free cancellation up to 48 hours before departure.",
       "Consumption of alcohol or smoking during trek activities is strictly prohibited.",
     ],
+    metaTitle: initialTrip?.metaTitle || "",
+    metaDescription: initialTrip?.metaDescription || initialTrip?.shortDescription || "",
+    isFeatured: initialTrip?.isFeatured ?? false,
+    sortOrder: initialTrip?.sortOrder ?? 0,
     isPublished: initialTrip?.isPublished ?? true,
   });
 
@@ -203,6 +222,12 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
 
     const payload = {
       ...formData,
+      slug: formData.slug || formData.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, ""),
+      isFeatured: formData.isFeatured,
+      sortOrder: formData.sortOrder,
+      droppingPoints: formData.droppingPoints,
+      metaTitle: formData.metaTitle,
+      metaDescription: formData.metaDescription,
       categoryId: formData.categoryId || "one-day",
       location: formData.destinationState || "Karnataka",
       duration: `${formData.durationDays} Day${formData.durationDays > 1 ? "s" : ""}`,
@@ -456,6 +481,85 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
                   onChange={(e) => setFormData({ ...formData, durationNights: parseInt(e.target.value) || 0 })}
                   className="w-full px-4 py-3 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
                 />
+              </div>
+
+              {/* URL Slug */}
+              <div className="sm:col-span-2">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
+                    Trip URL Slug *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const generated = (formData.title || "")
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-")
+                        .replace(/(^-|-$)+/g, "");
+                      setFormData({ ...formData, slug: generated });
+                    }}
+                    className="text-[11px] font-bold text-emerald-800 hover:underline cursor-pointer"
+                  >
+                    Auto-generate from Title
+                  </button>
+                </div>
+                <div className="relative flex items-center">
+                  <span className="absolute left-3.5 text-xs text-gray-400 font-mono">
+                    /trips/
+                  </span>
+                  <input
+                    type="text"
+                    value={formData.slug}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+                      })
+                    }
+                    placeholder="munnar-weekend-trek"
+                    className="w-full pl-16 pr-4 py-3 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-sm font-mono text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                  />
+                </div>
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Public URL: <code className="font-semibold">https://sanchari.in/trips/{formData.slug || "your-slug"}</code>
+                </p>
+              </div>
+
+              {/* Featured & Sort Order */}
+              <div className="p-4 rounded-2xl bg-[#F6F5F0]/60 border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:col-span-2">
+                <div>
+                  <label className="text-xs font-bold text-[#0F3D2E] block">
+                    Featured on Homepage
+                  </label>
+                  <p className="text-[11px] text-gray-500">
+                    Highlight this trip package in homepage showcases and collection carousels.
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isFeatured}
+                    onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0F3D2E]"></div>
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
+                  Display Sort Priority
+                </label>
+                <input
+                  type="number"
+                  value={formData.sortOrder}
+                  onChange={(e) => setFormData({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
+                  placeholder="0 (Lower numbers appear first)"
+                  className="w-full px-4 py-3 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Lower numbers display first (e.g. 0, 1, 2).
+                </p>
               </div>
             </div>
           </div>
@@ -741,6 +845,56 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
                   </button>
                 </div>
               ))}
+            </div>
+
+            {/* SEO & Search Engine Optimization Card */}
+            <div className="p-5 rounded-2xl bg-[#F6F5F0]/60 border border-gray-200 space-y-4 pt-4">
+              <div className="flex items-center gap-2">
+                <Search size={16} className="text-[#0F3D2E]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
+                  Search Engine Optimization (SEO)
+                </h3>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                  Custom Page Meta Title
+                </label>
+                <input
+                  type="text"
+                  value={formData.metaTitle}
+                  onChange={(e) => setFormData({ ...formData, metaTitle: e.target.value })}
+                  placeholder={`${formData.title || "Tour Package"} | Sanchari Travel`}
+                  className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                  Meta Description (For Google Search Snippet)
+                </label>
+                <textarea
+                  rows={2}
+                  value={formData.metaDescription}
+                  onChange={(e) => setFormData({ ...formData, metaDescription: e.target.value })}
+                  placeholder="Book this scenic journey with Sanchari. Handcrafted itinerary, experienced trek leaders, and transport included."
+                  className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E] resize-none"
+                />
+              </div>
+
+              {/* Google Search Result Preview */}
+              <div className="p-3.5 bg-white rounded-xl border border-gray-200 shadow-xs">
+                <p className="text-[10px] text-gray-400 font-bold uppercase mb-1">Google Search Preview</p>
+                <p className="text-sm font-semibold text-[#1a0dab] truncate hover:underline cursor-pointer">
+                  {formData.metaTitle || `${formData.title || "Tour Package"} | Sanchari Travel Experiences`}
+                </p>
+                <p className="text-xs text-[#006621] truncate font-mono">
+                  https://sanchari.in/trips/{formData.slug || "package-slug"}
+                </p>
+                <p className="text-xs text-[#545454] line-clamp-2 mt-0.5 leading-relaxed">
+                  {formData.metaDescription || formData.subtitle || "Curated premium travel experiences across Karnataka, Kerala and beyond. Count memories, not years."}
+                </p>
+              </div>
             </div>
           </div>
         )}
@@ -1046,6 +1200,59 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
                       <Trash2 size={14} />
                     </button>
                   </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Dropping Points */}
+            <div className="space-y-2 pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
+                  Dropping Points (Return Journey)
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData({
+                      ...formData,
+                      droppingPoints: [
+                        ...formData.droppingPoints,
+                        { locationName: "Silk Board Junction" },
+                      ],
+                    })
+                  }
+                  className="text-xs font-bold text-emerald-800 hover:underline cursor-pointer"
+                >
+                  + Add Dropping Point
+                </button>
+              </div>
+
+              {formData.droppingPoints.map((point, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-gray-400 w-5 text-right">
+                    {idx + 1}.
+                  </span>
+                  <input
+                    type="text"
+                    value={point.locationName}
+                    onChange={(e) => {
+                      const updated = [...formData.droppingPoints];
+                      updated[idx].locationName = e.target.value;
+                      setFormData({ ...formData, droppingPoints: updated });
+                    }}
+                    placeholder="Dropping Location (e.g. Silk Board Junction, Indiranagar, Majestic)"
+                    className="flex-1 px-3.5 py-2 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updated = formData.droppingPoints.filter((_, i) => i !== idx);
+                      setFormData({ ...formData, droppingPoints: updated });
+                    }}
+                    className="p-1.5 text-gray-400 hover:text-rose-600"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               ))}
             </div>

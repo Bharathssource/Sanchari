@@ -91,10 +91,22 @@ export async function PUT(request: Request, { params }: RouteParams) {
     const priceNum: number = (rawPrice !== undefined ? parseInt(rawPrice, 10) : existingTrip.basePrice) || 1999;
     const origPriceNum = originalPrice !== undefined ? (parseInt(originalPrice, 10) || null) : existingTrip.originalPrice;
 
+    let newSlug: string | undefined = undefined;
+    if (body.slug && typeof body.slug === "string") {
+      const normalized = body.slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/(^-|-$)+/g, "");
+      if (normalized && normalized !== existingTrip.slug) {
+        const slugExists = await prisma.trip.findUnique({ where: { slug: normalized } });
+        if (!slugExists) {
+          newSlug = normalized;
+        }
+      }
+    }
+
     const updatedTrip = await prisma.$transaction(async (tx) => {
       const trip = await tx.trip.update({
         where: { id: existingTrip.id },
         data: {
+          ...(newSlug && { slug: newSlug }),
           ...(title !== undefined && { title: title.trim() }),
           ...(location !== undefined && { location }),
           ...(duration !== undefined && { duration }),
@@ -109,6 +121,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
           ...(shortDescription !== undefined && { shortDescription }),
           ...(badge !== undefined && { badge }),
           ...(isPublished !== undefined && { isPublished: Boolean(isPublished) }),
+          ...(body.isFeatured !== undefined && { isFeatured: Boolean(body.isFeatured) }),
+          ...(body.sortOrder !== undefined && { sortOrder: Number(body.sortOrder) || 0 }),
         },
       });
 
@@ -188,6 +202,19 @@ export async function PUT(request: Request, { params }: RouteParams) {
               locationName: typeof p === "string" ? p : p.locationName || p.name || "",
               pickupTime: typeof p === "string" ? "06:00 AM" : p.pickupTime || p.time || "06:00 AM",
               landmark: typeof p === "string" ? null : p.landmark || null,
+              sortOrder: idx,
+            })),
+          });
+        }
+      }
+
+      if (body.droppingPoints !== undefined && Array.isArray(body.droppingPoints)) {
+        await tx.tripDroppingPoint.deleteMany({ where: { tripId: existingTrip.id } });
+        if (body.droppingPoints.length > 0) {
+          await tx.tripDroppingPoint.createMany({
+            data: body.droppingPoints.map((dp: string | { locationName?: string }, idx: number) => ({
+              tripId: existingTrip.id,
+              locationName: typeof dp === "string" ? dp : dp.locationName || "",
               sortOrder: idx,
             })),
           });

@@ -5,11 +5,15 @@ export const ADMIN_COOKIE_NAME = "sanchari_admin_session";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
 
   // Allow admin login page without restriction
   if (pathname === "/admin/login") {
     // If already has an admin session cookie, let them pass or login page will redirect
-    return NextResponse.next();
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
   }
 
   // Protect /admin and all nested /admin/* routes
@@ -24,18 +28,19 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    // Cookie is present; proceed to Server Component where authoritative
-    // database RBAC verification (Prisma role === ADMIN) is executed.
-    return NextResponse.next();
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
   }
 
-  return NextResponse.next();
+  return NextResponse.next({
+    request: { headers: requestHeaders },
+  });
 }
 
 export const config = {
   matcher: [
-    // Apply ONLY to /admin and subpaths. Never interfere with public pages, customer auth, or APIs.
-    "/admin/:path*",
-    "/admin",
+    // Apply to pages and APIs while excluding static assets and images
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

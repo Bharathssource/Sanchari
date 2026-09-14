@@ -9,6 +9,7 @@ import {
   saveHomepageBannerSettings,
   logAdminActivity,
   PromotionalBanner,
+  ScheduledBannerSlide,
 } from "@/lib/admin-cms";
 
 export async function GET(request: Request) {
@@ -45,7 +46,17 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { title, subtitle, imageUrl, linkUrl, buttonText = "Explore Now", isActive = true } = body;
+    const {
+      title,
+      subtitle,
+      imageUrl,
+      linkUrl,
+      buttonText = "Explore Now",
+      isActive = true,
+      startDate,
+      endDate,
+      targetPage,
+    } = body;
 
     if (!title?.trim()) {
       return NextResponse.json(
@@ -63,6 +74,9 @@ export async function POST(request: Request) {
       linkUrl: linkUrl || "/one-day-trips",
       buttonText,
       isActive: Boolean(isActive),
+      startDate: startDate ? String(startDate) : undefined,
+      endDate: endDate ? String(endDate) : undefined,
+      targetPage: targetPage ? String(targetPage) : undefined,
       order: currentBanners.length + 1,
       createdAt: new Date().toISOString(),
     };
@@ -73,7 +87,7 @@ export async function POST(request: Request) {
     await logAdminActivity(
       `Created banner: "${newBanner.title}"`,
       auth.user.name,
-      `Linked to: ${newBanner.linkUrl}`
+      `Schedule: ${newBanner.startDate || "Immediate"} to ${newBanner.endDate || "Indefinite"}`
     );
 
     return NextResponse.json(
@@ -100,13 +114,13 @@ export async function PUT(request: Request) {
       await savePromotionalBanners(banners);
     }
     if (Array.isArray(heroBanners)) {
-      await saveHomepageHeroBanners(heroBanners);
+      await saveHomepageHeroBanners(heroBanners as ScheduledBannerSlide[]);
     }
     if (typeof autoSlideInterval === "number") {
       await saveHomepageBannerSettings({ autoSlideInterval });
     }
 
-    await logAdminActivity("Updated Banners & Hero Slider", auth.user.name);
+    await logAdminActivity("Updated Banners & Hero Slider Schedules", auth.user.name);
 
     const [updatedBanners, updatedHeroBanners, updatedSettings] = await Promise.all([
       getPromotionalBanners(),

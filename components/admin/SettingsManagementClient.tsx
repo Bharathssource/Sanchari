@@ -12,6 +12,8 @@ import {
   Check,
   Loader2,
   Image as ImageIcon,
+  Power,
+  AlertTriangle,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
 import { siteConfig } from "@/data/site-config";
@@ -38,6 +40,14 @@ export default function SettingsManagementClient() {
     facebookUrl: "",
   });
 
+  const [maintenance, setMaintenance] = useState({
+    enabled: false,
+    heading: "Scheduled Experience Upgrades in Progress",
+    message:
+      "Sanchari is undergoing routine platform enhancement to bring you an even better travel booking experience. We will be back online shortly.",
+    expectedReturn: "",
+  });
+
   useEffect(() => {
     const fetchSettings = async () => {
       try {
@@ -46,6 +56,9 @@ export default function SettingsManagementClient() {
         const data = await res.json();
         if (data.settings) {
           setSettings((prev) => ({ ...prev, ...data.settings }));
+        }
+        if (data.maintenance) {
+          setMaintenance((prev) => ({ ...prev, ...data.maintenance }));
         }
       } catch (err) {
         console.error(err);
@@ -64,11 +77,11 @@ export default function SettingsManagementClient() {
       const res = await fetch("/api/v1/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings }),
+        body: JSON.stringify({ settings, maintenance }),
       });
 
       if (res.ok) {
-        showToast("Settings updated successfully! ✅", "success");
+        showToast("Settings & Maintenance status updated successfully! ✅", "success");
       } else {
         showToast("Failed to save settings.", "error");
       }
@@ -105,6 +118,113 @@ export default function SettingsManagementClient() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Website Status & Maintenance Mode Card */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#0F3D2E]/10 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                    maintenance.enabled ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"
+                  }`}
+                >
+                  <Power size={16} />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-[#0F3D2E]">
+                    Website Availability & Maintenance Mode
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    Control public availability while making updates or scheduled enhancements.
+                  </p>
+                </div>
+              </div>
+
+              {/* Status Indicator & Switch */}
+              <div className="flex items-center gap-3">
+                <span
+                  className={`text-xs font-bold px-3 py-1 rounded-full border ${
+                    maintenance.enabled
+                      ? "bg-amber-50 text-amber-800 border-amber-300"
+                      : "bg-emerald-50 text-emerald-800 border-emerald-300"
+                  }`}
+                >
+                  {maintenance.enabled ? "● Maintenance Mode (Public Offline)" : "● Website Live"}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setMaintenance({ ...maintenance, enabled: !maintenance.enabled })}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    maintenance.enabled ? "bg-amber-500" : "bg-gray-300"
+                  }`}
+                  aria-label="Toggle Maintenance Mode"
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                      maintenance.enabled ? "translate-x-5" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {maintenance.enabled ? (
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-4">
+                <div className="flex items-start gap-2.5 text-xs text-amber-900 font-medium">
+                  <AlertTriangle size={16} className="text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Maintenance is Active:</strong> General public visitors will see your custom holding notice. Authenticated administrators can still navigate the entire website.
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-2">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                      Maintenance Screen Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={maintenance.heading}
+                      onChange={(e) => setMaintenance({ ...maintenance, heading: e.target.value })}
+                      placeholder="Scheduled Experience Upgrades in Progress"
+                      className="w-full px-4 py-2.5 bg-white border border-amber-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                      Maintenance Notice Message
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={maintenance.message}
+                      onChange={(e) => setMaintenance({ ...maintenance, message: e.target.value })}
+                      placeholder="Sanchari is undergoing routine platform enhancement..."
+                      className="w-full px-4 py-2.5 bg-white border border-amber-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E] resize-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                      Expected Return Time (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={maintenance.expectedReturn || ""}
+                      onChange={(e) => setMaintenance({ ...maintenance, expectedReturn: e.target.value })}
+                      placeholder="e.g. Today at 6:00 PM IST or Tomorrow Morning"
+                      className="w-full px-4 py-2.5 bg-white border border-amber-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-gray-500">
+                The public website is online and accepting visitor bookings normally. Switch on Maintenance Mode when performing updates or structural changes.
+              </p>
+            )}
+          </div>
+
           {/* Brand Assets & Media Management Card */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#0F3D2E]/10 shadow-xs space-y-5">
             <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100">

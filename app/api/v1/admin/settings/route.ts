@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { logAdminActivity } from "@/lib/admin-cms";
+import { logAdminActivity, getMaintenanceSettings, saveMaintenanceSettings } from "@/lib/admin-cms";
 import { siteConfig } from "@/data/site-config";
 import { mediaConfig } from "@/data/media-config";
 
@@ -26,6 +26,8 @@ export async function GET(request: Request) {
     return auth.response;
   }
 
+  const maintenance = await getMaintenanceSettings();
+
   try {
     const rawSettings = await prisma.siteSetting.findMany({
       orderBy: { key: "asc" },
@@ -37,10 +39,10 @@ export async function GET(request: Request) {
     }
 
     inMemorySettings = settingsMap;
-    return NextResponse.json({ settings: settingsMap, raw: rawSettings }, { status: 200 });
+    return NextResponse.json({ settings: settingsMap, raw: rawSettings, maintenance }, { status: 200 });
   } catch (err: unknown) {
     console.warn("[ADMIN SETTINGS GET DB FALLBACK]: Returning memory / siteConfig defaults:", err);
-    return NextResponse.json({ settings: inMemorySettings, raw: [] }, { status: 200 });
+    return NextResponse.json({ settings: inMemorySettings, raw: [], maintenance }, { status: 200 });
   }
 }
 
@@ -52,10 +54,18 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const { settings } = body;
+    const { settings, maintenance } = body;
+
+    if (maintenance && typeof maintenance === "object") {
+      await saveMaintenanceSettings(maintenance);
+    }
 
     if (!settings || typeof settings !== "object") {
-      return NextResponse.json({ error: "Settings object required." }, { status: 400 });
+      const currentMaintenance = await getMaintenanceSettings();
+      return NextResponse.json(
+        { success: true, message: "Maintenance settings updated.", maintenance: currentMaintenance },
+        { status: 200 }
+      );
     }
 
     // Merge into memory cache

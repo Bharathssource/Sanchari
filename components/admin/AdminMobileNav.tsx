@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Compass,
-  CalendarDays,
+  Ticket,
   MessageSquare,
   Users,
 } from "lucide-react";
@@ -16,9 +16,9 @@ export default function AdminMobileNav() {
   const navItems = [
     { label: "Home", href: "/admin", icon: LayoutDashboard, exact: true },
     { label: "Trips", href: "/admin/trips", icon: Compass },
-    { label: "Dates", href: "/admin/departures", icon: CalendarDays },
+    { label: "Bookings", href: "/admin/bookings", icon: Ticket },
     { label: "Enquiries", href: "/admin/enquiries", icon: MessageSquare },
-    { label: "People", href: "/admin/customers", icon: Users },
+    { label: "Customers", href: "/admin/customers", icon: Users },
   ];
 
   return (

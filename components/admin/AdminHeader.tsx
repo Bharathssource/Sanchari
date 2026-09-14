@@ -21,6 +21,11 @@ import {
   Trash2,
   Activity,
   FileText,
+  Tag,
+  Ticket,
+  LayoutTemplate,
+  Navigation as NavigationIcon,
+  UserCheck,
 } from "lucide-react";
 import AddNewModal from "./AddNewModal";
 import AdminLogoutButton from "./AdminLogoutButton";
@@ -42,17 +47,22 @@ export default function AdminHeader({
 
   const navLinks = [
     { label: "Dashboard", href: "/admin", icon: ShieldCheck },
-    { label: "Trips & Treks", href: "/admin/trips", icon: Compass },
-    { label: "Trip Dates", href: "/admin/departures", icon: CalendarDays },
+    { label: "Trips", href: "/admin/trips", icon: Compass },
+    { label: "Dates", href: "/admin/departures", icon: CalendarDays },
+    { label: "Bookings", href: "/admin/bookings", icon: Ticket },
     { label: "Enquiries", href: "/admin/enquiries", icon: MessageSquare },
     { label: "Customers", href: "/admin/customers", icon: Users },
-    { label: "Photos & Media", href: "/admin/media", icon: ImageIcon },
+    { label: "Media", href: "/admin/media", icon: ImageIcon },
+    { label: "Builder", href: "/admin/builder", icon: LayoutTemplate },
     { label: "Homepage", href: "/admin/homepage", icon: Layers },
-    { label: "Banners", href: "/admin/banners", icon: Sparkles },
     { label: "Pages", href: "/admin/pages", icon: FileText },
+    { label: "Navigation", href: "/admin/navigation", icon: NavigationIcon },
+    { label: "Categories", href: "/admin/categories", icon: Tag },
+    { label: "Banners", href: "/admin/banners", icon: Sparkles },
+    { label: "Admin Users", href: "/admin/users", icon: UserCheck },
     { label: "Settings", href: "/admin/settings", icon: Settings },
-    { label: "Trash Bin", href: "/admin/trash", icon: Trash2 },
-    { label: "Activity Log", href: "/admin/activity", icon: Activity },
+    { label: "Trash", href: "/admin/trash", icon: Trash2 },
+    { label: "Activity", href: "/admin/activity", icon: Activity },
   ];
 
   return (

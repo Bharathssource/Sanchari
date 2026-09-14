@@ -232,6 +232,41 @@ export async function getPackagesByCategory(categorySlug: string): Promise<Trip[
 }
 
 /**
+ * Fetch packages by specific IDs or slugs, strictly preserving the provided order.
+ */
+export async function getTripsByIds(ids: string[]): Promise<Trip[]> {
+  if (!ids || ids.length === 0) return [];
+  let foundTrips: Trip[] = [];
+  try {
+    const dbTrips = await prisma.trip.findMany({
+      where: {
+        OR: [
+          { id: { in: ids } },
+          { slug: { in: ids } },
+        ],
+      },
+      include: TRIP_INCLUDE,
+    });
+    if (dbTrips && dbTrips.length > 0) {
+      foundTrips = dbTrips.map(mapDbTripToTrip);
+    }
+  } catch (error) {
+    console.warn("getTripsByIds: DB query failed:", error);
+  }
+
+  if (foundTrips.length === 0) {
+    foundTrips = allTrips.filter((t) => ids.includes(t.id) || ids.includes(t.slug));
+  }
+
+  // Preserve exact manual ordering
+  const ordered = ids
+    .map((id) => foundTrips.find((t) => t.id === id || t.slug === id))
+    .filter((t): t is Trip => Boolean(t));
+
+  return ordered;
+}
+
+/**
  * One Day Trips: Standard One Day (5 packages)
  */
 export async function getOneDayTrips(): Promise<Trip[]> {

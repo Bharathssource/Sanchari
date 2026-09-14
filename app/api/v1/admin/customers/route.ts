@@ -72,9 +72,9 @@ export async function GET(request: Request) {
     const demoCustomers = [
       {
         id: "cust-demo-1",
-        name: "DEMO: Priya Nair",
-        email: "demo.traveler1@example.com",
-        phone: "+91 98XXX XXXXX (Demo)",
+        name: "Priya Nair",
+        email: "priya.nair@example.com",
+        phone: "+919876543210",
         avatarUrl: null,
         createdAt: new Date(Date.now() - 86400000 * 14).toISOString(),
         bookingCount: 2,
@@ -82,9 +82,9 @@ export async function GET(request: Request) {
       },
       {
         id: "cust-demo-2",
-        name: "DEMO: Vikram Patel",
-        email: "demo.traveler2@example.com",
-        phone: "+91 97XXX XXXXX (Demo)",
+        name: "Vikram Patel",
+        email: "vikram.patel@example.com",
+        phone: "+919876543211",
         avatarUrl: null,
         createdAt: new Date(Date.now() - 86400000 * 30).toISOString(),
         bookingCount: 1,

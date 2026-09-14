@@ -20,6 +20,11 @@ import {
 import { useAdminToast } from "./AdminToast";
 import { BannerSlide } from "@/data/media-config";
 
+export interface ExtendedBannerSlide extends BannerSlide {
+  startDate?: string;
+  endDate?: string;
+}
+
 interface NoticeBannerItem {
   id: string;
   title: string;
@@ -29,24 +34,47 @@ interface NoticeBannerItem {
   buttonText: string;
   isActive: boolean;
   order: number;
+  startDate?: string;
+  endDate?: string;
+}
+
+function getScheduleStatus(item: { isActive: boolean; startDate?: string; endDate?: string }) {
+  if (!item.isActive) return { label: "Off", color: "bg-gray-400 text-white" };
+  const now = Date.now();
+  if (item.startDate) {
+    const start = new Date(item.startDate).getTime();
+    if (!isNaN(start) && now < start) {
+      return { label: `Scheduled (${item.startDate})`, color: "bg-amber-500 text-white" };
+    }
+  }
+  if (item.endDate) {
+    const end = new Date(item.endDate).getTime();
+    if (!isNaN(end) && now > end) {
+      return { label: `Expired (${item.endDate})`, color: "bg-rose-500 text-white" };
+    }
+  }
+  return { label: "Live Now", color: "bg-emerald-600 text-white" };
 }
 
 export default function BannersManagementClient() {
   const [activeTab, setActiveTab] = useState<"hero_slider" | "notice_bar">("hero_slider");
 
   // Hero Slider state
-  const [heroSlides, setHeroSlides] = useState<BannerSlide[]>([]);
+  const [heroSlides, setHeroSlides] = useState<ExtendedBannerSlide[]>([]);
   const [autoSlideInterval, setAutoSlideInterval] = useState<number>(5000);
   const [previewSlideIndex, setPreviewSlideIndex] = useState<number>(0);
-  const [isEditingHeroSlide, setIsEditingHeroSlide] = useState<BannerSlide | null>(null);
+  const [isEditingHeroSlide, setIsEditingHeroSlide] = useState<ExtendedBannerSlide | null>(null);
   const [isAddHeroModalOpen, setIsAddHeroModalOpen] = useState(false);
-  const [newHeroSlide, setNewHeroSlide] = useState({
+  const [newHeroSlide, setNewHeroSlide] = useState<ExtendedBannerSlide>({
+    id: "",
     src: "/images/banners/banner1.jpeg",
     alt: "",
     href: "/upcoming",
     width: 1365,
     height: 768,
     isActive: true,
+    startDate: "",
+    endDate: "",
   });
 
   // Notice Bar state
@@ -58,6 +86,8 @@ export default function BannersManagementClient() {
     linkUrl: "/explore",
     buttonText: "Explore Now",
     isActive: true,
+    startDate: "",
+    endDate: "",
   });
 
   const [isLoading, setIsLoading] = useState(true);
@@ -306,6 +336,8 @@ export default function BannersManagementClient() {
           linkUrl: "/explore",
           buttonText: "Explore Now",
           isActive: true,
+          startDate: "",
+          endDate: "",
         });
         fetchBanners();
       } else {
@@ -515,15 +547,20 @@ export default function BannersManagementClient() {
 
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            isActive
-                              ? "bg-emerald-600 text-white"
-                              : "bg-gray-400 text-white"
-                          }`}
-                        >
-                          {isActive ? `Live Slide #${index + 1}` : "Disabled (Off)"}
-                        </span>
+                        {(() => {
+                          const sched = getScheduleStatus({
+                            isActive,
+                            startDate: slide.startDate,
+                            endDate: slide.endDate,
+                          });
+                          return (
+                            <span
+                              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${sched.color}`}
+                            >
+                              {sched.label}
+                            </span>
+                          );
+                        })()}
 
                         {isBanner1 && (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
@@ -675,15 +712,20 @@ export default function BannersManagementClient() {
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          b.isActive
-                            ? "bg-emerald-600 text-white"
-                            : "bg-gray-400 text-white"
-                        }`}
-                      >
-                        {b.isActive ? "Live Notice" : "Off"}
-                      </span>
+                      {(() => {
+                        const sched = getScheduleStatus({
+                          isActive: b.isActive,
+                          startDate: b.startDate,
+                          endDate: b.endDate,
+                        });
+                        return (
+                          <span
+                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${sched.color}`}
+                          >
+                            {sched.label}
+                          </span>
+                        );
+                      })()}
                       <h4 className="text-sm sm:text-base font-bold text-[#0F3D2E] truncate">
                         {b.title}
                       </h4>
@@ -797,6 +839,35 @@ export default function BannersManagementClient() {
                 />
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                    Start Date (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={isEditingHeroSlide.startDate || ""}
+                    onChange={(e) =>
+                      setIsEditingHeroSlide({ ...isEditingHeroSlide, startDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs text-[#0F3D2E]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                    End Date / Expiry (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={isEditingHeroSlide.endDate || ""}
+                    onChange={(e) =>
+                      setIsEditingHeroSlide({ ...isEditingHeroSlide, endDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs text-[#0F3D2E]"
+                  />
+                </div>
+              </div>
+
               <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-2">
                 <button
                   type="button"
@@ -873,6 +944,35 @@ export default function BannersManagementClient() {
                   placeholder="/upcoming"
                   className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E]"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                    Start Date (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={newHeroSlide.startDate || ""}
+                    onChange={(e) =>
+                      setNewHeroSlide({ ...newHeroSlide, startDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs text-[#0F3D2E]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                    End Date / Expiry (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={newHeroSlide.endDate || ""}
+                    onChange={(e) =>
+                      setNewHeroSlide({ ...newHeroSlide, endDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs text-[#0F3D2E]"
+                  />
+                </div>
               </div>
 
               <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-2">
@@ -971,6 +1071,35 @@ export default function BannersManagementClient() {
                     }
                     placeholder="/explore"
                     className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                    Start Date (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={newNoticeBanner.startDate || ""}
+                    onChange={(e) =>
+                      setNewNoticeBanner({ ...newNoticeBanner, startDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs text-[#0F3D2E]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1">
+                    End Date / Expiry (Optional)
+                  </label>
+                  <input
+                    type="date"
+                    value={newNoticeBanner.endDate || ""}
+                    onChange={(e) =>
+                      setNewNoticeBanner({ ...newNoticeBanner, endDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs text-[#0F3D2E]"
                   />
                 </div>
               </div>

@@ -1,18 +1,8 @@
 import Navbar from "@/components/layout/Navbar";
-import Hero from "@/components/home/Hero";
-import CategoryCards from "@/components/home/CategoryCards";
-import FeaturedUpcomingDepartures from "@/components/home/FeaturedUpcomingDepartures";
-import FeaturedSpiritualTrips from "@/components/home/FeaturedSpiritualTrips";
-import FeaturedSunriseTreks from "@/components/home/FeaturedSunriseTreks";
-import FeaturedOneDayTrips from "@/components/home/FeaturedOneDayTrips";
-import FeaturedTwoDayTrips from "@/components/home/FeaturedTwoDayTrips";
-import FeaturedThreeDayTrips from "@/components/home/FeaturedThreeDayTrips";
-import HomepageVideo from "@/components/home/HomepageVideo";
-import CustomizedTripsSection from "@/components/home/CustomizedTripsSection";
-import CtaBanner from "@/components/home/CtaBanner";
 import Footer from "@/components/layout/Footer";
 import FloatingWidgets from "@/components/ui/FloatingWidgets";
 import PromotionalNoticeBar from "@/components/home/PromotionalNoticeBar";
+import CmsSectionRenderer from "@/components/cms/CmsSectionRenderer";
 import {
   getUpcomingDepartures,
   getSpiritualTrips,
@@ -20,6 +10,8 @@ import {
   getOneDayTrips,
   getTwoDayTrips,
   getThreeDayTrips,
+  getPackagesByCategory,
+  getTripsByIds,
 } from "@/lib/packages";
 import {
   getHomepageSections,
@@ -27,7 +19,10 @@ import {
   getHomepageBannerSettings,
   getPromotionalBanners,
   getSiteLogo,
+  getNavigationItems,
+  isBannerScheduledActive,
 } from "@/lib/admin-cms";
+import { Trip } from "@/types/trip";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +38,7 @@ export default async function Home(props?: {
   } else if (resolvedSearchParams?.preview_logo === "1") {
     activePreviewLogo = "/logo-preview/logo-option-1.png";
   }
+
   const [
     upcomingTrips,
     spiritualTrips,
@@ -55,6 +51,7 @@ export default async function Home(props?: {
     bannerSettings,
     banners,
     siteLogo,
+    navItems,
   ] = await Promise.all([
     getUpcomingDepartures(),
     getSpiritualTrips(),
@@ -67,24 +64,52 @@ export default async function Home(props?: {
     getHomepageBannerSettings(),
     getPromotionalBanners(),
     getSiteLogo(),
+    getNavigationItems(),
   ]);
 
   const sections = [...rawSections].sort((a, b) => a.order - b.order);
   const activeHeroSlides = heroBanners
-    .filter((b) => b.isActive !== false)
+    .filter((b) => isBannerScheduledActive({ isActive: b.isActive !== false, startDate: b.startDate, endDate: b.endDate }))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  const activeBanners = banners.filter((b) => b.isActive);
+  const activeBanners = banners.filter((b) => isBannerScheduledActive(b));
 
-  // Check if sections already contains individual package sections
-  const hasGranularSections = sections.some(
-    (s) =>
-      s.id === "upcoming" ||
-      s.id === "spiritual_one_day" ||
-      s.id === "sunrise" ||
-      s.id === "sunrise_treks" ||
-      s.id === "one_day" ||
-      s.id === "two_day" ||
-      s.id === "three_day"
+  // Resolve trips for each section asynchronously
+  const resolvedSections = await Promise.all(
+    sections.map(async (section) => {
+      let trips: Trip[] = [];
+
+      // Check standard legacy sections
+      if (section.type === "upcoming_departures" || section.id === "upcoming") {
+        trips = upcomingTrips;
+      } else if (section.type === "spiritual_trips" || section.id === "spiritual_one_day") {
+        trips = spiritualTrips;
+      } else if (
+        section.type === "sunrise_treks" ||
+        section.id === "sunrise" ||
+        section.id === "sunrise_treks"
+      ) {
+        trips = sunriseTrips;
+      } else if (section.type === "one_day_trips" || section.id === "one_day") {
+        trips = oneDayTrips;
+      } else if (section.type === "two_day_trips" || section.id === "two_day") {
+        trips = twoDayTrips;
+      } else if (section.type === "three_day_trips" || section.id === "three_day") {
+        trips = threeDayTrips;
+      } else if (
+        section.type === "package_collection" ||
+        section.type === "package_grid" ||
+        section.type === "package_carousel"
+      ) {
+        // Dynamic Package Section: Category or Manual Selection
+        if (section.selectionMode === "manual" && section.packageIds && section.packageIds.length > 0) {
+          trips = await getTripsByIds(section.packageIds);
+        } else if (section.categoryId) {
+          trips = await getPackagesByCategory(section.categoryId);
+        }
+      }
+
+      return { section, trips };
+    })
   );
 
   return (
@@ -94,117 +119,19 @@ export default async function Home(props?: {
         noticeBar={<PromotionalNoticeBar banners={activeBanners} />}
         logoSrc={activePreviewLogo || siteLogo}
         logoHref={activePreviewLogo ? `/?preview_logo=${resolvedSearchParams?.preview_logo}` : "/"}
+        navItems={navItems}
       />
 
       {/* Dynamic Homepage Sections */}
-      {sections.map((section) => {
-        if (!section.isVisible) return null;
-
-        switch (section.id) {
-          case "hero":
-            return (
-              <div key={section.id}>
-                <HomepageVideo />
-                <Hero
-                  slides={activeHeroSlides}
-                  autoSlideInterval={bannerSettings.autoSlideInterval}
-                />
-              </div>
-            );
-
-          case "categories":
-            return (
-              <div key={section.id}>
-                <CategoryCards />
-              </div>
-            );
-
-          case "explore":
-            // Backward compatibility for legacy explore section
-            return (
-              <div key={section.id}>
-                <CategoryCards />
-                {!hasGranularSections && (
-                  <>
-                    <FeaturedUpcomingDepartures trips={upcomingTrips} />
-                    <FeaturedSpiritualTrips trips={spiritualTrips} />
-                    <FeaturedSunriseTreks trips={sunriseTrips} />
-                    <FeaturedOneDayTrips trips={oneDayTrips} />
-                    <FeaturedTwoDayTrips trips={twoDayTrips} />
-                    <FeaturedThreeDayTrips trips={threeDayTrips} />
-                  </>
-                )}
-              </div>
-            );
-
-          case "upcoming":
-            return (
-              <FeaturedUpcomingDepartures key={section.id} trips={upcomingTrips} />
-            );
-
-          case "spiritual_one_day":
-            return (
-              <FeaturedSpiritualTrips key={section.id} trips={spiritualTrips} />
-            );
-
-          case "sunrise":
-          case "sunrise_treks":
-            return (
-              <FeaturedSunriseTreks key={section.id} trips={sunriseTrips} />
-            );
-
-          case "one_day":
-            return (
-              <FeaturedOneDayTrips key={section.id} trips={oneDayTrips} />
-            );
-
-          case "two_day":
-            return (
-              <FeaturedTwoDayTrips key={section.id} trips={twoDayTrips} />
-            );
-
-          case "three_day":
-            return (
-              <FeaturedThreeDayTrips key={section.id} trips={threeDayTrips} />
-            );
-
-          case "promo_banner":
-            return (
-              <div key={section.id}>
-                <CustomizedTripsSection />
-                <CtaBanner />
-              </div>
-            );
-
-          case "search":
-            // Integrated inside Hero / SearchBar by default
-            return null;
-
-          default:
-            return (
-              <section
-                key={section.id}
-                className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
-              >
-                <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#0F3D2E]/10 shadow-xs text-center space-y-3">
-                  {section.badge && (
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
-                      {section.badge}
-                    </span>
-                  )}
-                  <h2 className="text-2xl sm:text-3xl font-serif font-black text-[#0F3D2E]">
-                    {section.title}
-                  </h2>
-                  {section.description && (
-                    <p className="text-sm text-gray-600 max-w-xl mx-auto">
-                      {section.description}
-                    </p>
-                  )}
-                </div>
-              </section>
-            );
-        }
-      })}
+      {resolvedSections.map(({ section, trips }) => (
+        <CmsSectionRenderer
+          key={section.id}
+          section={section}
+          resolvedTrips={trips}
+          heroSlides={activeHeroSlides}
+          autoSlideInterval={bannerSettings.autoSlideInterval}
+        />
+      ))}
 
       <Footer
         logoSrc={activePreviewLogo || siteLogo}
