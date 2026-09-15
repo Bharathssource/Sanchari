@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { logAdminActivity, getMaintenanceSettings, saveMaintenanceSettings, isProductionDatabaseEnforced } from "@/lib/admin-cms";
+import { logAdminActivity, getMaintenanceSettings, saveMaintenanceSettings, isProductionDatabaseEnforced, globalForCms, saveSiteLogo } from "@/lib/admin-cms";
 import { siteConfig } from "@/data/site-config";
 import { mediaConfig } from "@/data/media-config";
 
@@ -70,6 +70,9 @@ export async function PUT(request: Request) {
 
     // Merge into memory cache
     inMemorySettings = { ...inMemorySettings, ...settings };
+    if (typeof settings.siteLogo === "string") {
+      await saveSiteLogo(settings.siteLogo);
+    }
 
     // Upsert each key to DB if reachable
     try {

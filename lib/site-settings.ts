@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/data/site-config";
+import { getSiteLogo } from "@/lib/admin-cms";
 
 export interface PublicSiteSettings {
   siteName: string;
   siteTagline: string;
+  siteLogo: string;
   contactPhone: string;
   contactPhoneTel: string;
   contactWhatsappNumber: string;
@@ -13,9 +15,11 @@ export interface PublicSiteSettings {
 }
 
 export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
+  const currentLogo = await getSiteLogo();
   const fallback: PublicSiteSettings = {
     siteName: siteConfig.brand.name,
     siteTagline: siteConfig.brand.tagline,
+    siteLogo: currentLogo || "/logo/official-logo.png",
     contactPhone: siteConfig.contact.phone.display,
     contactPhoneTel: siteConfig.contact.phone.tel,
     contactWhatsappNumber: siteConfig.contact.whatsapp.number,
@@ -33,6 +37,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
           in: [
             "siteName",
             "siteTagline",
+            "siteLogo",
             "contactPhone",
             "contactWhatsapp",
             "contactEmail",
@@ -58,6 +63,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
     return {
       siteName: map.get("siteName") || fallback.siteName,
       siteTagline: map.get("siteTagline") || fallback.siteTagline,
+      siteLogo: map.get("siteLogo") || currentLogo || fallback.siteLogo,
       contactPhone: phoneDisplay,
       contactPhoneTel: phoneTel,
       contactWhatsappNumber: whatsappClean || fallback.contactWhatsappNumber,

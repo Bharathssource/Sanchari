@@ -7,7 +7,7 @@ import LoadingScreen from "@/components/ui/LoadingScreen";
 import { WishlistProvider } from "@/lib/wishlist-context";
 import { AuthProvider } from "@/lib/auth-context";
 import { CartProvider } from "@/lib/cart-context";
-import { getMaintenanceSettings, MaintenanceSettings } from "@/lib/admin-cms";
+import { getMaintenanceSettings, MaintenanceSettings, getSiteLogo } from "@/lib/admin-cms";
 import MaintenanceScreen from "@/components/ui/MaintenanceScreen";
 import MaintenanceAdminBanner from "@/components/ui/MaintenanceAdminBanner";
 import { ADMIN_COOKIE_NAME } from "@/middleware";
@@ -25,20 +25,29 @@ const playfair = Playfair_Display({
   style: ["normal", "italic"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sanchari.in"),
-  title: "Sanchari | Count Memories, Not Years",
-  description: "Curated premium travel experiences across Karnataka, Kerala and beyond. Count memories, not years.",
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/logo/official-logo.png",
-  },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  let siteLogo = "/logo/official-logo.png";
+  try {
+    siteLogo = await getSiteLogo();
+  } catch {
+    // Keep default
+  }
+
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sanchari.in"),
     title: "Sanchari | Count Memories, Not Years",
-    description: "Curated premium travel experiences across India.",
-    images: [{ url: "/images/hero/hero-sunrise.jpg" }],
-  },
-};
+    description: "Curated premium travel experiences across Karnataka, Kerala and beyond. Count memories, not years.",
+    icons: {
+      icon: "/favicon.ico",
+      apple: siteLogo || "/logo/official-logo.png",
+    },
+    openGraph: {
+      title: "Sanchari | Count Memories, Not Years",
+      description: "Curated premium travel experiences across India.",
+      images: [{ url: "/images/hero/hero-sunrise.jpg" }],
+    },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
@@ -55,8 +64,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     expectedReturn: "",
   };
 
+  let currentSiteLogo = "/logo/official-logo.png";
   try {
     maintenance = await getMaintenanceSettings();
+  } catch {
+    // Keep default
+  }
+
+  try {
+    currentSiteLogo = await getSiteLogo();
   } catch {
     // Keep default
   }
@@ -71,7 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         className={`${inter.variable} ${playfair.variable} h-full antialiased`}
       >
         <body className="min-h-full flex flex-col font-sans">
-          <MaintenanceScreen settings={maintenance} />
+          <MaintenanceScreen settings={maintenance} siteLogo={currentSiteLogo} />
         </body>
       </html>
     );

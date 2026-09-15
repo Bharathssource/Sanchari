@@ -8,15 +8,25 @@ interface MaintenanceScreenProps {
   settings: MaintenanceSettings;
   contactPhone?: string;
   contactWhatsapp?: string;
+  siteLogo?: string;
 }
 
 export default function MaintenanceScreen({
   settings,
   contactPhone = siteConfig.contact.phone.display,
   contactWhatsapp = siteConfig.contact.phone.display,
+  siteLogo,
 }: MaintenanceScreenProps) {
   const whatsappClean = (contactWhatsapp || siteConfig.contact.phone.display).replace(/[^0-9]/g, "");
   const phoneClean = (contactPhone || siteConfig.contact.phone.display).replace(/[^0-9+]/g, "");
+  const effectiveLogo = siteLogo || "/logo/official-logo.png";
+  const isLogo3 = Boolean(
+    effectiveLogo && (
+      effectiveLogo.includes("logo-option-3") ||
+      effectiveLogo.includes("logo-3") ||
+      effectiveLogo.includes("option-3")
+    )
+  );
 
   return (
     <div className="min-h-screen bg-[#0F3D2E] text-[#F6F5F0] flex flex-col justify-between p-4 sm:p-8 relative overflow-hidden selection:bg-[#D4AF37] selection:text-[#0F3D2E]">
@@ -29,11 +39,12 @@ export default function MaintenanceScreen({
         <div className="flex items-center gap-3">
           <div className="relative w-10 h-10 rounded-xl bg-white/10 p-1 flex items-center justify-center border border-white/20">
             <Image
-              src="/logo/official-logo.png"
+              src={effectiveLogo}
               alt="SANCHARI"
               width={32}
               height={32}
-              className="object-contain"
+              className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`}
+              style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
             />
           </div>
           <div>

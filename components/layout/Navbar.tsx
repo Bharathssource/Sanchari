@@ -38,15 +38,8 @@ export default function Navbar({
   const { user, isLoggedIn, logout } = useAuth();
   const { cartCount } = useCart();
 
-  // Determine if we are in a logo preview context
-  const previewOption = useMemo(() => {
-    if (logoSrc?.includes("logo-option-1") || logoSrc?.includes("logo-1")) return "1";
-    if (logoSrc?.includes("logo-option-2") || logoSrc?.includes("logo-2")) return "2";
-    if (logoSrc?.includes("logo-option-3") || logoSrc?.includes("logo-3")) return "3";
-    return null;
-  }, [logoSrc]);
-
-  const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(previewOption);
+  const [dynamicLogo, setDynamicLogo] = useState<string | null>(null);
+  const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -54,13 +47,35 @@ export default function Navbar({
       const paramLogo = params.get("preview_logo");
       if (paramLogo && ["1", "2", "3"].includes(paramLogo)) {
         setActivePreviewQuery(paramLogo);
-      } else if (previewOption) {
-        setActivePreviewQuery(previewOption);
       }
     }
-  }, [previewOption]);
+
+    fetch("/api/v1/site-settings")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.siteLogo) {
+          setDynamicLogo(data.siteLogo);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const previewQueryLogo = useMemo(() => {
+    if (activePreviewQuery === "1") return "/logo-preview/logo-option-1.png";
+    if (activePreviewQuery === "2") return "/logo-preview/logo-option-2.png";
+    if (activePreviewQuery === "3") return "/logo-preview/logo-option-3.png";
+    return null;
+  }, [activePreviewQuery]);
 
   const brandLinkHref = logoHref || (activePreviewQuery ? `/?preview_logo=${activePreviewQuery}` : "/");
+  const effectiveLogo = previewQueryLogo || logoSrc || dynamicLogo || mediaConfig.logos.official || "/logo/official-logo.png";
+  const isLogo3 = Boolean(
+    effectiveLogo && (
+      effectiveLogo.includes("logo-option-3") ||
+      effectiveLogo.includes("logo-3") ||
+      effectiveLogo.includes("option-3")
+    )
+  );
 
   useEffect(() => {
     let ticking = false;
@@ -144,11 +159,12 @@ export default function Navbar({
             >
               <div className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-9 lg:w-9 xl:h-12 xl:w-12 2xl:h-[54px] 2xl:w-[54px]">
                 <Image 
-                  src={logoSrc || mediaConfig.logos.official} 
+                  src={effectiveLogo} 
                   alt={`${siteConfig.brand.name} Official Logo`} 
                   fill 
                   sizes="(max-width: 640px) 32px, (max-width: 1024px) 36px, (max-width: 1280px) 48px, 54px"
-                  className="object-contain" 
+                  className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
+                  style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
                   priority 
                 />
               </div>
@@ -350,11 +366,12 @@ export default function Navbar({
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-md shrink-0">
                   <div className="relative w-10 h-10">
                     <Image 
-                      src={logoSrc || mediaConfig.logos.official} 
+                      src={effectiveLogo} 
                       alt={`${siteConfig.brand.name} Logo`} 
                       fill 
                       sizes="40px"
-                      className="object-contain" 
+                      className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
+                      style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
                     />
                   </div>
                 </div>

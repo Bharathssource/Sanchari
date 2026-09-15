@@ -32,15 +32,8 @@ export default function Footer({
     email: siteConfig.contact.email.general,
   });
 
-  // Determine if we are in a logo preview context
-  const previewOption = useMemo(() => {
-    if (logoSrc?.includes("logo-option-1") || logoSrc?.includes("logo-1")) return "1";
-    if (logoSrc?.includes("logo-option-2") || logoSrc?.includes("logo-2")) return "2";
-    if (logoSrc?.includes("logo-option-3") || logoSrc?.includes("logo-3")) return "3";
-    return null;
-  }, [logoSrc]);
-
-  const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(previewOption);
+  const [dynamicLogo, setDynamicLogo] = useState<string | null>(null);
+  const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -48,13 +41,9 @@ export default function Footer({
       const paramLogo = params.get("preview_logo");
       if (paramLogo && ["1", "2", "3"].includes(paramLogo)) {
         setActivePreviewQuery(paramLogo);
-      } else if (previewOption) {
-        setActivePreviewQuery(previewOption);
       }
     }
-  }, [previewOption]);
-
-  const brandLinkHref = logoHref || (activePreviewQuery ? `/?preview_logo=${activePreviewQuery}` : "/");
+  }, []);
 
   useEffect(() => {
     fetch("/api/v1/site-settings")
@@ -66,9 +55,29 @@ export default function Footer({
             email: data.contactEmail || siteConfig.contact.email.general,
           });
         }
+        if (data?.siteLogo) {
+          setDynamicLogo(data.siteLogo);
+        }
       })
       .catch(() => {});
   }, []);
+
+  const previewQueryLogo = useMemo(() => {
+    if (activePreviewQuery === "1") return "/logo-preview/logo-option-1.png";
+    if (activePreviewQuery === "2") return "/logo-preview/logo-option-2.png";
+    if (activePreviewQuery === "3") return "/logo-preview/logo-option-3.png";
+    return null;
+  }, [activePreviewQuery]);
+
+  const brandLinkHref = logoHref || (activePreviewQuery ? `/?preview_logo=${activePreviewQuery}` : "/");
+  const effectiveLogo = previewQueryLogo || logoSrc || dynamicLogo || mediaConfig.logos.official || "/logo/official-logo.png";
+  const isLogo3 = Boolean(
+    effectiveLogo && (
+      effectiveLogo.includes("logo-option-3") ||
+      effectiveLogo.includes("logo-3") ||
+      effectiveLogo.includes("option-3")
+    )
+  );
   return (
     <footer className="bg-white pt-20 pb-8 overflow-hidden border-t border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -87,11 +96,12 @@ export default function Footer({
                 <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-sm shrink-0">
                   <div className="relative w-11 h-11 md:w-13 md:h-13">
                     <Image 
-                      src={logoSrc || mediaConfig.logos.official} 
+                      src={effectiveLogo} 
                       alt={`${siteConfig.brand.name} Official Logo`} 
                       fill 
                       sizes="(max-width: 768px) 44px, 52px"
-                      className="object-contain" 
+                      className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
+                      style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
                     />
                   </div>
                 </div>

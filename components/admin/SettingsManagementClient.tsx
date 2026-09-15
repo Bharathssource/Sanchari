@@ -241,11 +241,104 @@ export default function SettingsManagementClient() {
               </div>
             </div>
 
+            {/* Production Logo Selector */}
+            <div className="space-y-3 pt-1 pb-2">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
+                  Select Production Logo
+                </label>
+                <span className="text-[11px] text-[#D4AF37] font-semibold">
+                  Saves persistently to website &amp; components
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  {
+                    id: "logo-1",
+                    label: "Logo 1",
+                    badge: "Official Live",
+                    path: "/logo/official-logo.png",
+                  },
+                  {
+                    id: "logo-2",
+                    label: "Logo 2",
+                    badge: "Candidate A",
+                    path: "/logo-preview/logo-option-2.png",
+                  },
+                  {
+                    id: "logo-3",
+                    label: "Logo 3",
+                    badge: "Candidate B",
+                    path: "/logo-preview/logo-option-3.png",
+                  },
+                ].map((opt) => {
+                  const isSelected =
+                    opt.id === "logo-1"
+                      ? settings.siteLogo === "/logo/official-logo.png" ||
+                        settings.siteLogo?.includes("logo-1") ||
+                        settings.siteLogo?.includes("logo-option-1") ||
+                        !settings.siteLogo
+                      : opt.id === "logo-2"
+                      ? settings.siteLogo?.includes("logo-2") || settings.siteLogo?.includes("logo-option-2")
+                      : settings.siteLogo?.includes("logo-3") || settings.siteLogo?.includes("logo-option-3");
+
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSettings({ ...settings, siteLogo: opt.path })}
+                      className={`text-left p-3 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2.5 ${
+                        isSelected
+                          ? "bg-white border-[#D4AF37] shadow-md ring-2 ring-[#D4AF37]/30"
+                          : "bg-gray-50/70 hover:bg-white border-gray-200 hover:border-gray-300"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-serif font-black text-[#0F3D2E]">
+                          {opt.label}
+                        </span>
+                        {isSelected ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0F3D2E] text-[#D4AF37]">
+                            <Check size={10} />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-medium text-gray-400">
+                            {opt.badge}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* White / Ivory Frame Container */}
+                      <div className="bg-[#0F3D2E] p-2.5 rounded-xl flex items-center justify-center">
+                        <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-lg p-1.5 shadow-xs flex items-center justify-center">
+                          <div className="relative w-10 h-10 flex items-center justify-center">
+                            <Image
+                              src={opt.path}
+                              alt={opt.label}
+                              fill
+                              sizes="40px"
+                              className={`object-contain ${opt.id === "logo-3" ? "scale-[1.18]" : ""}`}
+                              style={opt.id === "logo-3" ? { transform: "scale(1.18)" } : undefined}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <code className="text-[9.5px] font-mono text-gray-500 truncate block">
+                        {opt.path}
+                      </code>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Logo Preview & Input */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
-                  Official Website Logo *
+                  Active Logo Asset Path *
                 </label>
                 <div className="flex items-center gap-3 mb-2">
                   <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-[#F6F5F0] border border-[#D4AF37]/30 p-1 shrink-0 flex items-center justify-center">
@@ -253,12 +346,21 @@ export default function SettingsManagementClient() {
                       src={settings.siteLogo || "/logo/official-logo.png"}
                       alt="SANCHARI Official Logo"
                       fill
-                      className="object-contain"
+                      className={`object-contain ${
+                        settings.siteLogo?.includes("logo-3") || settings.siteLogo?.includes("logo-option-3")
+                          ? "scale-[1.18]"
+                          : ""
+                      }`}
+                      style={
+                        settings.siteLogo?.includes("logo-3") || settings.siteLogo?.includes("logo-option-3")
+                          ? { transform: "scale(1.18)" }
+                          : undefined
+                      }
                     />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-[#0F3D2E] truncate">
-                      Current Logo
+                      Current Logo Selection
                     </p>
                     <p className="text-[11px] text-gray-500 truncate">
                       {settings.siteLogo}
@@ -274,7 +376,7 @@ export default function SettingsManagementClient() {
                   className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
                 />
                 <p className="text-[10px] text-gray-500 mt-1">
-                  Default: <code className="font-semibold">/logo/official-logo.png</code>. Upload new logos via Media Library.
+                  Default: <code className="font-semibold">/logo/official-logo.png</code>. Select a preset above or enter custom path.
                 </p>
               </div>
 

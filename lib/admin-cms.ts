@@ -168,6 +168,7 @@ export interface GlobalCmsStore {
   __sanchari_homepage_sections?: HomepageSection[];
   __sanchari_hero_banners?: ScheduledBannerSlide[];
   __sanchari_promotional_banners?: PromotionalBanner[];
+  __sanchari_site_logo?: string;
 }
 
 export const globalForCms = globalThis as unknown as GlobalCmsStore;
@@ -801,11 +802,36 @@ export async function getSiteLogo(): Promise<string> {
     const setting = await prisma.siteSetting.findUnique({
       where: { key: "siteLogo" },
     });
-    if (setting?.value) return setting.value;
+    if (setting?.value) {
+      globalForCms.__sanchari_site_logo = setting.value;
+      return setting.value;
+    }
   } catch {
     // Database offline
   }
+  if (globalForCms.__sanchari_site_logo) {
+    return globalForCms.__sanchari_site_logo;
+  }
   return "/logo/official-logo.png";
+}
+
+export async function saveSiteLogo(logoSrc: string): Promise<void> {
+  globalForCms.__sanchari_site_logo = logoSrc;
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: "siteLogo" },
+      update: { value: logoSrc },
+      create: {
+        key: "siteLogo",
+        value: logoSrc,
+        category: "media",
+        description: "Official website production logo path",
+      },
+    });
+  } catch (err) {
+    if (isProductionDatabaseEnforced()) throw err;
+    console.warn("[ADMIN CMS] DB offline, saved siteLogo to cache:", err);
+  }
 }
 
 export const DEFAULT_MAINTENANCE: MaintenanceSettings = {

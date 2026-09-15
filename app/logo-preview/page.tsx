@@ -329,7 +329,8 @@ export default function LogoPreviewPage() {
                                   alt={opt.title}
                                   fill
                                   sizes={`${sizeScale}px`}
-                                  className="object-contain"
+                                  className={`object-contain ${opt.id === "logo-3" ? "scale-[1.18]" : ""}`}
+                                  style={opt.id === "logo-3" ? { transform: "scale(1.18)" } : undefined}
                                   onError={() => handleImageError(opt.id)}
                                   onLoad={() => handleImageLoad(opt.id)}
                                 />
@@ -621,7 +622,8 @@ export default function LogoPreviewPage() {
                               alt={selectedOption.title}
                               fill
                               sizes="32px"
-                              className="object-contain"
+                              className={`object-contain ${selectedOption.id === "logo-3" ? "scale-[1.18]" : ""}`}
+                              style={selectedOption.id === "logo-3" ? { transform: "scale(1.18)" } : undefined}
                               onError={() => handleImageError(selectedOption.id)}
                             />
                           </div>
