@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/data/site-config";
 import { getSiteLogo } from "@/lib/admin-cms";
+import { mediaConfig } from "@/data/media-config";
 
 export interface PublicSiteSettings {
   siteName: string;
@@ -19,7 +20,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
   const fallback: PublicSiteSettings = {
     siteName: siteConfig.brand.name,
     siteTagline: siteConfig.brand.tagline,
-    siteLogo: currentLogo || "/logo/official-logo.png",
+    siteLogo: currentLogo || mediaConfig.logos.official || "/logo-preview/logo-option-3.png",
     contactPhone: siteConfig.contact.phone.display,
     contactPhoneTel: siteConfig.contact.phone.tel,
     contactWhatsappNumber: siteConfig.contact.whatsapp.number,

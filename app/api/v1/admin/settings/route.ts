@@ -8,7 +8,7 @@ import { mediaConfig } from "@/data/media-config";
 let inMemorySettings: Record<string, string> = {
   siteName: siteConfig.brand.name,
   siteTagline: siteConfig.brand.tagline,
-  siteLogo: mediaConfig.logos.official || "/logo/official-logo.png",
+  siteLogo: mediaConfig.logos.official || "/logo-preview/logo-option-3.png",
   siteFavicon: "/favicon.ico",
   contactPhone: siteConfig.contact.phone.display,
   contactWhatsapp: siteConfig.contact.phone.display,

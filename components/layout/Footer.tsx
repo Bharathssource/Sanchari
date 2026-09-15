@@ -70,7 +70,7 @@ export default function Footer({
   }, [activePreviewQuery]);
 
   const brandLinkHref = logoHref || (activePreviewQuery ? `/?preview_logo=${activePreviewQuery}` : "/");
-  const effectiveLogo = previewQueryLogo || logoSrc || dynamicLogo || mediaConfig.logos.official || "/logo/official-logo.png";
+  const effectiveLogo = previewQueryLogo || logoSrc || dynamicLogo || mediaConfig.logos.official || "/logo-preview/logo-option-3.png";
   const isLogo3 = Boolean(
     effectiveLogo && (
       effectiveLogo.includes("logo-option-3") ||

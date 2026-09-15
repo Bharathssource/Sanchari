@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { BannerSlide } from "@/data/media-config";
+import { BannerSlide, mediaConfig } from "@/data/media-config";
 
 /**
  * Determines whether database persistence failures must re-throw in production.
@@ -809,10 +809,10 @@ export async function getSiteLogo(): Promise<string> {
   } catch {
     // Database offline
   }
-  if (globalForCms.__sanchari_site_logo) {
+  if (globalForCms.__sanchari_site_logo && globalForCms.__sanchari_site_logo !== "/logo/official-logo.png") {
     return globalForCms.__sanchari_site_logo;
   }
-  return "/logo/official-logo.png";
+  return mediaConfig.logos.official || "/logo-preview/logo-option-3.png";
 }
 
 export async function saveSiteLogo(logoSrc: string): Promise<void> {

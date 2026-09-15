@@ -26,7 +26,7 @@ const playfair = Playfair_Display({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  let siteLogo = "/logo/official-logo.png";
+  let siteLogo = "/logo-preview/logo-option-3.png";
   try {
     siteLogo = await getSiteLogo();
   } catch {
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: "Curated premium travel experiences across Karnataka, Kerala and beyond. Count memories, not years.",
     icons: {
       icon: "/favicon.ico",
-      apple: siteLogo || "/logo/official-logo.png",
+      apple: siteLogo || "/logo-preview/logo-option-3.png",
     },
     openGraph: {
       title: "Sanchari | Count Memories, Not Years",
@@ -64,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     expectedReturn: "",
   };
 
-  let currentSiteLogo = "/logo/official-logo.png";
+  let currentSiteLogo = "/logo-preview/logo-option-3.png";
   try {
     maintenance = await getMaintenanceSettings();
   } catch {

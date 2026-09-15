@@ -61,7 +61,7 @@ export interface MediaConfig {
 
 export const mediaConfig: MediaConfig = {
   logos: {
-    official: "/logo/official-logo.png",
+    official: "/logo-preview/logo-option-3.png",
     transparent: "/logo/logo-transparent.png",
     default: "/logo.png",
   },

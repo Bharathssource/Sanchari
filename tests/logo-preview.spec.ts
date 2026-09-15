@@ -64,7 +64,13 @@ test.describe("SANCHARI — Logo Preview & Comparison Suite", () => {
     const navLogoImg = page.locator('header img[alt*="Official Logo"]').first();
     await expect(navLogoImg).toBeVisible();
     const defaultSrc = await navLogoImg.getAttribute("src");
-    expect(defaultSrc).toContain("official-logo.png");
+    expect(defaultSrc).toContain("logo-option-3.png");
+
+    // Verify footer uses enlarged Logo 3
+    const footerLogoImg = page.locator('footer img[alt*="Official Logo"]').first();
+    await expect(footerLogoImg).toBeVisible();
+    const footerSrc = await footerLogoImg.getAttribute("src");
+    expect(footerSrc).toContain("logo-option-3.png");
 
     // Visit with preview query param 1
     await page.goto("/?preview_logo=1");
