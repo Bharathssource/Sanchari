@@ -93,17 +93,15 @@ export default function Footer({
           <motion.div variants={fadeUp} className="xl:col-span-2">
             <Link href={brandLinkHref} className="flex flex-col items-start group mb-6 inline-block">
               <div className="flex items-center gap-3.5">
-                <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-sm shrink-0">
-                  <div className="relative w-11 h-11 md:w-13 md:h-13">
-                    <Image 
-                      src={effectiveLogo} 
-                      alt={`${siteConfig.brand.name} Official Logo`} 
-                      fill 
-                      sizes="(max-width: 768px) 44px, 52px"
-                      className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
-                      style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
-                    />
-                  </div>
+                <div className="relative w-11 h-11 md:w-13 md:h-13 shrink-0">
+                  <Image 
+                    src={effectiveLogo} 
+                    alt={`${siteConfig.brand.name} Official Logo`} 
+                    fill 
+                    sizes="(max-width: 768px) 44px, 52px"
+                    className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
+                    style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
+                  />
                 </div>
                 <span className="text-2xl md:text-3xl font-serif font-black tracking-tight text-[#0F3D2E]">
                   {siteConfig.brand.name}

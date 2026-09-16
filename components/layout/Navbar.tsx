@@ -151,23 +151,18 @@ export default function Navbar({
         >
           <div className="max-w-[1536px] mx-auto px-3 sm:px-4 lg:px-3.5 xl:px-8 flex items-center justify-between gap-1.5 lg:gap-2 xl:gap-4">
           
-          {/* Prominent Official Brand Logo with Ivory Container Badge */}
+          {/* Prominent Official Brand Logo - Direct Integration */}
           <Link href={brandLinkHref} className="flex items-center gap-2 lg:gap-2.5 xl:gap-4 group shrink-0 min-w-0">
-            {/* Preferred Ivory Badge Container for Perfect Contrast */}
-            <div 
-              className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-xl sm:rounded-2xl p-1.5 sm:p-2 xl:p-2.5 shadow-sm hover:shadow-md transition-all duration-300 flex items-center justify-center shrink-0"
-            >
-              <div className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-9 lg:w-9 xl:h-12 xl:w-12 2xl:h-[54px] 2xl:w-[54px]">
-                <Image 
-                  src={effectiveLogo} 
-                  alt={`${siteConfig.brand.name} Official Logo`} 
-                  fill 
-                  sizes="(max-width: 640px) 32px, (max-width: 1024px) 36px, (max-width: 1280px) 48px, 54px"
-                  className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
-                  style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
-                  priority 
-                />
-              </div>
+            <div className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-9 lg:w-9 xl:h-12 xl:w-12 2xl:h-[54px] 2xl:w-[54px] shrink-0">
+              <Image 
+                src={effectiveLogo} 
+                alt={`${siteConfig.brand.name} Official Logo`} 
+                fill 
+                sizes="(max-width: 640px) 32px, (max-width: 1024px) 36px, (max-width: 1280px) 48px, 54px"
+                className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
+                style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
+                priority 
+              />
             </div>
             
             <div className="flex flex-col min-w-0">
@@ -357,23 +352,21 @@ export default function Navbar({
               className="absolute right-0 top-0 bottom-0 w-4/5 max-w-sm bg-[#0F3D2E] text-white flex flex-col justify-between p-6 pt-28 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Drawer Brand Logo */}
+              {/* Drawer Brand Logo - Direct Integration */}
               <Link 
                 href={brandLinkHref}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10 group cursor-pointer"
               >
-                <div className="bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-2xl p-2 shadow-md shrink-0">
-                  <div className="relative w-10 h-10">
-                    <Image 
-                      src={effectiveLogo} 
-                      alt={`${siteConfig.brand.name} Logo`} 
-                      fill 
-                      sizes="40px"
-                      className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
-                      style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
-                    />
-                  </div>
+                <div className="relative w-10 h-10 shrink-0">
+                  <Image 
+                    src={effectiveLogo} 
+                    alt={`${siteConfig.brand.name} Logo`} 
+                    fill 
+                    sizes="40px"
+                    className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
+                    style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
+                  />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-2xl font-serif font-black text-white">{siteConfig.brand.name}</span>
