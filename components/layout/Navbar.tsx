@@ -152,15 +152,15 @@ export default function Navbar({
           <div className="max-w-[1536px] mx-auto px-3 sm:px-4 lg:px-3.5 xl:px-8 flex items-center justify-between gap-1.5 lg:gap-2 xl:gap-4">
           
           {/* Prominent Official Brand Logo - Direct Integration */}
-          <Link href={brandLinkHref} className="flex items-center gap-2 lg:gap-2.5 xl:gap-4 group shrink-0 min-w-0">
-            <div className="relative h-8 w-8 sm:h-9 sm:w-9 lg:h-9 lg:w-9 xl:h-12 xl:w-12 2xl:h-[54px] 2xl:w-[54px] shrink-0">
+          <Link href={brandLinkHref} className="flex items-center gap-1.5 lg:gap-2 xl:gap-3 group shrink-0 min-w-0">
+            <div className="relative h-7 w-7 sm:h-8 sm:w-8 lg:h-8 lg:w-8 xl:h-10 xl:w-10 2xl:h-[44px] 2xl:w-[44px] shrink-0">
               <Image 
                 src={effectiveLogo} 
                 alt={`${siteConfig.brand.name} Official Logo`} 
                 fill 
-                sizes="(max-width: 640px) 32px, (max-width: 1024px) 36px, (max-width: 1280px) 48px, 54px"
-                className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
-                style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
+                sizes="(max-width: 640px) 28px, (max-width: 1024px) 32px, (max-width: 1280px) 40px, 44px"
+                className={`object-contain ${isLogo3 ? "scale-[1.15]" : ""}`} 
+                style={isLogo3 ? { transform: "scale(1.15)" } : undefined}
                 priority 
               />
             </div>
@@ -356,16 +356,16 @@ export default function Navbar({
               <Link 
                 href={brandLinkHref}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10 group cursor-pointer"
+                className="flex items-center gap-2.5 mb-6 pb-4 border-b border-white/10 group cursor-pointer"
               >
-                <div className="relative w-10 h-10 shrink-0">
+                <div className="relative w-9 h-9 shrink-0">
                   <Image 
                     src={effectiveLogo} 
                     alt={`${siteConfig.brand.name} Logo`} 
                     fill 
-                    sizes="40px"
-                    className={`object-contain ${isLogo3 ? "scale-[1.18]" : ""}`} 
-                    style={isLogo3 ? { transform: "scale(1.18)" } : undefined}
+                    sizes="36px"
+                    className={`object-contain ${isLogo3 ? "scale-[1.15]" : ""}`} 
+                    style={isLogo3 ? { transform: "scale(1.15)" } : undefined}
                   />
                 </div>
                 <div className="flex flex-col">
