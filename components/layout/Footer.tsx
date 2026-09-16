@@ -34,6 +34,10 @@ export default function Footer({
 
   const [dynamicLogo, setDynamicLogo] = useState<string | null>(null);
   const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(null);
+  const [logoSettings, setLogoSettings] = useState({
+    logoFooterSize: "24",
+    logoEmblemScale: "1.18",
+  });
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -49,15 +53,11 @@ export default function Footer({
     fetch("/api/v1/site-settings")
       .then((res) => res.json())
       .then((data) => {
-        if (data?.contactPhone) {
-          setContactInfo({
-            phoneDisplay: data.contactPhone,
-            email: data.contactEmail || siteConfig.contact.email.general,
-          });
-        }
         if (data?.siteLogo) {
           setDynamicLogo(data.siteLogo);
         }
+        if (data?.logoFooterSize) setLogoSettings(prev => ({ ...prev, logoFooterSize: data.logoFooterSize }));
+        if (data?.logoEmblemScale) setLogoSettings(prev => ({ ...prev, logoEmblemScale: data.logoEmblemScale }));
       })
       .catch(() => {});
   }, []);
@@ -78,9 +78,34 @@ export default function Footer({
       effectiveLogo.includes("option-3")
     )
   );
-  return (
+return (
     <footer className="bg-white pt-20 pb-8 overflow-hidden border-t border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Brand Logo - Always Visible (No Animation) - Outside Animated Grid */}
+        <div className="mb-16">
+          <Link href={brandLinkHref} className="flex flex-col items-start group mb-6 inline-block xl:col-span-2">
+            <div className="flex items-center gap-2.5">
+              <div className={`relative w-[${logoSettings.logoFooterSize}px] h-[${logoSettings.logoFooterSize}px] md:w-[${parseInt(logoSettings.logoFooterSize) + 4}px] md:h-[${parseInt(logoSettings.logoFooterSize) + 4}px] shrink-0`}>
+                <Image 
+                  src={effectiveLogo} 
+                  alt={`${siteConfig.brand.name} Official Logo`} 
+                  fill 
+                  sizes={`(max-width: 768px) ${logoSettings.logoFooterSize}px, ${parseInt(logoSettings.logoFooterSize) + 4}px`}
+                  className={`object-contain ${isLogo3 ? `scale-[${logoSettings.logoEmblemScale}]` : ""}`} 
+                  style={isLogo3 ? { transform: `scale(${logoSettings.logoEmblemScale})` } : undefined}
+                />
+              </div>
+              <span className="text-2xl md:text-3xl font-serif font-black tracking-tight text-[#0F3D2E]">
+                {siteConfig.brand.name}
+              </span>
+            </div>
+            <span className="text-[10px] md:text-[11px] tracking-[0.2em] font-semibold uppercase mt-1 text-sanchari-gold">
+              {siteConfig.brand.tagline}
+            </span>
+          </Link>
+        </div>
+        
+        {/* Animated Grid Content */}
         <motion.div 
           variants={staggerContainer}
           initial="hidden"
@@ -88,54 +113,6 @@ export default function Footer({
           viewport={{ once: true, margin: "-50px" }}
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-12 xl:gap-8 mb-16"
         >
-          
-          {/* Brand & Newsletter */}
-          <motion.div variants={fadeUp} className="xl:col-span-2">
-            <Link href={brandLinkHref} className="flex flex-col items-start group mb-6 inline-block">
-              <div className="flex items-center gap-2.5">
-                <div className="relative w-10 h-10 md:w-11 md:h-11 shrink-0">
-                  <Image 
-                    src={effectiveLogo} 
-                    alt={`${siteConfig.brand.name} Official Logo`} 
-                    fill 
-                    sizes="(max-width: 768px) 40px, 44px"
-                    className={`object-contain ${isLogo3 ? "scale-[1.15]" : ""}`} 
-                    style={isLogo3 ? { transform: "scale(1.15)" } : undefined}
-                  />
-                </div>
-                <span className="text-2xl md:text-3xl font-serif font-black tracking-tight text-[#0F3D2E]">
-                  {siteConfig.brand.name}
-                </span>
-              </div>
-              <span className="text-[10px] md:text-[11px] tracking-[0.2em] font-semibold uppercase mt-1 text-sanchari-gold">
-                {siteConfig.brand.tagline}
-              </span>
-            </Link>
-            
-            <p className="text-xs md:text-sm text-gray-500 leading-relaxed max-w-sm mb-6 font-medium">
-              {siteConfig.brand.footerDescription}
-            </p>
-
-            {/* Newsletter */}
-            <div>
-              <h4 className="text-xs font-bold text-[#0F3D2E] uppercase tracking-widest mb-3">Join our Newsletter</h4>
-              <div className="flex items-center w-full max-w-sm relative">
-                <input 
-                  type="email" 
-                  placeholder="Enter your email address" 
-                  className="w-full bg-[#F6F5F0] border border-gray-200 text-[#0F3D2E] text-xs md:text-sm rounded-full pl-5 pr-14 py-3.5 focus:outline-none focus:border-sanchari-gold focus:ring-1 focus:ring-sanchari-gold transition-all"
-                />
-                <motion.button 
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  aria-label="Subscribe" 
-                  className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#0F3D2E] text-white rounded-full w-9 flex items-center justify-center hover:bg-sanchari-gold hover:text-[#0F3D2E] transition-colors font-bold text-base shadow-sm"
-                >
-                  &rarr;
-                </motion.button>
-              </div>
-            </div>
-          </motion.div>
 
           {/* Quick Links */}
           <motion.div variants={fadeUp} className="xl:col-span-1">
