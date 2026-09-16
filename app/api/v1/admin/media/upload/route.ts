@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs/promises";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logAdminActivity } from "@/lib/admin-cms";
+import { isSupabaseServerConfigured, getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export async function POST(request: Request) {
   const auth = await requireAdmin(request);
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate size (max 50MB for video, 10MB for photos)
+    // Validate size (max 50MB for video, 15MB for photos)
     const isVideo = file.type.startsWith("video/");
     const maxBytes = isVideo ? 50 * 1024 * 1024 : 15 * 1024 * 1024;
     if (file.size > maxBytes) {
@@ -42,13 +43,56 @@ export async function POST(request: Request) {
       .substring(0, 30);
 
     const safeFilename = `${sanitizedBase}-${Date.now()}${originalExt}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    const contentType = file.type || (isVideo ? "video/mp4" : "image/jpeg");
 
-    await fs.mkdir(uploadDir, { recursive: true });
-    const targetPath = path.join(uploadDir, safeFilename);
-    await fs.writeFile(targetPath, buffer);
+    let publicUrl = "";
 
-    const publicUrl = `/uploads/${safeFilename}`;
+    if (isSupabaseServerConfigured()) {
+      const supabase = getSupabaseAdmin();
+
+      // Upload image/video buffer to Supabase Storage bucket "media"
+      const { error: uploadError } = await supabase.storage
+        .from("media")
+        .upload(safeFilename, buffer, {
+          contentType,
+          upsert: true,
+        });
+
+      if (uploadError) {
+        // If bucket doesn't exist yet, attempt to create public bucket "media" and retry once
+        if (uploadError.message?.toLowerCase().includes("bucket not found")) {
+          await supabase.storage.createBucket("media", { public: true });
+          const { error: retryError } = await supabase.storage
+            .from("media")
+            .upload(safeFilename, buffer, {
+              contentType,
+              upsert: true,
+            });
+          if (retryError) {
+            console.error("[SUPABASE STORAGE UPLOAD RETRY ERROR]:", retryError);
+            throw retryError;
+          }
+        } else {
+          console.error("[SUPABASE STORAGE UPLOAD ERROR]:", uploadError);
+          throw uploadError;
+        }
+      }
+
+      const { data: urlData } = supabase.storage
+        .from("media")
+        .getPublicUrl(safeFilename);
+
+      publicUrl = urlData.publicUrl;
+    } else {
+      // Local filesystem upload fallback for development/tests
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+
+      await fs.mkdir(uploadDir, { recursive: true });
+      const targetPath = path.join(uploadDir, safeFilename);
+      await fs.writeFile(targetPath, buffer);
+
+      publicUrl = `/uploads/${safeFilename}`;
+    }
 
     await logAdminActivity(
       `Uploaded media: ${file.name}`,
