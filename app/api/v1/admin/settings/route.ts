@@ -18,6 +18,13 @@ let inMemorySettings: Record<string, string> = {
     "https://www.instagram.com/sancharix.in/",
   youtubeUrl: "",
   facebookUrl: "",
+  // Logo Presentation Settings
+  logoSizePreset: "standard",
+  logoDesktopSize: "28",
+  logoMobileSize: "24",
+  logoEmblemScale: "1.15",
+  logoEmblemWordmarkGap: "1.5",
+  logoFooterSize: "24",
 };
 
 export async function GET(request: Request) {

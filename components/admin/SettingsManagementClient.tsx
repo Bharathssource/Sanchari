@@ -14,6 +14,8 @@ import {
   Image as ImageIcon,
   Power,
   AlertTriangle,
+  SlidersHorizontal,
+  RotateCcw,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
 import { siteConfig } from "@/data/site-config";
@@ -38,6 +40,13 @@ export default function SettingsManagementClient() {
       "https://www.instagram.com/sancharix.in/",
     youtubeUrl: "",
     facebookUrl: "",
+    // Logo Presentation Settings
+    logoSizePreset: "standard",
+    logoDesktopSize: "28",
+    logoMobileSize: "24",
+    logoEmblemScale: "1.15",
+    logoEmblemWordmarkGap: "1.5",
+    logoFooterSize: "24",
   });
 
   const [maintenance, setMaintenance] = useState({
@@ -444,8 +453,278 @@ export default function SettingsManagementClient() {
                 />
               </div>
             </div>
+</div>
+ 
+          {/* Logo Presentation Settings Card */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#0F3D2E]/10 shadow-xs space-y-5">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100">
+              <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+                <SlidersHorizontal size={16} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#0F3D2E]">
+                  Logo Presentation Settings
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Control how the logo appears across desktop, mobile, and footer. Changes apply site-wide.
+                </p>
+              </div>
+            </div>
+ 
+            {/* Logo Size Presets */}
+            <div className="space-y-3 pt-1 pb-2">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
+                  Size Preset
+                </label>
+                <span className="text-[11px] text-[#D4AF37] font-semibold">
+                  Quick presets for common layouts
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  { id: "compact", label: "Compact", badge: "Tight navbar" },
+                  { id: "standard", label: "Standard", badge: "Balanced" },
+                  { id: "large", label: "Large", badge: "Prominent" },
+                ].map((preset) => {
+                  const isSelected = settings.logoSizePreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        if (preset.id === "compact") {
+                          setSettings({
+                            ...settings,
+                            logoSizePreset: "compact",
+                            logoDesktopSize: "24",
+                            logoMobileSize: "20",
+                            logoEmblemScale: "1.10",
+                            logoEmblemWordmarkGap: "1.0",
+                            logoFooterSize: "20",
+                          });
+                        } else if (preset.id === "standard") {
+                          setSettings({
+                            ...settings,
+                            logoSizePreset: "standard",
+                            logoDesktopSize: "28",
+                            logoMobileSize: "24",
+                            logoEmblemScale: "1.15",
+                            logoEmblemWordmarkGap: "1.5",
+                            logoFooterSize: "24",
+                          });
+                        } else if (preset.id === "large") {
+                          setSettings({
+                            ...settings,
+                            logoSizePreset: "large",
+                            logoDesktopSize: "36",
+                            logoMobileSize: "28",
+                            logoEmblemScale: "1.20",
+                            logoEmblemWordmarkGap: "2.0",
+                            logoFooterSize: "28",
+                          });
+                        }
+                      }}
+                      className={`text-left p-3 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2.5 ${
+                        settings.logoSizePreset === preset.id
+                          ? "bg-white border-[#D4AF37] shadow-md ring-2 ring-[#D4AF37]/30"
+                          : "bg-gray-50/70 hover:bg-white border-gray-200 hover:border-gray-300"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-serif font-black text-[#0F3D2E]">
+                          {preset.label}
+                        </span>
+                        {settings.logoSizePreset === preset.id ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0F3D2E] text-[#D4AF37]">
+                            <Check size={10} />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-medium text-gray-400">
+                            {preset.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] text-gray-500">
+                          Desktop: {preset.id === "compact" ? "24px" : preset.id === "standard" ? "28px" : "36px"}
+                        </span>
+                        <span className="text-[10px] text-gray-500">
+                          Mobile: {preset.id === "compact" ? "20px" : preset.id === "standard" ? "24px" : "28px"}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+ 
+            {/* Advanced Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
+                  Desktop Emblem Size (px)
+                </label>
+                <input
+                  type="number"
+                  min="16"
+                  max="64"
+                  value={settings.logoDesktopSize}
+                  onChange={(e) => setSettings({ ...settings, logoDesktopSize: e.target.value, logoSizePreset: "custom" })}
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Emblem container size on desktop navbar. Default: 28px
+                </p>
+              </div>
+ 
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
+                  Mobile Emblem Size (px)
+                </label>
+                <input
+                  type="number"
+                  min="16"
+                  max="48"
+                  value={settings.logoMobileSize}
+                  onChange={(e) => setSettings({ ...settings, logoMobileSize: e.target.value, logoSizePreset: "custom" })}
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Emblem container size on mobile navbar/drawer. Default: 24px
+                </p>
+              </div>
+ 
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
+                  Footer Logo Size (px)
+                </label>
+                <input
+                  type="number"
+                  min="16"
+                  max="56"
+                  value={settings.logoFooterSize}
+                  onChange={(e) => setSettings({ ...settings, logoFooterSize: e.target.value, logoSizePreset: "custom" })}
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Logo size in footer. Default: 24px
+                </p>
+              </div>
+ 
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
+                  Emblem Scale
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.8"
+                  max="1.5"
+                  value={settings.logoEmblemScale}
+                  onChange={(e) => setSettings({ ...settings, logoEmblemScale: e.target.value, logoSizePreset: "custom" })}
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Internal scale for emblem within container. Default: 1.15
+                </p>
+              </div>
+ 
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
+                  Emblem–Wordmark Gap
+                </label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0.5"
+                  max="3.0"
+                  value={settings.logoEmblemWordmarkGap}
+                  onChange={(e) => setSettings({ ...settings, logoEmblemWordmarkGap: e.target.value, logoSizePreset: "custom" })}
+                  className="w-full px-4 py-2.5 bg-[#F6F5F0]/60 border border-gray-200 rounded-xl text-xs sm:text-sm text-[#0F3D2E] focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]"
+                />
+                <p className="text-[10px] text-gray-500 mt-1">
+                  Gap between emblem and wordmark (Tailwind units). Default: 1.5
+                </p>
+              </div>
+ 
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSettings({
+                      ...settings,
+                      logoSizePreset: "standard",
+                      logoDesktopSize: "28",
+                      logoMobileSize: "24",
+                      logoEmblemScale: "1.15",
+                      logoEmblemWordmarkGap: "1.5",
+                      logoFooterSize: "24",
+                    });
+                  }}
+                  className="w-full px-4 py-2.5 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-xl text-xs font-bold text-gray-600 transition-colors"
+                >
+                  <RotateCcw size={12} className="inline mr-1" />
+                  Reset to Recommended
+                </button>
+              </div>
+            </div>
+ 
+            {/* Live Preview */}
+            <div className="p-4 rounded-2xl bg-[#F6F5F0]/50 border border-[#D4AF37]/20 space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
+                  Live Preview
+                </span>
+                <span className="text-[10px] text-[#D4AF37] font-semibold">
+                  Updates instantly as you change settings
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="relative w-10 h-10 bg-[#0F3D2E] p-2 rounded-xl flex items-center justify-center">
+                  <div className="relative w-8 h-8 bg-[#F6F5F0] border border-[#D4AF37]/30 rounded-lg p-1 flex items-center justify-center">
+                    <Image
+                      src={settings.siteLogo || "/logo/official-logo.png"}
+                      alt="SANCHARI Logo Preview"
+                      fill
+                      sizes="32px"
+                      className={`object-contain ${
+                        settings.siteLogo?.includes("logo-3") || settings.siteLogo?.includes("logo-option-3")
+                          ? "scale-[1.15]"
+                          : ""
+                      }`}
+                      style={
+                        settings.siteLogo?.includes("logo-3") || settings.siteLogo?.includes("logo-option-3")
+                          ? { transform: "scale(1.15)" }
+                          : undefined
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xl font-serif font-black text-white leading-none">
+                    {settings.siteName || siteConfig.brand.name}
+                  </span>
+                  <span className="text-[8px] font-semibold tracking-[0.1em] uppercase text-sanchari-gold">
+                    {settings.siteTagline || siteConfig.brand.tagline}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-gray-500">
+                <span>Desktop: {settings.logoDesktopSize}px</span>
+                <span className="mx-1">|</span>
+                <span>Mobile: {settings.logoMobileSize}px</span>
+                <span className="mx-1">|</span>
+                <span>Scale: {settings.logoEmblemScale}</span>
+                <span className="mx-1">|</span>
+                <span>Gap: {settings.logoEmblemWordmarkGap}</span>
+                <span className="mx-1">|</span>
+                <span>Footer: {settings.logoFooterSize}px</span>
+              </div>
+</div>
           </div>
-
+ 
           {/* Contact Details Card */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#0F3D2E]/10 shadow-xs space-y-5">
             <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100">
@@ -456,7 +735,7 @@ export default function SettingsManagementClient() {
                 Contact & Support Channels
               </h2>
             </div>
-
+ 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#0F3D2E] mb-1.5">
