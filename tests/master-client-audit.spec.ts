@@ -137,13 +137,13 @@ test.describe("SANCHARI — Master Engineering & Client Acceptance Audit", () =>
     await expect(slide2).toHaveClass(/opacity-100/);
   });
 
-  test("4. Logo Click & Preview Integrity: clicking logo maintains selected preview variant", async ({ page }) => {
-    // Normal visit: Logo 1
+test("4. Logo Click & Preview Integrity: clicking logo maintains selected preview variant", async ({ page }) => {
+    // Normal visit: Logo 3 (client-approved default)
     await page.goto("/");
     const navLogoImg = page.locator('header img[alt*="Official Logo"]').first();
     await expect(navLogoImg).toBeVisible();
     const defaultSrc = await navLogoImg.getAttribute("src");
-    expect(defaultSrc).toContain("official-logo.png");
+    expect(defaultSrc).toContain("logo-option-3.png");
 
     const brandLinkDefault = page.locator('header a:has(img[alt*="Official Logo"])').first();
     await expect(brandLinkDefault).toHaveAttribute("href", "/");

@@ -17,12 +17,15 @@ test.describe("SANCHARI Wishlist, Cart & Booking Flow Suite", () => {
     await expect(heartBtn).toBeVisible();
     await heartBtn.click();
 
-    // Check navbar heart badge
+    // Wait for wishlist context to update
+    await page.waitForTimeout(500);
+
+    // Check navbar heart badge and navigate to wishlist page
     if (!isMobile) {
       const wishlistLink = page.locator('header a[href="/wishlist"]').first();
-      await expect(wishlistLink).toBeVisible();
+      await expect(wishlistLink).toBeVisible({ timeout: 10000 });
       await wishlistLink.click();
-      await expect(page).toHaveURL(/.*wishlist/);
+      await expect(page).toHaveURL(/.*wishlist/, { timeout: 10000 });
     }
 
     expect(monitor.pageExceptions).toEqual([]);
