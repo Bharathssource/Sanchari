@@ -86,14 +86,15 @@ return (
           <Link href={brandLinkHref} className="flex flex-col items-start group mb-6 inline-block xl:col-span-2">
             <div className="flex items-center gap-2.5">
               <div className={`relative w-[${logoSettings.logoFooterSize}px] h-[${logoSettings.logoFooterSize}px] md:w-[${parseInt(logoSettings.logoFooterSize) + 4}px] md:h-[${parseInt(logoSettings.logoFooterSize) + 4}px] shrink-0`}>
-                <Image 
-                  src={effectiveLogo} 
-                  alt={`${siteConfig.brand.name} Official Logo`} 
-                  fill 
-                  sizes={`(max-width: 768px) ${logoSettings.logoFooterSize}px, ${parseInt(logoSettings.logoFooterSize) + 4}px`}
-                  className={`object-contain ${isLogo3 ? `scale-[${logoSettings.logoEmblemScale}]` : ""}`} 
-                  style={isLogo3 ? { transform: `scale(${logoSettings.logoEmblemScale})` } : undefined}
-                />
+<Image 
+                    src={effectiveLogo} 
+                    alt={`${siteConfig.brand.name} Official Logo`} 
+                    fill 
+                    priority
+                    sizes={`(max-width: 768px) ${logoSettings.logoFooterSize}px, ${parseInt(logoSettings.logoFooterSize) + 4}px`}
+                    className={`object-contain ${isLogo3 ? `scale-[${logoSettings.logoEmblemScale}]` : ""}`} 
+                    style={isLogo3 ? { transform: `scale(${logoSettings.logoEmblemScale})` } : undefined}
+                  />
               </div>
               <span className="text-2xl md:text-3xl font-serif font-black tracking-tight text-[#0F3D2E]">
                 {siteConfig.brand.name}
