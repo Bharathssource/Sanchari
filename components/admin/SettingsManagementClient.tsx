@@ -44,7 +44,7 @@ export default function SettingsManagementClient() {
     logoSizePreset: "standard",
     logoDesktopSize: "28",
     logoMobileSize: "24",
-    logoEmblemScale: "1.15",
+    logoEmblemScale: "1.18",
     logoEmblemWordmarkGap: "1.5",
     logoFooterSize: "24",
   });
@@ -509,7 +509,7 @@ export default function SettingsManagementClient() {
                             logoSizePreset: "standard",
                             logoDesktopSize: "28",
                             logoMobileSize: "24",
-                            logoEmblemScale: "1.15",
+                            logoEmblemScale: "1.18",
                             logoEmblemWordmarkGap: "1.5",
                             logoFooterSize: "24",
                           });
@@ -658,7 +658,7 @@ export default function SettingsManagementClient() {
                       logoSizePreset: "standard",
                       logoDesktopSize: "28",
                       logoMobileSize: "24",
-                      logoEmblemScale: "1.15",
+                      logoEmblemScale: "1.18",
                       logoEmblemWordmarkGap: "1.5",
                       logoFooterSize: "24",
                     });
