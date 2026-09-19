@@ -3,7 +3,7 @@ import { getAllPackages } from "@/lib/packages";
 import { destinationsData } from "@/data/destinations";
 import { getCustomPages } from "@/lib/admin-cms";
 
-const BASE_URL = "https://sanchari-sage.vercel.app";
+const BASE_URL = "https://sancharix.in";
 
 const categoryPathMap: Record<string, string> = {
   "three-day": "/three-day-trips",

@@ -33,18 +33,46 @@ export async function generateMetadata(): Promise<Metadata> {
     // Keep default
   }
 
+  const baseUrl = "https://sancharix.in";
+
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sanchari.in"),
-    title: "Sanchari | Count Memories, Not Years",
+    metadataBase: new URL(baseUrl),
+    title: {
+      default: "Sanchari | Count Memories, Not Years",
+      template: "%s | Sanchari",
+    },
     description: "Curated premium travel experiences across Karnataka, Kerala and beyond. Count memories, not years.",
     icons: {
       icon: "/favicon.ico",
       apple: siteLogo || "/logo-preview/logo-option-3.png",
     },
     openGraph: {
+      type: "website",
+      url: baseUrl,
       title: "Sanchari | Count Memories, Not Years",
       description: "Curated premium travel experiences across India.",
-      images: [{ url: "/images/hero/hero-sunrise.jpg" }],
+      siteName: "Sanchari",
+      images: [
+        {
+          url: `${baseUrl}/images/hero/hero-sunrise.jpg`,
+          width: 1200,
+          height: 630,
+          alt: "Sanchari Travel Experiences",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Sanchari | Count Memories, Not Years",
+      description: "Curated premium travel experiences across India.",
+      images: [`${baseUrl}/images/hero/hero-sunrise.jpg`],
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+    alternates: {
+      canonical: baseUrl,
     },
   };
 }

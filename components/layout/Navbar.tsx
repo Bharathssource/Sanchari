@@ -40,6 +40,13 @@ export default function Navbar({
 
   const [dynamicLogo, setDynamicLogo] = useState<string | null>(null);
   const [activePreviewQuery, setActivePreviewQuery] = useState<string | null>(null);
+  const [logoSettings, setLogoSettings] = useState({
+    logoDesktopSize: "28",
+    logoMobileSize: "24",
+    logoEmblemScale: "1.18",
+    logoEmblemWordmarkGap: "1.5",
+    logoFooterSize: "24",
+  });
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -56,6 +63,12 @@ export default function Navbar({
         if (data?.siteLogo) {
           setDynamicLogo(data.siteLogo);
         }
+        // Load logo presentation settings
+        if (data?.logoDesktopSize) setLogoSettings(prev => ({ ...prev, logoDesktopSize: data.logoDesktopSize }));
+        if (data?.logoMobileSize) setLogoSettings(prev => ({ ...prev, logoMobileSize: data.logoMobileSize }));
+        if (data?.logoEmblemScale) setLogoSettings(prev => ({ ...prev, logoEmblemScale: data.logoEmblemScale }));
+        if (data?.logoEmblemWordmarkGap) setLogoSettings(prev => ({ ...prev, logoEmblemWordmarkGap: data.logoEmblemWordmarkGap }));
+        if (data?.logoFooterSize) setLogoSettings(prev => ({ ...prev, logoFooterSize: data.logoFooterSize }));
       })
       .catch(() => {});
   }, []);
@@ -152,15 +165,15 @@ export default function Navbar({
           <div className="max-w-[1536px] mx-auto px-3 sm:px-4 lg:px-3.5 xl:px-8 flex items-center justify-between gap-1.5 lg:gap-2 xl:gap-4">
           
           {/* Prominent Official Brand Logo - Direct Integration */}
-          <Link href={brandLinkHref} className="flex items-center gap-1.5 lg:gap-2 xl:gap-3 group shrink-0 min-w-0">
-            <div className="relative h-7 w-7 sm:h-8 sm:w-8 lg:h-8 lg:w-8 xl:h-10 xl:w-10 2xl:h-[44px] 2xl:w-[44px] shrink-0">
+          <Link href={brandLinkHref} className={`flex items-center gap-[${logoSettings.logoEmblemWordmarkGap}rem] lg:gap-[${logoSettings.logoEmblemWordmarkGap}rem] xl:gap-[${parseFloat(logoSettings.logoEmblemWordmarkGap) + 1}rem] group shrink-0 min-w-0`}>
+            <div className={`relative h-7 w-7 sm:h-8 sm:w-8 lg:h-8 lg:w-8 xl:h-10 xl:w-10 2xl:h-[44px] 2xl:w-[44px] shrink-0 ${isLogo3 ? `scale-[${logoSettings.logoEmblemScale}]` : ""}`}>
               <Image 
                 src={effectiveLogo} 
                 alt={`${siteConfig.brand.name} Official Logo`} 
                 fill 
-                sizes="(max-width: 640px) 28px, (max-width: 1024px) 32px, (max-width: 1280px) 40px, 44px"
-                className={`object-contain ${isLogo3 ? "scale-[1.15]" : ""}`} 
-                style={isLogo3 ? { transform: "scale(1.15)" } : undefined}
+                sizes={`(max-width: 640px) ${logoSettings.logoDesktopSize}px, (max-width: 1024px) ${parseInt(logoSettings.logoDesktopSize) + 8}px, (max-width: 1280px) ${parseInt(logoSettings.logoDesktopSize) + 20}px, ${logoSettings.logoDesktopSize}px`}
+                className={`object-contain ${isLogo3 ? `scale-[${logoSettings.logoEmblemScale}]` : ""}`}
+                style={isLogo3 ? { transform: `scale(${logoSettings.logoEmblemScale})` } : undefined}
                 priority 
               />
             </div>
@@ -358,14 +371,14 @@ export default function Navbar({
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex items-center gap-2.5 mb-6 pb-4 border-b border-white/10 group cursor-pointer"
               >
-                <div className="relative w-9 h-9 shrink-0">
+                <div className={`relative w-[${logoSettings.logoMobileSize}px] h-[${logoSettings.logoMobileSize}px] shrink-0`}>
                   <Image 
                     src={effectiveLogo} 
                     alt={`${siteConfig.brand.name} Logo`} 
                     fill 
-                    sizes="36px"
-                    className={`object-contain ${isLogo3 ? "scale-[1.15]" : ""}`} 
-                    style={isLogo3 ? { transform: "scale(1.15)" } : undefined}
+                    sizes={`${logoSettings.logoMobileSize}px`}
+                    className={`object-contain ${isLogo3 ? `scale-[${logoSettings.logoEmblemScale}]` : ""}`}
+                    style={isLogo3 ? { transform: `scale(${logoSettings.logoEmblemScale})` } : undefined}
                   />
                 </div>
                 <div className="flex flex-col">
