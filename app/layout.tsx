@@ -34,6 +34,53 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 
   const baseUrl = "https://sancharix.in";
+  const logoUrl = `${baseUrl}/logo-preview/logo-option-3.png`;
+
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "SANCHARI",
+    alternateName: "SANCHARIX",
+    url: baseUrl,
+    logo: logoUrl,
+    sameAs: [
+      "https://www.instagram.com/sancharix.in/"
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+91-99864-25593",
+      contactType: "customer service",
+      availableLanguage: ["English", "Hindi", "Kannada"],
+    },
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "SANCHARI",
+    alternateName: "SANCHARIX",
+    url: baseUrl,
+    publisher: {
+      "@type": "Organization",
+      name: "SANCHARI",
+      alternateName: "SANCHARIX",
+      url: baseUrl,
+      logo: logoUrl,
+    },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${baseUrl}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [organizationSchema, websiteSchema],
+  };
 
   return {
     metadataBase: new URL(baseUrl),
@@ -73,6 +120,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     alternates: {
       canonical: baseUrl,
+    },
+    other: {
+      "script:ld+json": JSON.stringify(structuredData),
     },
   };
 }
