@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { clearAdminSessionCookie } from "@/lib/admin-auth";
+import { clearAdminSessionCookie, clearCsrfCookie } from "@/lib/admin-auth";
 
 export async function POST() {
   const response = NextResponse.json(
@@ -7,5 +7,6 @@ export async function POST() {
     { status: 200 }
   );
   clearAdminSessionCookie(response);
+  clearCsrfCookie(response);
   return response;
 }

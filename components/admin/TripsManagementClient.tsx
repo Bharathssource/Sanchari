@@ -20,6 +20,7 @@ import {
   Filter,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface TripItem {
   id: string;
@@ -81,7 +82,7 @@ export default function TripsManagementClient() {
     setActionLoadingId(trip.id);
 
     try {
-      const res = await fetch(`/api/v1/admin/trips/${trip.id}`, {
+      const res = await csrfFetch(`/api/v1/admin/trips/${trip.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isPublished: newStatus }),
@@ -113,7 +114,7 @@ export default function TripsManagementClient() {
 
     setActionLoadingId(trip.id);
     try {
-      const res = await fetch(`/api/v1/admin/trips/${trip.id}/duplicate`, {
+      const res = await csrfFetch(`/api/v1/admin/trips/${trip.id}/duplicate`, {
         method: "POST",
       });
       const data = await res.json();
@@ -140,7 +141,7 @@ export default function TripsManagementClient() {
 
     setActionLoadingId(trip.id);
     try {
-      const res = await fetch(`/api/v1/admin/trips/${trip.id}`, {
+      const res = await csrfFetch(`/api/v1/admin/trips/${trip.id}`, {
         method: "DELETE",
       });
 

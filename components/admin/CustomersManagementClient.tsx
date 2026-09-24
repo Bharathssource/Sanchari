@@ -19,6 +19,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface CustomerItem {
   id: string;
@@ -144,7 +145,7 @@ export default function CustomersManagementClient() {
 
     setIsSavingNote(true);
     try {
-      const res = await fetch(`/api/v1/admin/customers/${selectedCustomerId}/notes`, {
+      const res = await csrfFetch(`/api/v1/admin/customers/${selectedCustomerId}/notes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: newNoteText.trim() }),

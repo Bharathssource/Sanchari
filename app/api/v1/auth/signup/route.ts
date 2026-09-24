@@ -3,6 +3,7 @@ import { signUpSchema } from "@/lib/validations/auth";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 import { prisma } from "@/lib/prisma";
 import { sendAdminSignupNotificationEmail } from "@/lib/email";
+import { isProduction } from "@/lib/env";
 
 export async function POST(request: Request) {
   try {
@@ -76,7 +77,8 @@ export async function POST(request: Request) {
         console.warn("[PRISMA NOTICE] Could not sync user profile to database:", prismaErr);
       }
     } else {
-      if (process.env.NODE_ENV === "production" && !email.endsWith("@example.com") && !process.env.PLAYWRIGHT_TEST) {
+      const isTestEnv = process.env.PLAYWRIGHT_TEST === "true" || process.env.NODE_ENV === "test";
+      if (isProduction() && !isTestEnv) {
         console.error("[SECURITY ERROR] Customer signup attempted but Supabase Auth is not configured in production.");
         return NextResponse.json(
           { error: "Registration service is temporarily unavailable. Please contact support." },

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { NavigationItem, DEFAULT_NAVIGATION_ITEMS } from "@/lib/admin-cms";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export default function NavigationManagementClient() {
   const [items, setItems] = useState<NavigationItem[]>([]);
@@ -94,7 +95,7 @@ export default function NavigationManagementClient() {
     setIsSaving(true);
     const payload = updatedItems || items;
     try {
-      const res = await fetch("/api/v1/admin/navigation", {
+      const res = await csrfFetch("/api/v1/admin/navigation", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: payload }),

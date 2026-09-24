@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -25,6 +24,7 @@ import {
   Search,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface TripFormData {
   title: string;
@@ -180,7 +180,7 @@ export default function TripEditorForm({ initialTrip, mode }: TripEditorFormProp
 
     setUploadingImage(true);
     try {
-      const res = await fetch("/api/v1/admin/media/upload", {
+      const res = await csrfFetch("/api/v1/admin/media/upload", {
         method: "POST",
         body: uploadFormData,
       });

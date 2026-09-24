@@ -11,13 +11,14 @@ import {
   XCircle,
   Clock,
   Download,
-  Loader2,
   X,
   ExternalLink,
   MapPin,
   Phone,
+  Loader2,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface Passenger {
   id: string;
@@ -96,7 +97,7 @@ export default function BookingsManagementClient() {
   ) => {
     setActionLoadingId(id);
     try {
-      const res = await fetch("/api/v1/admin/bookings", {
+      const res = await csrfFetch("/api/v1/admin/bookings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status, paymentStatus }),

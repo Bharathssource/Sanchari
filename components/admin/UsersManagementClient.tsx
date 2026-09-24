@@ -14,6 +14,7 @@ import {
   Lock,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface AdminUser {
   id: string;
@@ -68,7 +69,7 @@ export default function UsersManagementClient() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/users", {
+      const res = await csrfFetch("/api/v1/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newUser),
@@ -97,7 +98,7 @@ export default function UsersManagementClient() {
     }
 
     try {
-      const res = await fetch(`/api/v1/admin/users?id=${admin.id}`, {
+      const res = await csrfFetch(`/api/v1/admin/users?id=${admin.id}`, {
         method: "DELETE",
       });
 

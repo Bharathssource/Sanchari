@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Loader2 } from "lucide-react";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export default function AdminLogoutButton() {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function AdminLogoutButton() {
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
-      await fetch("/api/v1/admin/logout", {
+      await csrfFetch("/api/v1/admin/logout", {
         method: "POST",
       });
     } catch (err) {

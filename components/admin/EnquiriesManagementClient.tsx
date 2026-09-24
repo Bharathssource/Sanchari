@@ -18,6 +18,7 @@ import {
   Download,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface EnquiryItem {
   id: string;
@@ -69,7 +70,7 @@ export default function EnquiriesManagementClient() {
   const handleStatusChange = async (id: string, newStatus: EnquiryItem["status"]) => {
     setActionLoadingId(id);
     try {
-      const res = await fetch(`/api/v1/admin/enquiries/${id}`, {
+      const res = await csrfFetch(`/api/v1/admin/enquiries/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),

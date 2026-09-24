@@ -16,6 +16,18 @@ export interface EnvValidationResult {
  * Checks if the current execution environment is production.
  */
 export function isProduction(): boolean {
+  // Treat Playwright test environment as non-production to allow dev fallback in tests
+  const isPlaywrightTest = process.env.PLAYWRIGHT_TEST === "true";
+  const isTestEnv = process.env.NODE_ENV === "test";
+
+  // Debug logging for test environment detection
+  if (process.env.PLAYWRIGHT_TEST || process.env.NODE_ENV === "test") {
+    console.log("[isProduction] PLAYWRIGHT_TEST:", process.env.PLAYWRIGHT_TEST, "NODE_ENV:", process.env.NODE_ENV);
+  }
+
+  if (process.env.PLAYWRIGHT_TEST === "true" || process.env.NODE_ENV === "test") {
+    return false;
+  }
   return process.env.NODE_ENV === "production";
 }
 

@@ -17,6 +17,7 @@ import {
 import SectionBuilder from "./SectionBuilder";
 import { CmsSection, CustomPage, DEFAULT_HOMEPAGE_SECTIONS } from "@/lib/admin-cms";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface PageOption {
   id: string;
@@ -127,7 +128,7 @@ export default function WebsiteBuilderClient() {
     setIsSaving(true);
     try {
       if (selectedPage?.isHome) {
-        const res = await fetch("/api/v1/admin/homepage", {
+        const res = await csrfFetch("/api/v1/admin/homepage", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sections: updatedSections }),
@@ -149,7 +150,7 @@ export default function WebsiteBuilderClient() {
             lastUpdated: new Date().toISOString().split("T")[0],
           };
 
-          const res = await fetch("/api/v1/admin/pages", {
+          const res = await csrfFetch("/api/v1/admin/pages", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ page: updatedPage }),

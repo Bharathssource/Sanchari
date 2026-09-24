@@ -14,6 +14,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface MediaItem {
   id: string;
@@ -63,7 +64,7 @@ export default function MediaManagementClient() {
 
     setIsUploading(true);
     try {
-      const res = await fetch("/api/v1/admin/media/upload", {
+      const res = await csrfFetch("/api/v1/admin/media/upload", {
         method: "POST",
         body: formData,
       });

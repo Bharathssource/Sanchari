@@ -20,6 +20,7 @@ import {
 import { useAdminToast } from "./AdminToast";
 import { siteConfig } from "@/data/site-config";
 import { mediaConfig } from "@/data/media-config";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export default function SettingsManagementClient() {
   const { showToast } = useAdminToast();
@@ -83,7 +84,7 @@ export default function SettingsManagementClient() {
     e.preventDefault();
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/settings", {
+      const res = await csrfFetch("/api/v1/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ settings, maintenance }),

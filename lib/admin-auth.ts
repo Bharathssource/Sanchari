@@ -3,13 +3,142 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSupabaseAdmin, isSupabaseServerConfigured } from "@/lib/supabase-admin";
-import { getAdminSessionSecret } from "@/lib/env";
+import { getAdminSessionSecret, isProduction } from "@/lib/env";
 
 export const ADMIN_COOKIE_NAME = "sanchari_admin_session";
+export const CSRF_COOKIE_NAME = "sanchari_csrf_token";
 
 // Secret for signing admin session tokens
 function getSigningSecret(): string {
   return getAdminSessionSecret();
+}
+
+// Secret for signing CSRF tokens (derived from admin session secret)
+function getCsrfSecret(): string {
+  return getAdminSessionSecret() + "-csrf";
+}
+
+/**
+ * Creates an HMAC-SHA256 signed CSRF token.
+ */
+export function createCsrfToken(): string {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const expiresAt = issuedAt + 60 * 60 * 24 * 7; // 7 days
+  const payload = JSON.stringify({ iat: issuedAt, exp: expiresAt });
+  const payloadBase64 = Buffer.from(payload).toString("base64url");
+  const signature = crypto
+    .createHmac("sha256", getCsrfSecret())
+    .update(payloadBase64)
+    .digest("base64url");
+  return `${payloadBase64}.${signature}`;
+}
+
+/**
+ * Verifies a CSRF token.
+ */
+export function verifyCsrfToken(token: string): boolean {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 2) return false;
+
+    const [payloadBase64, providedSig] = parts;
+    const expectedSig = crypto
+      .createHmac("sha256", getCsrfSecret())
+      .update(payloadBase64)
+      .digest("base64url");
+
+    if (
+      !crypto.timingSafeEqual(
+        Buffer.from(providedSig),
+        Buffer.from(expectedSig)
+      )
+    ) {
+      return false;
+    }
+
+    const payload = JSON.parse(Buffer.from(payloadBase64, "base64url").toString("utf8"));
+    const now = Math.floor(Date.now() / 1000);
+    if (payload.exp && payload.exp < now) {
+      return false; // Expired
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Extracts CSRF token from request (header or cookie).
+ */
+export function extractCsrfToken(request: Request): string | null {
+  // Check X-CSRF-Token header first
+  const headerToken = request.headers.get("x-csrf-token");
+  if (headerToken) return headerToken;
+
+  // Fallback to cookie
+  const cookieHeader = request.headers.get("cookie");
+  if (cookieHeader) {
+    const match = cookieHeader
+      .split(";")
+      .map((c) => c.trim())
+      .find((c) => c.startsWith(`${CSRF_COOKIE_NAME}=`));
+    if (match) {
+      return decodeURIComponent(match.substring(CSRF_COOKIE_NAME.length + 1));
+    }
+  }
+  return null;
+}
+
+/**
+ * Validates CSRF token for mutating requests.
+ * Returns null if valid, or a NextResponse with error if invalid.
+ */
+export function validateCsrf(request: Request): NextResponse | null {
+  const method = request.method.toUpperCase();
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+    return null; // Safe methods don't need CSRF
+  }
+
+  const token = extractCsrfToken(request);
+  if (!token || !verifyCsrfToken(token)) {
+    return NextResponse.json(
+      { error: "Invalid or missing CSRF token." },
+      { status: 403 }
+    );
+  }
+  return null;
+}
+
+/**
+ * Attaches the CSRF token cookie to a NextResponse.
+ */
+export function setCsrfCookie(response: NextResponse, token?: string) {
+  const csrfToken = token || createCsrfToken();
+  response.cookies.set({
+    name: CSRF_COOKIE_NAME,
+    value: csrfToken,
+    httpOnly: false, // Must be readable by JavaScript
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7, // 7 days
+  });
+}
+
+/**
+ * Clears the CSRF token cookie from a NextResponse.
+ */
+export function clearCsrfCookie(response: NextResponse) {
+  response.cookies.set({
+    name: CSRF_COOKIE_NAME,
+    value: "",
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
 }
 
 /**
@@ -168,6 +297,14 @@ export async function verifyAdminSessionToken(token: string): Promise<AdminAuthR
       status: 200,
     };
   } catch (dbErr) {
+    if (isProduction()) {
+      return {
+        authorized: false,
+        error: "Database error verifying administrator authorization.",
+        status: 500,
+      };
+    }
+
     console.warn("[ADMIN AUTH DB NOTICE] Database offline, checking verified HMAC token for local preview:", dbErr);
     // When DB is offline during local preview/development, allow cryptographically verified HMAC tokens for authorized preview admin
     const devAdminEmail = process.env.ADMIN_DEV_EMAIL?.trim().toLowerCase();
@@ -200,11 +337,18 @@ export async function verifyAdminSessionToken(token: string): Promise<AdminAuthR
 /**
  * Reusable server-side route & API protection helper.
  * Call this in any admin API route handler.
+ * For mutating requests (POST, PUT, PATCH, DELETE), also validates CSRF token.
  */
 export async function requireAdmin(request?: Request): Promise<
   | { authorized: true; user: { id: string; email: string; name: string }; profile: AdminAuthProfile }
   | { authorized: false; response: NextResponse }
 > {
+  // Validate CSRF token for mutating requests
+  if (request) {
+    const csrfError = validateCsrf(request);
+    if (csrfError) return { authorized: false, response: csrfError };
+  }
+
   let token: string | null = null;
 
   // Extract from Authorization header if present

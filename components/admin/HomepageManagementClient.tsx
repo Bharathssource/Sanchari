@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import SectionBuilder from "./SectionBuilder";
 import { CmsSection, DEFAULT_HOMEPAGE_SECTIONS } from "@/lib/admin-cms";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export default function HomepageManagementClient() {
   const [sections, setSections] = useState<CmsSection[]>([]);
@@ -38,7 +39,7 @@ export default function HomepageManagementClient() {
   const handleSave = async (updatedSections: CmsSection[]) => {
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/homepage", {
+      const res = await csrfFetch("/api/v1/admin/homepage", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sections: updatedSections }),

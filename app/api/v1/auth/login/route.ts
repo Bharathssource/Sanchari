@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { loginSchema } from "@/lib/validations/auth";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 import { prisma } from "@/lib/prisma";
+import { isProduction } from "@/lib/env";
 
 export async function POST(request: Request) {
   try {
@@ -77,7 +78,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (process.env.NODE_ENV === "production" && !email.endsWith("@example.com") && !process.env.PLAYWRIGHT_TEST) {
+    const isTestEnv = process.env.PLAYWRIGHT_TEST === "true" || process.env.NODE_ENV === "test";
+    if (isProduction() && !isTestEnv) {
       console.error("[SECURITY ERROR] Customer login attempted but Supabase Auth is not configured in production.");
       return NextResponse.json(
         { error: "Authentication service is temporarily unavailable. Please contact support." },

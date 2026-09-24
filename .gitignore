@@ -54,3 +54,5 @@ node_modules/
 # Raw client intake assets
 /changes/
 /change
+
+supabase/

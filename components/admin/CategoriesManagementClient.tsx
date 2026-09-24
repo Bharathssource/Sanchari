@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Tag, Plus, Check, Loader2, X, Pencil, Trash2, ExternalLink, Compass } from "lucide-react";
 import Link from "next/link";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface CategoryItem {
   id: string;
@@ -62,7 +63,7 @@ export default function CategoriesManagementClient() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/categories", {
+      const res = await csrfFetch("/api/v1/admin/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newCat),
@@ -96,7 +97,7 @@ export default function CategoriesManagementClient() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/categories", {
+      const res = await csrfFetch("/api/v1/admin/categories", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -136,7 +137,7 @@ export default function CategoriesManagementClient() {
     if (!confirm(`Are you sure you want to permanently delete category "${category.title}"?`)) return;
 
     try {
-      const res = await fetch(`/api/v1/admin/categories?id=${category.id}`, {
+      const res = await csrfFetch(`/api/v1/admin/categories?id=${category.id}`, {
         method: "DELETE",
       });
 

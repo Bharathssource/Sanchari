@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
 import { BannerSlide } from "@/data/media-config";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export interface ExtendedBannerSlide extends BannerSlide {
   startDate?: string;
@@ -141,7 +142,7 @@ export default function BannersManagementClient() {
     const timing = interval !== undefined ? interval : autoSlideInterval;
 
     try {
-      const res = await fetch("/api/v1/admin/banners", {
+      const res = await csrfFetch("/api/v1/admin/banners", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -281,7 +282,7 @@ export default function BannersManagementClient() {
     setNoticeBanners(updated);
 
     try {
-      await fetch("/api/v1/admin/banners", {
+      await csrfFetch("/api/v1/admin/banners", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ banners: updated }),
@@ -301,7 +302,7 @@ export default function BannersManagementClient() {
     setNoticeBanners(updated);
 
     try {
-      await fetch("/api/v1/admin/banners", {
+      await csrfFetch("/api/v1/admin/banners", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ banners: updated }),
@@ -321,7 +322,7 @@ export default function BannersManagementClient() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/banners", {
+      const res = await csrfFetch("/api/v1/admin/banners", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newNoticeBanner),

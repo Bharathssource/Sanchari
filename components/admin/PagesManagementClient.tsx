@@ -20,6 +20,7 @@ import Link from "next/link";
 import SectionBuilder from "./SectionBuilder";
 import { CustomPage, CmsSection } from "@/lib/admin-cms";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 export default function PagesManagementClient() {
   const [pages, setPages] = useState<CustomPage[]>([]);
@@ -73,7 +74,7 @@ export default function PagesManagementClient() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/pages", {
+      const res = await csrfFetch("/api/v1/admin/pages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newPage),
@@ -111,7 +112,7 @@ export default function PagesManagementClient() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/pages", {
+      const res = await csrfFetch("/api/v1/admin/pages", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ page: editingPage }),
@@ -137,7 +138,7 @@ export default function PagesManagementClient() {
   const handleTogglePublish = async (page: CustomPage) => {
     const updated: CustomPage = { ...page, isPublished: !page.isPublished };
     try {
-      const res = await fetch("/api/v1/admin/pages", {
+      const res = await csrfFetch("/api/v1/admin/pages", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ page: updated }),
@@ -162,7 +163,7 @@ export default function PagesManagementClient() {
   const handleDeletePage = async (id: string, title: string) => {
     if (!confirm(`Are you sure you want to move the page "${title}" to the Trash Bin?`)) return;
     try {
-      const res = await fetch(`/api/v1/admin/pages?id=${id}`, {
+      const res = await csrfFetch(`/api/v1/admin/pages?id=${id}`, {
         method: "DELETE",
       });
       if (res.ok) {
@@ -185,7 +186,7 @@ export default function PagesManagementClient() {
         sections: updatedSections,
       };
 
-      const res = await fetch("/api/v1/admin/pages", {
+      const res = await csrfFetch("/api/v1/admin/pages", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ page: updated }),

@@ -2,13 +2,74 @@ import { NextResponse } from "next/server";
 import { loginSchema } from "@/lib/validations/auth";
 import { prisma } from "@/lib/prisma";
 import { getSupabaseAdmin, isSupabaseServerConfigured } from "@/lib/supabase-admin";
+import { isProduction } from "@/lib/env";
 import {
   createAdminToken,
   setAdminSessionCookie,
+  setCsrfCookie,
   verifyDevPassword,
 } from "@/lib/admin-auth";
 
+const LOGIN_RATE_LIMIT_MAX = 5;
+const LOGIN_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+
+const loginAttempts = new Map<string, number[]>();
+
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0].trim();
+  }
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) {
+    return realIp;
+  }
+  return "unknown";
+}
+
+function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec?: number } {
+  const now = Date.now();
+  const attempts = loginAttempts.get(ip) || [];
+  const recentAttempts = attempts.filter((ts) => now - ts < LOGIN_RATE_LIMIT_WINDOW_MS);
+
+  if (recentAttempts.length >= LOGIN_RATE_LIMIT_MAX) {
+    const oldestRecent = recentAttempts[0];
+    const retryAfterSec = Math.ceil((oldestRecent + LOGIN_RATE_LIMIT_WINDOW_MS - now) / 1000);
+    return { allowed: false, retryAfterSec };
+  }
+
+  recentAttempts.push(now);
+  loginAttempts.set(ip, recentAttempts);
+
+  if (loginAttempts.size > 1000) {
+    for (const [key, val] of loginAttempts.entries()) {
+      const filtered = val.filter((ts) => now - ts < LOGIN_RATE_LIMIT_WINDOW_MS);
+      if (filtered.length === 0) {
+        loginAttempts.delete(key);
+      } else {
+        loginAttempts.set(key, filtered);
+      }
+    }
+  }
+
+  return { allowed: true };
+}
+
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rateLimit = checkRateLimit(ip);
+
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many login attempts. Please try again later." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(rateLimit.retryAfterSec || 900),
+        },
+      }
+    );
+  }
   try {
     const body = await request.json();
     const validationResult = loginSchema.safeParse(body);
@@ -79,10 +140,20 @@ export async function POST(request: Request) {
       );
 
       setAdminSessionCookie(response, adminToken);
+      setCsrfCookie(response);
       return response;
     }
 
-    // 2. LOCAL DEVELOPMENT FALLBACK (When Supabase is not configured)
+// 2. LOCAL DEVELOPMENT FALLBACK (When Supabase is not configured)
+    // ONLY allowed in non-production environments
+    const isTestEnv = process.env.PLAYWRIGHT_TEST === "true" || process.env.NODE_ENV === "test";
+    if (isProduction() && !isTestEnv) {
+      return NextResponse.json(
+        { error: "Authentication service unavailable. Supabase Auth is required in production." },
+        { status: 503 }
+      );
+    }
+
     console.warn(
       "[ADMIN AUTH NOTICE] Operating in local development fallback mode without Supabase Auth."
     );
@@ -190,6 +261,7 @@ interface AdminPreferences {
     );
 
     setAdminSessionCookie(response, adminToken);
+    setCsrfCookie(response);
     return response;
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Internal Server Error";

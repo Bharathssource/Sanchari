@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface DepartureItem {
   id: string;
@@ -112,7 +113,7 @@ export default function DeparturesManagementClient() {
   const handleStatusChange = async (id: string, newStatus: DepartureItem["status"]) => {
     setActionLoadingId(id);
     try {
-      const res = await fetch(`/api/v1/admin/departures/${id}`, {
+      const res = await csrfFetch(`/api/v1/admin/departures/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
@@ -138,7 +139,7 @@ export default function DeparturesManagementClient() {
     if (newAvailable < 0) return;
     setActionLoadingId(id);
     try {
-      const res = await fetch(`/api/v1/admin/departures/${id}`, {
+      const res = await csrfFetch(`/api/v1/admin/departures/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ availableSeats: newAvailable }),
@@ -163,7 +164,7 @@ export default function DeparturesManagementClient() {
 
     setActionLoadingId(id);
     try {
-      const res = await fetch(`/api/v1/admin/departures/${id}`, {
+      const res = await csrfFetch(`/api/v1/admin/departures/${id}`, {
         method: "DELETE",
       });
 
@@ -190,7 +191,7 @@ export default function DeparturesManagementClient() {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/v1/admin/departures", {
+      const res = await csrfFetch("/api/v1/admin/departures", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newDeparture),

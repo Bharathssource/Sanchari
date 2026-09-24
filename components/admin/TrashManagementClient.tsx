@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAdminToast } from "./AdminToast";
+import { csrfFetch } from "@/lib/csrf-client";
 
 interface TrashItem {
   id: string;
@@ -51,7 +52,7 @@ export default function TrashManagementClient() {
   const handleRestore = async (item: TrashItem) => {
     setActionLoadingId(item.id);
     try {
-      const res = await fetch("/api/v1/admin/trash", {
+      const res = await csrfFetch("/api/v1/admin/trash", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "restore", trashId: item.id }),
@@ -78,7 +79,7 @@ export default function TrashManagementClient() {
 
     setActionLoadingId(item.id);
     try {
-      const res = await fetch("/api/v1/admin/trash", {
+      const res = await csrfFetch("/api/v1/admin/trash", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "permanent_delete", trashId: item.id }),
