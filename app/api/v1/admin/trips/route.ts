@@ -140,6 +140,8 @@ export async function POST(request: Request) {
       images = [],
       isPublished = true,
       badge,
+      metaTitle,
+      metaDescription,
     } = body;
 
     if (!title?.trim()) {
@@ -184,6 +186,8 @@ export async function POST(request: Request) {
           isFeatured: Boolean(body.isFeatured),
           isActive: true,
           sortOrder: Number(body.sortOrder) || 0,
+          metaTitle: metaTitle?.trim() || null,
+          metaDescription: metaDescription?.trim() || null,
         },
       });
 

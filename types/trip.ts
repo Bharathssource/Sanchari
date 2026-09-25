@@ -85,4 +85,6 @@ export interface Trip {
   droppingPointMapUrl?: string;
   river?: string;
   additionalChargeNotice?: string;
+  metaTitle?: string;
+  metaDescription?: string;
 }

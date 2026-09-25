@@ -157,6 +157,8 @@ export function mapDbTripToTrip(record: DbTripWithRelations): Trip {
     weekdayRequirement: record.weekdayRequirement || undefined,
     additionalChargeNotice,
     hideReviews: true,
+    metaTitle: record.metaTitle || undefined,
+    metaDescription: record.metaDescription || undefined,
   };
 }
 

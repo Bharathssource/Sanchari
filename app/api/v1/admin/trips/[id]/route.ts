@@ -85,6 +85,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
       images,
       isPublished,
       badge,
+      metaTitle,
+      metaDescription,
     } = body;
 
     const rawPrice = body.price !== undefined ? body.price : basePrice;
@@ -123,6 +125,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
           ...(isPublished !== undefined && { isPublished: Boolean(isPublished) }),
           ...(body.isFeatured !== undefined && { isFeatured: Boolean(body.isFeatured) }),
           ...(body.sortOrder !== undefined && { sortOrder: Number(body.sortOrder) || 0 }),
+          ...(metaTitle !== undefined && { metaTitle: metaTitle?.trim() || null }),
+          ...(metaDescription !== undefined && { metaDescription: metaDescription?.trim() || null }),
         },
       });
 

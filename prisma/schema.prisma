@@ -151,6 +151,8 @@ model Trip {
   isActive              Boolean             @default(true) @map("is_active")
   isPublished           Boolean             @default(true) @map("is_published")
   sortOrder             Int                 @default(0) @map("sort_order")
+  metaTitle             String?             @map("meta_title") @db.VarChar(150)
+  metaDescription       String?             @map("meta_description") @db.Text
   createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   destination           Destination?        @relation(fields: [destinationId], references: [id], onDelete: SetNull)

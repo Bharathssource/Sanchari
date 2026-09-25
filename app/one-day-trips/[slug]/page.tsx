@@ -19,12 +19,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `${baseUrl}/one-day-trips/${slug}`;
 
   return {
-    title: `${trip.title} | Sanchari`,
-    description: trip.description,
+    title: trip.metaTitle || `${trip.title} | Sanchari`,
+    description: trip.metaDescription || trip.description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: `${trip.title} | Sanchari`,
-      description: trip.description,
+      title: trip.metaTitle || `${trip.title} | Sanchari`,
+      description: trip.metaDescription || trip.description,
       url: canonicalUrl,
       type: "website",
       siteName: "Sanchari",
@@ -39,8 +39,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: "summary_large_image",
-      title: `${trip.title} | Sanchari`,
-      description: trip.description,
+      title: trip.metaTitle || `${trip.title} | Sanchari`,
+      description: trip.metaDescription || trip.description,
       images: [trip.image],
     },
   };

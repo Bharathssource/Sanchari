@@ -56,3 +56,6 @@ node_modules/
 /change
 
 supabase/
+
+# Archived migrations
+prisma/migrations_archived/
