@@ -49,7 +49,7 @@ export async function GET(request: Request) {
 
     const trips = await prisma.trip.findMany({
       where,
-      orderBy: { sortOrder: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       include: {
         category: true,
         images: { orderBy: { sortOrder: "asc" } },
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
       },
     });
 
-    return NextResponse.json({ trips }, { status: 200 });
+    return NextResponse.json({ source: "database", trips }, { status: 200 });
   } catch (err: unknown) {
     console.warn("[ADMIN TRIPS LIST DB FALLBACK]: Falling back to static catalogue:", err);
     const { allTrips } = await import("@/data/trips");
@@ -110,7 +110,7 @@ export async function GET(request: Request) {
       fallbackTrips = fallbackTrips.filter((t) => t.title.toLowerCase().includes(search));
     }
 
-    return NextResponse.json({ trips: fallbackTrips }, { status: 200 });
+    return NextResponse.json({ source: "static_fallback", trips: fallbackTrips }, { status: 200 });
   }
 }
 

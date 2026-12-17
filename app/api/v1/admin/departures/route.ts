@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
-import { logAdminActivity } from "@/lib/admin-cms";
+import { isProductionDatabaseEnforced, logAdminActivity } from "@/lib/admin-cms";
+import {
+  isUuid,
+  VALID_DEPARTURE_STATUSES,
+  validateCreateDeparturePayload,
+} from "@/lib/validations/departure";
 import { DepartureStatus, Prisma } from "@prisma/client";
 
 export async function GET(request: Request) {
@@ -16,8 +21,24 @@ export async function GET(request: Request) {
     const status = url.searchParams.get("status");
 
     const where: Prisma.TripDepartureWhereInput = {};
-    if (tripId && tripId !== "all") where.tripId = tripId;
-    if (status && status !== "all") where.status = status as DepartureStatus;
+    if (tripId && tripId !== "all") {
+      if (!isUuid(tripId)) {
+        return NextResponse.json(
+          { error: "Invalid tripId filter. Expected a UUID." },
+          { status: 400 }
+        );
+      }
+      where.tripId = tripId;
+    }
+    if (status && status !== "all") {
+      if (!VALID_DEPARTURE_STATUSES.includes(status as DepartureStatus)) {
+        return NextResponse.json(
+          { error: "Invalid departure status filter." },
+          { status: 400 }
+        );
+      }
+      where.status = status as DepartureStatus;
+    }
 
     const departures = await prisma.tripDeparture.findMany({
       where,
@@ -36,8 +57,15 @@ export async function GET(request: Request) {
       },
     });
 
-    return NextResponse.json({ departures }, { status: 200 });
+    return NextResponse.json({ source: "database", departures }, { status: 200 });
   } catch (err: unknown) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN DEPARTURES GET DB ERROR]:", err);
+      return NextResponse.json(
+        { error: "Failed to load departures from database." },
+        { status: 500 }
+      );
+    }
     console.warn("[ADMIN DEPARTURES GET DB FALLBACK]: Returning demo departures:", err);
     const fallbackDepartures = [
       {
@@ -71,7 +99,10 @@ export async function GET(request: Request) {
         trip: { id: "chikmagalur-tour-package", title: "Chikmagalur Tour Package", slug: "chikmagalur-tour-package", duration: "2 Days / 1 Night", basePrice: 3999, images: [{ imageUrl: "/images/trips/two-day-chikmagalur.jpeg" }] },
       },
     ];
-    return NextResponse.json({ departures: fallbackDepartures }, { status: 200 });
+    return NextResponse.json(
+      { source: "fallback", departures: fallbackDepartures },
+      { status: 200 }
+    );
   }
 }
 
@@ -82,41 +113,58 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json();
-    const { tripId, startDate, endDate, totalSeats = 20, availableSeats, priceOverride, status = "SCHEDULED" } = body;
+    const body = await request.json().catch(() => null);
+    const validation = validateCreateDeparturePayload(body);
 
-    if (!tripId || !startDate) {
+    if (!validation.ok) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+
+    const {
+      tripId,
+      startDate,
+      endDate,
+      totalSeats,
+      availableSeats,
+      priceOverride,
+      status,
+    } = validation.data;
+
+    const trip = await prisma.trip.findUnique({ where: { id: tripId } });
+    if (!trip || !trip.isActive || !trip.isPublished) {
       return NextResponse.json(
-        { error: "Trip selection and departure start date are required." },
-        { status: 400 }
+        { error: "Selected trip does not exist or is not an active published trip." },
+        { status: 404 }
       );
     }
 
-    const trip = await prisma.trip.findUnique({ where: { id: tripId } });
-    if (!trip) {
-      return NextResponse.json({ error: "Selected trip does not exist." }, { status: 404 });
-    }
-
-    const start = new Date(startDate);
-    const end = endDate ? new Date(endDate) : new Date(start);
-
     const departure = await prisma.tripDeparture.create({
       data: {
-        tripId,
-        startDate: start,
-        endDate: end,
-        totalSeats: parseInt(totalSeats, 10) || 20,
-        availableSeats: availableSeats !== undefined ? parseInt(availableSeats, 10) : parseInt(totalSeats, 10) || 20,
-        priceOverride: priceOverride ? parseInt(priceOverride, 10) : null,
-        status: status as DepartureStatus,
+        tripId: trip.id,
+        startDate,
+        endDate,
+        totalSeats,
+        availableSeats,
+        priceOverride,
+        status,
       },
-      include: { trip: { select: { title: true } } },
+      include: {
+        trip: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            duration: true,
+            basePrice: true,
+          },
+        },
+      },
     });
 
     await logAdminActivity(
       `Added departure for "${departure.trip.title}"`,
       auth.user.name,
-      `Date: ${start.toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}, Seats: ${departure.availableSeats}`
+      `Date: ${startDate.toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}, Seats: ${departure.availableSeats}/${departure.totalSeats}${departure.priceOverride ? `, Custom Price: ₹${departure.priceOverride}` : ""}`
     );
 
     return NextResponse.json(

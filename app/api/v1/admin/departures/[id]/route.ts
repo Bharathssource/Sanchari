@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logAdminActivity } from "@/lib/admin-cms";
-import { DepartureStatus } from "@prisma/client";
+import {
+  isUuid,
+  validateUpdateDeparturePayload,
+} from "@/lib/validations/departure";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -16,8 +19,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
-    const body = await request.json();
-    const { startDate, endDate, totalSeats, availableSeats, priceOverride, status } = body;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: "Invalid departure ID." }, { status: 400 });
+    }
+
+    const body = await request.json().catch(() => null);
 
     const existing = await prisma.tripDeparture.findUnique({
       where: { id },
@@ -28,15 +34,29 @@ export async function PUT(request: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Departure not found." }, { status: 404 });
     }
 
+    const validation = validateUpdateDeparturePayload(body, existing);
+    if (!validation.ok) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+
+    const {
+      startDate,
+      endDate,
+      totalSeats,
+      availableSeats,
+      priceOverride,
+      status,
+    } = validation.data;
+
     const updated = await prisma.tripDeparture.update({
       where: { id },
       data: {
-        ...(startDate && { startDate: new Date(startDate) }),
-        ...(endDate && { endDate: new Date(endDate) }),
-        ...(totalSeats !== undefined && { totalSeats: parseInt(totalSeats, 10) }),
-        ...(availableSeats !== undefined && { availableSeats: parseInt(availableSeats, 10) }),
-        ...(priceOverride !== undefined && { priceOverride: priceOverride ? parseInt(priceOverride, 10) : null }),
-        ...(status && { status: status as DepartureStatus }),
+        ...(startDate !== undefined && { startDate }),
+        ...(endDate !== undefined && { endDate }),
+        ...(totalSeats !== undefined && { totalSeats }),
+        ...(availableSeats !== undefined && { availableSeats }),
+        ...(priceOverride !== undefined && { priceOverride }),
+        ...(status !== undefined && { status }),
       },
       include: { trip: { select: { title: true } } },
     });
@@ -65,6 +85,10 @@ export async function DELETE(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
+    if (!isUuid(id)) {
+      return NextResponse.json({ error: "Invalid departure ID." }, { status: 400 });
+    }
+
     const existing = await prisma.tripDeparture.findUnique({
       where: { id },
       include: { trip: { select: { title: true } } },

@@ -2,6 +2,11 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { getAdminSession } from "@/lib/admin-auth";
+import { prisma } from "@/lib/prisma";
+import {
+  mapDbTripToCatalogueOption,
+  TripCatalogueOption,
+} from "@/lib/validations/departure";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AdminMobileNav from "@/components/admin/AdminMobileNav";
 import DeparturesManagementClient from "@/components/admin/DeparturesManagementClient";
@@ -16,6 +21,29 @@ export default async function AdminDeparturesPage() {
   }
 
   const { user, profile } = session;
+
+  let initialTrips: TripCatalogueOption[] = [];
+  let initialTripsError: string | null = null;
+
+  try {
+    const dbTrips = await prisma.trip.findMany({
+      where: { isActive: true, isPublished: true },
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        duration: true,
+        price: true,
+        basePrice: true,
+      },
+    });
+    initialTrips = dbTrips.map(mapDbTripToCatalogueOption);
+  } catch (err) {
+    console.error("[ADMIN DEPARTURES PAGE] Failed to load DB trips:", err);
+    initialTripsError =
+      "Could not load trips from the database. Please verify database connectivity.";
+  }
 
   return (
     <div className="min-h-screen bg-[#F6F5F0] text-[#0F3D2E] flex flex-col pb-24 lg:pb-12">
@@ -34,7 +62,10 @@ export default async function AdminDeparturesPage() {
             </div>
           }
         >
-          <DeparturesManagementClient />
+          <DeparturesManagementClient
+            initialTrips={initialTrips}
+            initialTripsError={initialTripsError}
+          />
         </Suspense>
       </main>
 
