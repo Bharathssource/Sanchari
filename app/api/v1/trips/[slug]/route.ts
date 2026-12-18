@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPackageBySlug } from "@/lib/packages";
+import { isUuid } from "@/lib/validations/departure";
 
 interface RouteParams {
   params: Promise<{ slug: string }>;
@@ -18,7 +19,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     }
 
     return NextResponse.json({
-      source: "database",
+      source: isUuid(trip.id) ? "database" : "static_dataset",
       trip,
     });
   } catch (err: unknown) {

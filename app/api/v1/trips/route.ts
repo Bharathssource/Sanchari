@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
+import { Difficulty, Prisma } from "@prisma/client";
 import { tripFilterSchema } from "@/lib/validations/trip";
 import { prisma } from "@/lib/prisma";
 import { allTrips } from "@/data/trips";
 import { searchTrips } from "@/lib/search";
+import { isUuid } from "@/lib/validations/departure";
+
+const DIFFICULTY_ENUM_MAP: Record<string, Difficulty> = {
+  Easy: Difficulty.EASY,
+  Moderate: Difficulty.MODERATE,
+  Challenging: Difficulty.CHALLENGING,
+  Hard: Difficulty.STRENUOUS,
+};
 
 export async function GET(request: Request) {
   try {
@@ -24,57 +33,79 @@ export async function GET(request: Request) {
 
     // Try database query first
     try {
-      const whereClause: Record<string, unknown> = { isPublished: true };
+      const andConditions: Prisma.TripWhereInput[] = [];
 
       if (search) {
-        whereClause.OR = [
-          { title: { contains: search, mode: "insensitive" } },
-          { location: { contains: search, mode: "insensitive" } },
-          { description: { contains: search, mode: "insensitive" } },
-        ];
+        andConditions.push({
+          OR: [
+            { title: { contains: search, mode: "insensitive" } },
+            { location: { contains: search, mode: "insensitive" } },
+            { description: { contains: search, mode: "insensitive" } },
+          ],
+        });
       }
 
       if (category) {
-        whereClause.category = { slug: category };
+        if (category === "spiritual") {
+          andConditions.push({
+            OR: [
+              { isSpiritual: true },
+              { category: { slug: "spiritual-one-day" } },
+            ],
+          });
+        } else {
+          andConditions.push({ category: { slug: category } });
+        }
       }
 
       if (difficulty) {
-        whereClause.difficulty = difficulty;
+        const mappedDifficulty = DIFFICULTY_ENUM_MAP[difficulty];
+        if (mappedDifficulty) {
+          andConditions.push({ difficulty: mappedDifficulty });
+        }
       }
 
       if (region) {
-        whereClause.region = { contains: region, mode: "insensitive" };
+        andConditions.push({ region: { contains: region, mode: "insensitive" } });
       }
 
       if (minPrice !== undefined || maxPrice !== undefined) {
-        const priceFilter: Record<string, number> = {};
+        const priceFilter: Prisma.IntNullableFilter = {};
         if (minPrice !== undefined) priceFilter.gte = minPrice;
         if (maxPrice !== undefined) priceFilter.lte = maxPrice;
-        whereClause.price = priceFilter;
+        andConditions.push({ price: priceFilter });
       }
 
-      const orderBy: Record<string, string> = {};
-      if (sortBy === "price_asc") orderBy.price = "asc";
-      else if (sortBy === "price_desc") orderBy.price = "desc";
-      else if (sortBy === "rating_desc") orderBy.rating = "desc";
-      else orderBy.reviewCount = "desc";
+      const whereClause: Prisma.TripWhereInput = {
+        isActive: true,
+        isPublished: true,
+        ...(andConditions.length > 0 ? { AND: andConditions } : {}),
+      };
 
-      const totalCount = await prisma.trip.count({ where: whereClause as never });
-      const trips = await prisma.trip.findMany({
-        where: whereClause as never,
-        orderBy: orderBy as never,
-        skip: (page - 1) * limit,
-        take: limit,
-        include: {
-          category: true,
-          destination: true,
-          images: true,
-        },
-      });
+      let orderBy: Prisma.TripOrderByWithRelationInput[];
+      if (sortBy === "price_asc") orderBy = [{ price: "asc" }, { sortOrder: "asc" }];
+      else if (sortBy === "price_desc") orderBy = [{ price: "desc" }, { sortOrder: "asc" }];
+      else if (sortBy === "rating_desc") orderBy = [{ rating: "desc" }, { sortOrder: "asc" }];
+      else orderBy = [{ reviewCount: "desc" }, { sortOrder: "asc" }];
+
+      const [totalCount, trips] = await Promise.all([
+        prisma.trip.count({ where: whereClause }),
+        prisma.trip.findMany({
+          where: whereClause,
+          orderBy,
+          skip: (page - 1) * limit,
+          take: limit,
+          include: {
+            category: true,
+            destination: true,
+            images: true,
+          },
+        }),
+      ]);
 
       if (trips.length > 0) {
         return NextResponse.json({
-          source: "database",
+          source: trips.every((t) => isUuid(t.id)) ? "database" : "static_dataset",
           pagination: {
             page,
             limit,
@@ -84,8 +115,34 @@ export async function GET(request: Request) {
           trips,
         });
       }
-    } catch {
-      // Fallback to static trips data if DB tables are unpopulated
+
+      // Distinguish healthy populated database (legitimate 0 filter matches)
+      // from an unpopulated database (pre-seed static fallback).
+      const totalActivePublished = await prisma.trip.count({
+        where: { isActive: true, isPublished: true },
+      });
+      if (totalActivePublished > 0) {
+        return NextResponse.json({
+          source: "database",
+          pagination: {
+            page,
+            limit,
+            totalCount: 0,
+            totalPages: 0,
+          },
+          trips: [],
+        });
+      }
+
+      console.warn(
+        "[PUBLIC TRIPS API] Zero active published trips matched in database; falling back to static_dataset.",
+        { search, category, difficulty, region, minPrice, maxPrice, page, limit }
+      );
+    } catch (err: unknown) {
+      console.error(
+        "[PUBLIC TRIPS API] Database query failed; falling back to static_dataset:",
+        err
+      );
     }
 
     // Static Data Fallback Filter Logic

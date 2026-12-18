@@ -168,7 +168,7 @@ export function mapDbTripToTrip(record: DbTripWithRelations): Trip {
 export async function getAllPackages(): Promise<Trip[]> {
   try {
     const dbTrips = await prisma.trip.findMany({
-      where: { isPublished: true },
+      where: { isActive: true, isPublished: true },
       orderBy: { sortOrder: "asc" },
       include: TRIP_INCLUDE,
     });
@@ -182,7 +182,9 @@ export async function getAllPackages(): Promise<Trip[]> {
 }
 
 /**
- * Fetch a single package by its unique slug.
+ * Fetch a single active, published package by its unique slug.
+ * If a matching DB row exists but is inactive or unpublished, returns null
+ * (never leaks the row and never falls back to the static catalogue).
  */
 export async function getPackageBySlug(slug: string): Promise<Trip | null> {
   try {
@@ -191,6 +193,9 @@ export async function getPackageBySlug(slug: string): Promise<Trip | null> {
       include: TRIP_INCLUDE,
     });
     if (dbTrip) {
+      if (!dbTrip.isActive || !dbTrip.isPublished) {
+        return null;
+      }
       return mapDbTripToTrip(dbTrip);
     }
   } catch (error) {
@@ -211,6 +216,7 @@ export async function getPackagesByCategory(categorySlug: string): Promise<Trip[
   try {
     const dbTrips = await prisma.trip.findMany({
       where: {
+        isActive: true,
         isPublished: true,
         categoryId: categorySlug,
       },
@@ -242,6 +248,8 @@ export async function getTripsByIds(ids: string[]): Promise<Trip[]> {
   try {
     const dbTrips = await prisma.trip.findMany({
       where: {
+        isActive: true,
+        isPublished: true,
         OR: [
           { id: { in: ids } },
           { slug: { in: ids } },
@@ -289,6 +297,7 @@ export async function getAllOneDayTrips(): Promise<Trip[]> {
   try {
     const dbTrips = await prisma.trip.findMany({
       where: {
+        isActive: true,
         isPublished: true,
         categoryId: { in: ["one-day", "spiritual-one-day"] },
       },
@@ -411,6 +420,7 @@ export async function getTripsByDestination(destSlug: string): Promise<Trip[]> {
   try {
     const dbTrips = await prisma.trip.findMany({
       where: {
+        isActive: true,
         isPublished: true,
         OR: [
           { destination: { slug: destSlug } },
