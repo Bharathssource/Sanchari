@@ -2,9 +2,20 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin-auth";
 import { logAdminActivity, moveItemToTrash, isProductionDatabaseEnforced } from "@/lib/admin-cms";
+import { isUuid } from "@/lib/validations/departure";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
+}
+
+/**
+ * Avoids PostgreSQL 22P02 ("invalid input syntax for type uuid") when a slug
+ * is passed in the dynamic [id] segment instead of a UUID.
+ */
+function buildTripLookupWhere(idOrSlug: string) {
+  return isUuid(idOrSlug)
+    ? { OR: [{ id: idOrSlug }, { slug: idOrSlug }] }
+    : { slug: idOrSlug };
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
@@ -15,8 +26,13 @@ export async function GET(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
+    const trimmedId = id?.trim();
+    if (!trimmedId) {
+      return NextResponse.json({ error: "Trip id or slug is required." }, { status: 400 });
+    }
+
     const trip = await prisma.trip.findFirst({
-      where: { OR: [{ id }, { slug: id }] },
+      where: buildTripLookupWhere(trimmedId),
       include: {
         category: true,
         destination: true,
@@ -39,6 +55,10 @@ export async function GET(request: Request, { params }: RouteParams) {
 
     return NextResponse.json({ trip }, { status: 200 });
   } catch (err: unknown) {
+    if (isProductionDatabaseEnforced()) {
+      console.error("[ADMIN TRIP GET DB ERROR]:", err);
+      return NextResponse.json({ error: "Could not load trip details." }, { status: 500 });
+    }
     console.warn("[ADMIN TRIP GET DB FALLBACK]: Falling back to static catalogue:", err);
     const { allTrips } = await import("@/data/trips");
     const { id } = await params;
@@ -58,10 +78,14 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
+    const trimmedId = id?.trim();
+    if (!trimmedId) {
+      return NextResponse.json({ error: "Trip id or slug is required." }, { status: 400 });
+    }
     const body = await request.json();
 
     const existingTrip = await prisma.trip.findFirst({
-      where: { OR: [{ id }, { slug: id }] },
+      where: buildTripLookupWhere(trimmedId),
     });
     if (!existingTrip) {
       return NextResponse.json({ error: "Trip not found." }, { status: 404 });
@@ -276,8 +300,13 @@ export async function DELETE(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
+    const trimmedId = id?.trim();
+    if (!trimmedId) {
+      return NextResponse.json({ error: "Trip id or slug is required." }, { status: 400 });
+    }
+
     const trip = await prisma.trip.findFirst({
-      where: { OR: [{ id }, { slug: id }] },
+      where: buildTripLookupWhere(trimmedId),
     });
 
     if (!trip) {
